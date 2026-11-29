@@ -16,6 +16,17 @@ export function shade(hex: string, k: number): string {
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
+/** 2色を混ぜる（t: 0 = a、1 = b） */
+function mix(a: string, b: string, t: number): string {
+  const p = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [n >> 16, (n >> 8) & 255, n & 255];
+  };
+  const [x, y] = [p(a), p(b)];
+  const c = x.map((v, i) => Math.round(v + (y[i]! - v) * t));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** マス目ごとに決まる小さなばらつき（0〜1。乱数を使わない） */
 function hash(gx: number, gy: number): number {
   const h = Math.imul((gx * 73856093) ^ (gy * 19349663), 2654435761) >>> 0;
@@ -102,6 +113,8 @@ function blob(ctx: Ctx, cx: number, cy: number, rx: number, color: string, seed:
 export function drawGround(ctx: Ctx, season: Season): void {
   const path = new Set(PATH.map(([x, y]) => `${x},${y}`));
   const snow = season === 'winter';
+  // 秋は草が少し色づき、落ち葉が散る（庭は掃いてあるので塀ぎわだけ）
+  const autumn = season === 'autumn';
   type Kind = 'plot' | 'street' | 'grass';
   const kindOf = (gx: number, gy: number): Kind =>
     gx >= 0 && gx < PLOT.w && gy >= 0 && gy < PLOT.d
@@ -113,7 +126,7 @@ export function drawGround(ctx: Ctx, season: Season): void {
   const BASE: Record<Kind, string> = {
     plot: PALETTE.earth,
     street: shade(PALETTE.earth, 0.85),
-    grass: snow ? PALETTE.snow : PALETTE.grass,
+    grass: snow ? PALETTE.snow : autumn ? mix(PALETTE.grass, PALETTE.odo, 0.28) : PALETTE.grass,
   };
   // 1. 下地（マスごとに同じ色。マス目を見せない）
   for (let gy = GROUND.gy0; gy < GROUND.gy1; gy++)
@@ -135,7 +148,7 @@ export function drawGround(ctx: Ctx, season: Season): void {
         if (v < 0.22) blob(ctx, x, y, 3 + Math.round(a * 6), PALETTE.grass, seed);
         else if (v > 0.85) blob(ctx, x, y, 4 + Math.round(a * 6), shade(PALETTE.snow, 0.9), seed);
       } else if (kind === 'grass') {
-        if (v < 0.35) blob(ctx, x, y, 5 + Math.round(a * 9), shade(PALETTE.grass, 0.9), seed);
+        if (v < 0.35) blob(ctx, x, y, 5 + Math.round(a * 9), shade(BASE.grass, 0.9), seed);
         else if (v > 0.82) {
           // 草むら: 短い縦の筋を2〜3本
           ctx.fillStyle = PALETTE.foliage;
@@ -149,6 +162,15 @@ export function drawGround(ctx: Ctx, season: Season): void {
         else if (v > 0.9) {
           ctx.fillStyle = PALETTE.stone;
           ctx.fillRect(Math.round(x), Math.round(y), 2, 1);
+        }
+      }
+      if (autumn && (kind === 'grass' || gx <= 1 || gy <= 1) && hash(gx + 5, gy + 9) < 0.45) {
+        // 落ち葉: 紅と山吹の小さな点を2〜3枚
+        for (let k = 0; k < 3; k++) {
+          const lx = Math.round(x + (hash(gx + k, gy + 17) - 0.5) * 12);
+          const ly = Math.round(y + (hash(gx, gy + k + 23) - 0.5) * 6);
+          ctx.fillStyle = k % 2 ? PALETTE.odo : PALETTE.beni;
+          ctx.fillRect(lx, ly, 2, 1);
         }
       }
       if (snow && kind !== 'grass') {
