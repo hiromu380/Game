@@ -84,29 +84,88 @@ function curb(ctx: Ctx, from: { x: number; y: number }, to: { x: number; y: numb
 /** 地面のはば（描く範囲のマス）。道と、まわりの草地を含む */
 export const GROUND = { gx0: -12, gy0: -12, gx1: PLOT.w + 12, gy1: PLOT.d + STREET + 12 } as const;
 
+/**
+ * まだら・雪だまり（ひし形でなく、ふちの揺れた横長のかたまり）。マスの境をまたいで置くので、マス目が見えない
+ * cx, cy は画面のドット。rx は横の半径（縦は半分: 斜め上から見た地面）
+ */
+function blob(ctx: Ctx, cx: number, cy: number, rx: number, color: string, seed: number): void {
+  const ry = Math.max(1, Math.round(rx / 2));
+  ctx.fillStyle = color;
+  for (let r = -ry; r <= ry; r++) {
+    const t = r / ry;
+    const wobble = Math.round((hash(seed, r) - 0.5) * 3);
+    const hw = Math.round(rx * Math.sqrt(1 - t * t)) + wobble;
+    if (hw > 0) ctx.fillRect(Math.round(cx - hw + wobble / 2), Math.round(cy + r), hw * 2, 1);
+  }
+}
+
 export function drawGround(ctx: Ctx, season: Season): void {
   const path = new Set(PATH.map(([x, y]) => `${x},${y}`));
   const snow = season === 'winter';
-  for (let gy = GROUND.gy0; gy < GROUND.gy1; gy++) {
+  type Kind = 'plot' | 'street' | 'grass';
+  const kindOf = (gx: number, gy: number): Kind =>
+    gx >= 0 && gx < PLOT.w && gy >= 0 && gy < PLOT.d
+      ? 'plot'
+      : gy >= PLOT.d && gy < PLOT.d + STREET
+        ? 'street'
+        : 'grass';
+  // 冬は草地が雪に覆われる（ところどころ草が出る）。庭と道は掃いてあるので、雪は塀ぎわと端に残る
+  const BASE: Record<Kind, string> = {
+    plot: PALETTE.earth,
+    street: shade(PALETTE.earth, 0.85),
+    grass: snow ? PALETTE.snow : PALETTE.grass,
+  };
+  // 1. 下地（マスごとに同じ色。マス目を見せない）
+  for (let gy = GROUND.gy0; gy < GROUND.gy1; gy++)
+    for (let gx = GROUND.gx0; gx < GROUND.gx1; gx++) diamond(ctx, gx, gy, BASE[kindOf(gx, gy)]);
+  // 2. まだら・草むら・小石・雪だまり（置く場所と大きさはマスごとの値で決まる。マスの境をまたぐ）
+  for (let gy = GROUND.gy0; gy < GROUND.gy1; gy++)
     for (let gx = GROUND.gx0; gx < GROUND.gx1; gx++) {
+      const kind = kindOf(gx, gy);
+      if (kind === 'plot' && path.has(`${gx},${gy}`)) continue;
       const v = hash(gx, gy);
-      const inPlot = gx >= 0 && gx < PLOT.w && gy >= 0 && gy < PLOT.d;
-      const street = gy >= PLOT.d && gy < PLOT.d + STREET && gx >= GROUND.gx0;
-      if (inPlot) {
-        // 庭の土（少しまだら）。冬はうっすら雪
-        diamond(ctx, gx, gy, shade(PALETTE.earth, v < 0.3 ? 0.95 : 1));
-        if (snow && v < 0.5) diamond(ctx, gx, gy, PALETTE.snow, 5);
-        if (path.has(`${gx},${gy}`)) {
-          diamond(ctx, gx, gy, shade(PALETTE.stone, 0.75), 1);
-          diamond(ctx, gx, gy, PALETTE.stone, 2);
+      const a = hash(gx + 101, gy);
+      const b = hash(gx, gy + 211);
+      const c = toScreen(gx, gy);
+      const x = c.x + (a - 0.5) * TILE_W * 0.9;
+      const y = c.y + TILE_H / 2 + (b - 0.5) * TILE_H * 0.9;
+      const seed = gx * 31 + gy;
+      if (kind === 'grass' && snow) {
+        // 雪の下から草がのぞく・雪のくぼみ
+        if (v < 0.22) blob(ctx, x, y, 3 + Math.round(a * 6), PALETTE.grass, seed);
+        else if (v > 0.85) blob(ctx, x, y, 4 + Math.round(a * 6), shade(PALETTE.snow, 0.9), seed);
+      } else if (kind === 'grass') {
+        if (v < 0.35) blob(ctx, x, y, 5 + Math.round(a * 9), shade(PALETTE.grass, 0.9), seed);
+        else if (v > 0.82) {
+          // 草むら: 短い縦の筋を2〜3本
+          ctx.fillStyle = PALETTE.foliage;
+          for (let k = 0; k < 3; k++)
+            ctx.fillRect(Math.round(x) + k * 2 - 2, Math.round(y) - (k % 2), 1, 2);
         }
-      } else if (street) {
-        diamond(ctx, gx, gy, shade(PALETTE.earth, v < 0.4 ? 0.82 : 0.86));
+      } else if (kind === 'street') {
+        if (v < 0.4) blob(ctx, x, y, 4 + Math.round(a * 8), shade(PALETTE.earth, 0.8), seed);
       } else {
-        diamond(ctx, gx, gy, shade(PALETTE.grass, v < 0.3 ? 0.9 : 1));
-        if (v > 0.8) diamond(ctx, gx, gy, PALETTE.foliage, 6);
+        if (v < 0.3) blob(ctx, x, y, 4 + Math.round(a * 7), shade(PALETTE.earth, 0.95), seed);
+        else if (v > 0.9) {
+          ctx.fillStyle = PALETTE.stone;
+          ctx.fillRect(Math.round(x), Math.round(y), 2, 1);
+        }
+      }
+      if (snow && kind !== 'grass') {
+        // 掃いた庭・道に残る雪: 塀ぎわ（奥の2辺）に寄せて厚く、ほかは薄く小さく
+        const nearWall = kind === 'plot' && (gx <= 1 || gy <= 1);
+        const amount = kind === 'street' ? 0.12 : nearWall ? 0.9 : 0.18;
+        if (hash(gx + 7, gy + 13) < amount) {
+          const rx = nearWall ? 8 + Math.round(a * 8) : 3 + Math.round(a * 4);
+          blob(ctx, x + 1, y + 1, rx, shade(PALETTE.snow, 0.88), seed + 1);
+          blob(ctx, x, y, rx, PALETTE.snow, seed + 1);
+        }
       }
     }
+  // 3. 敷石（雪の上でも見えるように最後に）
+  for (const [gx, gy] of PATH) {
+    diamond(ctx, gx, gy, shade(PALETTE.stone, 0.75), 1);
+    diamond(ctx, gx, gy, PALETTE.stone, 2);
   }
   // 奥の2辺の塀（右上の辺は日が当たる、左上の辺は陰）
   wall(ctx, toScreen(0, 0), toScreen(0, PLOT.d), false);
