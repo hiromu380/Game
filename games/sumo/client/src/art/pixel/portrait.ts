@@ -334,6 +334,11 @@ function full(look: Look): Sheet {
       s.rect(cx + h - 2, y, 3, 1, dark(cloth));
     }
     collar(s, cx, 28, 8, skin);
+    // 紋（胸の左右）と羽織紐（白い房）
+    s.rect(cx - 8, 32, 2, 2, WHITE);
+    s.rect(cx + 7, 32, 2, 2, WHITE);
+    s.rect(cx - 1, 37, 3, 1, WHITE);
+    s.rect(cx, 38, 1, 2, WHITE);
     s.rect(cx - 12, 41, 25, 3, ODO);
     s.rect(cx - 12, 43, 25, 1, dark(ODO));
     s.rect(cx, 45, 1, ground - 48, dark(cloth));

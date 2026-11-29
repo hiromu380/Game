@@ -5,6 +5,8 @@ import { useI18n } from '../i18n';
 import { bashoName, rankLabel } from '../format';
 import { lookOfAlumnus } from '../art/Portraits';
 import { PixelPortrait } from '../art/PixelPortrait';
+import { PALETTE } from '../art/palette';
+import type { Look } from '../art/look';
 import { useSettings } from '../settings';
 import { playSound } from '../sound';
 import { SkipButton } from './SkipButton';
@@ -35,7 +37,14 @@ export function DanpatsuCard({
   const a = game.player.alumni.find((x) => x.id === h.alumnusId);
   if (!a) return null;
   const master = game.stables.find((s) => s.id === game.player.stableId)?.name ?? '';
-  const look = lookOfAlumnus(a, game.player.stableId);
+  // 断髪式は黒の紋付羽織袴で座る（docs/realism.md）。はさみが入るまでは大銀杏のまま
+  const look: Look = {
+    ...lookOfAlumnus(a, game.player.stableId),
+    kimono: true,
+    cloth: PALETTE.sumi,
+    sagari: false,
+    tsuna: false,
+  };
   const sep = t('highlight.danpatsu.sep');
   // 文と文のあいだ（日本語は詰める）
   const gap = t('highlight.danpatsu.gap');
