@@ -2309,3 +2309,13 @@ body.has-modal {
   align-items: center;
   gap: 6px;
 }
+/* 優勝の賜杯（幕内）と表彰状（十両以下）。ドット絵 */
+.highlight__cup {
+  width: 72px;
+  height: 60px;
+}
+.highlight__cert {
+  width: 56px;
+  height: 72px;
+  margin-bottom: 12px;
+}

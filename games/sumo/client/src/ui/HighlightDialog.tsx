@@ -29,33 +29,109 @@ import { SkipButton } from './SkipButton';
 import { BigBoutCard } from './BigBoutCard';
 
 /** 賜杯（優勝のしるし） */
-function Cup() {
+/** 文字の行でドット絵を描く（1文字 = 1ドット。. は透明） */
+function PixelArt({
+  rows,
+  colors,
+  className,
+}: {
+  rows: string[];
+  colors: Record<string, string>;
+  className: string;
+}) {
+  const w = rows[0]!.length;
   return (
-    <svg className="highlight__cup" viewBox="0 0 80 90" aria-hidden="true">
-      <path
-        d="M14 10 H66 Q66 46 40 54 Q14 46 14 10 Z"
-        fill={PALETTE.odo}
-        stroke={PALETTE.sumi}
-        strokeWidth={3}
-      />
-      <path d="M14 16 Q2 18 6 30 Q10 40 20 40" fill="none" stroke={PALETTE.sumi} strokeWidth={3} />
-      <path
-        d="M66 16 Q78 18 74 30 Q70 40 60 40"
-        fill="none"
-        stroke={PALETTE.sumi}
-        strokeWidth={3}
-      />
-      <rect
-        x={34}
-        y={54}
-        width={12}
-        height={14}
-        fill={PALETTE.odo}
-        stroke={PALETTE.sumi}
-        strokeWidth={3}
-      />
-      <rect x={20} y={68} width={40} height={10} rx={2} fill={PALETTE.sumi} />
+    <svg
+      className={className}
+      viewBox={`0 0 ${w} ${rows.length}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {rows.flatMap((row, y) =>
+        [...row].map((ch, x) =>
+          ch === '.' ? null : (
+            <rect key={`${x},${y}`} x={x} y={y} width={1} height={1} fill={colors[ch]} />
+          ),
+        ),
+      )}
     </svg>
+  );
+}
+
+/** 幕内優勝の賜杯（銀の大きな杯）。ほかの絵と同じドット絵 */
+const CUP = [
+  '..KKKKKKKKKKKKKK..',
+  'KKKLLLSSSSSSSSDKKK',
+  'K.KLSSSSSSSSSSDK.K',
+  'K.KLSSSSSSSSSSDK.K',
+  'K..KLSSSSSSSSDK..K',
+  '.K.KLSSSSSSSSDK.K.',
+  '..KKKLSSSSSSDKKK..',
+  '....KLSSSSSSDK....',
+  '.....KKSSSSKK.....',
+  '.......KSDK.......',
+  '.......KSDK.......',
+  '......KLSSDK......',
+  '....KKKKKKKKKK....',
+  '....KBBBBBBBBK....',
+  '....KKKKKKKKKK....',
+];
+
+/** 十両以下の各段優勝の表彰状（縦書きの文字と朱の印。docs/realism.md） */
+const CERT = (() => {
+  const w = 14;
+  const h = 18;
+  const grid: string[][] = Array.from({ length: h }, (_, y) =>
+    Array.from({ length: w }, (_, x) =>
+      y === 0 || y === h - 1 || x === 0 || x === w - 1
+        ? 'K'
+        : y === 1 || y === h - 2 || x === 1 || x === w - 2
+          ? 'O'
+          : 'W',
+    ),
+  );
+  // 右から左へ: 題（長い）・名前・本文（縦の行）
+  [
+    [10, 3, 12],
+    [8, 4, 9],
+    [6, 3, 11],
+    [4, 5, 8],
+  ].forEach(([x, from, to]) => {
+    for (let y = from!; y <= to!; y++) if (y % 3 !== 2) grid[y]![x!] = 'K';
+  });
+  for (const [x, y] of [
+    [3, 13],
+    [4, 13],
+    [3, 14],
+    [4, 14],
+  ])
+    grid[y!]![x!] = 'R';
+  return grid.map((r) => r.join(''));
+})();
+
+export function Cup() {
+  return (
+    <PixelArt
+      className="highlight__cup"
+      rows={CUP}
+      colors={{
+        K: PALETTE.sumi,
+        S: PALETTE.stone,
+        L: PALETTE.washi,
+        D: PALETTE.hairLight,
+        B: PALETTE.woodDark,
+      }}
+    />
+  );
+}
+
+export function Certificate() {
+  return (
+    <PixelArt
+      className="highlight__cert"
+      rows={CERT}
+      colors={{ K: PALETTE.sumi, O: PALETTE.odo, W: PALETTE.washi, R: PALETTE.beni }}
+    />
   );
 }
 
@@ -288,7 +364,7 @@ export function HighlightDialog({
         </p>
         <div className="highlight__stage">
           {celebrate(h) && <Confetti key={index} />}
-          {h.kind === 'yusho' && <Cup />}
+          {h.kind === 'yusho' && (h.division === 'makuuchi' ? <Cup /> : <Certificate />)}
           {/* 昇進・優勝・三賞・記録・出世披露は、喜びの顔 */}
           <RikishiPortrait r={r} rank={rank} variant="full" size={120} mood="joy" />
         </div>
