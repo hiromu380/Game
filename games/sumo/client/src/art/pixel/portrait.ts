@@ -88,13 +88,21 @@ function hair(s: Sheet, cx: number, cy: number, look: Look): void {
       s.rect(cx - 1, top - 4, 3, 1, col);
       s.rect(cx - 1, top - 1, 3, 1, line);
     } else {
-      // 大銀杏: 髷の先をいちょうの葉の形に広げる
-      [3, 5, 6, 6, 4, 2].forEach((half, k) => s.rect(cx - half, top - 7 + k, half * 2 + 1, 1, col));
-      for (const dx of [-3, 0, 3]) {
-        s.px(cx + dx, top - 6, line);
-        s.px(cx + (dx === 0 ? 0 : dx > 0 ? 2 : -2), top - 4, line);
-      }
-      s.rect(cx - 1, top - 1, 3, 1, line);
+      // 大銀杏: 根もとを白い元結で結び、髷の先をいちょうの葉の形に上へ広げる（下が細く、上が広い扇）
+      const fan = [5, 7, 6, 5, 3, 1];
+      fan.forEach((half, k) => s.rect(cx - half, top - 7 + k, half * 2 + 1, 1, col));
+      // 扇の筋（根もとから広がる）
+      for (const [dx, k] of [
+        [-4, 1],
+        [-2, 2],
+        [2, 2],
+        [4, 1],
+        [-3, 3],
+        [3, 3],
+      ] as const)
+        s.px(cx + dx, top - 7 + k, line);
+      // 元結（白い紙の紐）
+      s.rect(cx - 1, top - 1, 3, 1, WHITE);
     }
   } else {
     // 短髪（親方）: 横分けの線を1本
