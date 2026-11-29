@@ -81,14 +81,20 @@ export function boutSprites(input: StageInput): StageSprite[] {
       rot: me.rot,
     };
   };
+  // 行司は土俵の奥で、2人をはさんだ反対側へ回る（2人が東へ寄れば西の奥へ。重ならない）。
+  // 2人の真ん中の位置からなめらかに決めるので、跳ばない
+  const mid = (east.x + west.x) / 2;
+  const side = Math.max(-1, Math.min(1, -mid * 1.8));
+  const gx = side * (ring.rx - 4);
   const gyoji: StageSprite = {
     who: 'gyoji',
     pose: 'gyoji',
     frame: input.winner ? 1 : 0,
     // 軍配は勝った方（東は右）へ上げる
     flip: input.winner === 'E',
-    x: ring.cx + 17,
-    y: ring.cy - 19,
+    x: Math.round(ring.cx + gx),
+    // 俵の輪の奥の縁にそって立つ
+    y: Math.round(ring.cy - ring.ry * Math.sqrt(1 - (gx / ring.rx) ** 2) + 2),
     rot: 0,
   };
   const pair = [wrestler('W', west, east), wrestler('E', east, west)].sort((a, b) => a.y - b.y);

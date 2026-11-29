@@ -28,6 +28,30 @@ describe('取組の舞台（ドット絵）', () => {
     expect(end.find((x) => x.who === 'E')!.pose).toBe('idle');
   });
 
+  it('行司は2人と反対の奥へ回り、なめらかに動く（2人に重ならない）', () => {
+    for (const [seed, k, w] of [
+      [11, 'yorikiri', 'E'],
+      [12, 'oshidashi', 'W'],
+      [13, 'hatakikomi', 'E'],
+      [14, 'uwatenage', 'W'],
+    ] as const) {
+      const s = script(seed, k, w);
+      const clash = s.frames[1]!.t;
+      let prev: number | null = null;
+      for (let t = 0; t <= s.duration; t += 0.05) {
+        const sp = boutSprites({ pose: poseAt(s, t), time: t, clash, winner: null });
+        const g = sp.find((x) => x.who === 'gyoji')!;
+        const mid = (sp.find((x) => x.who === 'E')!.x + sp.find((x) => x.who === 'W')!.x) / 2;
+        // 2人が寄った側と反対（真ん中なら奥の真ん中）
+        if (Math.abs(mid - BOUT_STAGE.ring.cx) > 6)
+          expect(Math.sign(g.x - BOUT_STAGE.ring.cx)).toBe(-Math.sign(mid - BOUT_STAGE.ring.cx));
+        // 跳ばない
+        if (prev !== null) expect(Math.abs(g.x - prev)).toBeLessThanOrEqual(6);
+        prev = g.x;
+      }
+    }
+  });
+
   it('どの決まり手でも、絵は舞台の中に収まる', () => {
     const { width, height } = BOUT_STAGE;
     for (const [i, k] of [
