@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n, type MessageKey } from '../i18n';
 import { sprite } from '../art/sprites';
 import { PALETTE } from '../art/palette';
-import type { SceneAction } from '../art/hakoniwa/grid';
+import { pieceKey, type SceneAction } from '../art/hakoniwa/grid';
 import type { Actor } from '../art/hakoniwa/actors';
 import type { Season } from '../art/hakoniwa/compound';
 import { FOOT, PERSON, personPixels } from '../art/hakoniwa/people';
@@ -526,8 +526,7 @@ export function Hakoniwa({
   const actions = [
     ...new Map(placed!.filter((p) => p.d.action).map((p) => [p.d.action!, p])).values(),
   ];
-  const name = (p: Placed) =>
-    t(`scene.piece.${p.d.sprite.replace(/_\d$|__\w+$/, '')}` as MessageKey);
+  const name = (p: Placed) => t(pieceKey(p.d.sprite) as MessageKey);
   const chosen = drawnActors.current.find(
     (d) => d.a.rikishiId !== null && d.a.rikishiId === selected,
   );

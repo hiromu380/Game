@@ -65,3 +65,8 @@ export function depthAmong(
 export function overlaps(a: Piece, b: Piece): boolean {
   return a.gx < b.gx + b.w && b.gx < a.gx + a.w && a.gy < b.gy + b.d && b.gy < a.gy + a.d;
 }
+
+/** 押せる物の名前の鍵（同じ物の別の絵: 末尾の _2・__plain などを外す） */
+export function pieceKey(sprite: string): string {
+  return `scene.piece.${sprite.replace(/_\d$|__\w+$/, '')}`;
+}

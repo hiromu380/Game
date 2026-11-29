@@ -2110,5 +2110,6 @@
   "ticker.reveal": "Show result",
   "ticker.spoil": "Don't hide this basho",
   "scene.weekAll": "everyone",
-  "scene.weekAway": "away at another stable"
+  "scene.weekAway": "away at another stable",
+  "scene.piece.keikoba_classic": "Practice room"
 }
