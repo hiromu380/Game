@@ -23,7 +23,7 @@ import { money, rankLabel } from '../format';
 import { woundName } from '../injury';
 import { CandidatePortrait, RikishiPortrait } from '../art/Portraits';
 import { HappeningPanel } from './HappeningPanel';
-import { ElectionPanel } from './ElectionPanel';
+import { ElectionPanel, electionAsks } from './ElectionPanel';
 import { IndependencePanel } from './IndependencePanel';
 import { sprite } from '../art/sprites';
 import { Icon } from '../art/Icon';
@@ -197,7 +197,7 @@ export function EventDialogs({
     );
 
   // 理事選挙（返事を選んで「決めた」で閉じる）
-  if (game.pending.election && electionSeen !== game.bashoIndex) {
+  if (game.pending.election && electionAsks(game) && electionSeen !== game.bashoIndex) {
     const panel = <ElectionPanel game={game} setGame={setGame} />;
     return box(
       t('election.title'),

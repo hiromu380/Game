@@ -15,7 +15,8 @@ const FOOT = 14;
 export function PrepTrend({ track, now }: { track: readonly TrackEntry[]; now: number | null }) {
   const { t } = useI18n();
   const bars = prepTrend(track, now);
-  if (bars.length === 0) return null;
+  // 稽古をつけた場所がまだなければ出さない（– だけの行は壊れて見える）
+  if (bars.every((b) => b.gain === 0)) return null;
   const top = Math.max(0.1, ...bars.map((b) => b.gain));
   const width = bars.length * (BAR + GAP) - GAP;
   const label = (b: TrendBar) =>

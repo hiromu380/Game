@@ -1,6 +1,12 @@
 import { answerElection, OFFICE, type GameState } from '@ichimon/sim';
 import { useI18n } from '../i18n';
 
+/** 理事選挙で親方に聞くことがあるか（推薦された・立候補できる）。なければ窓を出さない */
+export function electionAsks(game: GameState): boolean {
+  const e = game.pending.election;
+  return !!e && !(e.recommended === null && e.choice === 'stay' && !canAnswer(game));
+}
+
 /** 理事選挙の案内（委員以上のとき）。推薦があれば立候補、なければ見送りが返事のない場合の答え */
 export function ElectionPanel({
   game,
@@ -11,7 +17,7 @@ export function ElectionPanel({
 }) {
   const { t } = useI18n();
   const e = game.pending.election;
-  if (!e || (e.recommended === null && e.choice === 'stay' && !canAnswer(game))) return null;
+  if (!electionAsks(game) || !e) return null;
   const choice = e.choice ?? (e.recommended ? 'run' : 'stay');
   const seat = e.recommended ? t(`office.${e.recommended}`) : '';
   const p = Math.round(
