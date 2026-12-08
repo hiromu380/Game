@@ -1,0 +1,303 @@
+diff --git a/apps/client/src/board/BoardRenderer.ts b/apps/client/src/board/BoardRenderer.ts
+index 172d165..1e442b1 100644
+--- a/apps/client/src/board/BoardRenderer.ts
++++ b/apps/client/src/board/BoardRenderer.ts
+@@ -61,6 +61,7 @@ import { INPUT_CONFIG } from '../config/input';
+ import { EffectsLayer, type EffectSettings } from './fx/EffectsLayer';
+ import { ParticlePool } from './fx/particlePool';
+ import { StatusOverlay } from './StatusOverlay';
++import { createKeyLight, createVignette } from './lighting';
+ import {
+   loadBoardTextures,
+   loadPartTextures,
+@@ -168,6 +169,9 @@ export class BoardRenderer {
+   /** 揺れ演出のために、盤面全体をこのコンテナに入れる */
+   private readonly root = new Container();
+   private readonly floorLayer = new Container();
++  /** 作業灯の光（床だけに当てる）と、周辺減光（パーツの上）。board/lighting.ts */
++  private readonly keyLightLayer = new Container();
++  private readonly vignetteLayer = new Container();
+   /** 使用不可マス（補修工事）と、その予告 */
+   private readonly blockLayer = new Container();
+   private readonly partLayer = new Container();
+@@ -268,7 +272,9 @@ export class BoardRenderer {
+     this.root.addChild(
+       this.floorLayer,
+       this.blockLayer,
++      this.keyLightLayer,
+       this.partLayer,
++      this.vignetteLayer,
+       this.status.traceLayer,
+       this.status.pipLayer,
+       this.overlayLayer,
+@@ -428,6 +434,12 @@ export class BoardRenderer {
+       this.floorLayer.addChild(
+         createFloor(state.board.width, state.board.height, this.boardTextures),
+       );
++      // 盤面の光（大きさが変わったときだけ作り直す）
++      for (const layer of [this.keyLightLayer, this.vignetteLayer]) {
++        layer.removeChildren().forEach((c) => c.destroy({ texture: true }));
++      }
++      this.keyLightLayer.addChild(createKeyLight(size.width, size.height));
++      this.vignetteLayer.addChild(createVignette(size.width, size.height));
+     }
+ 
+     this.drawFloorTiles(state);
+diff --git a/apps/client/src/board/fx/EffectsLayer.ts b/apps/client/src/board/fx/EffectsLayer.ts
+index 025a114..a823e17 100644
+--- a/apps/client/src/board/fx/EffectsLayer.ts
++++ b/apps/client/src/board/fx/EffectsLayer.ts
+@@ -464,7 +464,7 @@ export class EffectsLayer {
+    */
+   private poseOf(part: Container, motion: PartMotion, t: number, px: number, py: number): void {
+     const rest = 1 - t;
+-    const sprite = part.children[0];
++    const sprite = part.getChildByLabel('sprite');
+     switch (motion) {
+       case 'spin': {
+         part.scale.set(1 + 0.15 * rest);
+diff --git a/apps/client/src/board/lighting.ts b/apps/client/src/board/lighting.ts
+new file mode 100644
+index 0000000..122290a
+--- /dev/null
++++ b/apps/client/src/board/lighting.ts
+@@ -0,0 +1,57 @@
++/**
++ * 盤面の光（夜の工場を作業灯が上から照らしている見え方）
++ *
++ * 素材の色をそのまま並べるのではなく、「そこに当たる光」を重ねて仕上げる（桜井氏 #010「素材を描かず、光を描く」）。
++ * - 作業灯の光: 盤面の上の方を暖かい色で少し明るくする（床だけに当てる。パーツより下）
++ * - 周辺減光: 盤面の端ほど暗くし、視線を盤面の中央へ集める（パーツの上。信号・演出より下）
++ * 光の強さ・色は config/effects.ts の lighting。見た目だけの処理で、ゲームの計算には関係しない。
++ */
++import { Sprite, Texture } from 'pixi.js';
++import { EFFECTS_CONFIG } from '../config/effects';
++
++/** 放射状のグラデーションを描いたテクスチャ（stops は 0〜1 の位置と CSS の色） */
++function radialTexture(
++  width: number,
++  height: number,
++  cx: number,
++  cy: number,
++  radius: number,
++  stops: [number, string][],
++): Texture {
++  const canvas = document.createElement('canvas');
++  canvas.width = Math.max(1, Math.round(width));
++  canvas.height = Math.max(1, Math.round(height));
++  const ctx = canvas.getContext('2d');
++  if (ctx) {
++    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
++    for (const [at, color] of stops) gradient.addColorStop(at, color);
++    ctx.fillStyle = gradient;
++    ctx.fillRect(0, 0, canvas.width, canvas.height);
++  }
++  return Texture.from(canvas);
++}
++
++/** 作業灯の光（床に当てる。加算で重ねる） */
++export function createKeyLight(width: number, height: number): Sprite {
++  const c = EFFECTS_CONFIG.lighting;
++  const sprite = new Sprite(
++    radialTexture(width, height, width / 2, height * c.keyLightY, Math.max(width, height) * 0.75, [
++      [0, c.keyLightColor],
++      [1, 'rgba(0,0,0,0)'],
++    ]),
++  );
++  sprite.blendMode = 'add';
++  return sprite;
++}
++
++/** 周辺減光（盤面の端ほど暗く） */
++export function createVignette(width: number, height: number): Sprite {
++  const c = EFFECTS_CONFIG.lighting;
++  return new Sprite(
++    radialTexture(width, height, width / 2, height * 0.42, Math.hypot(width, height) * 0.58, [
++      [0, 'rgba(0,0,0,0)'],
++      [0.55, 'rgba(0,0,0,0)'],
++      [1, `rgba(8,10,14,${c.vignetteAlpha})`],
++    ]),
++  );
++}
+diff --git a/apps/client/src/board/views.ts b/apps/client/src/board/views.ts
+index 1cb924b..7912e93 100644
+--- a/apps/client/src/board/views.ts
++++ b/apps/client/src/board/views.ts
+@@ -7,6 +7,7 @@
+ import type { Dir4, FloorCell, Part, PartBadge, Score } from '@chain-factory/sim';
+ import { Container, Graphics, GraphicsContext, Sprite, Text, TilingSprite } from 'pixi.js';
+ import { BOARD_THEME, PART_ASSETS } from '../assets/manifest';
++import { EFFECTS_CONFIG } from '../config/effects';
+ import { BOARD_PADDING, CELL_SIZE } from './layout';
+ import type { BoardTextures, PartTextures } from './textures';
+ 
+@@ -67,6 +68,21 @@ function createBadge(text: string): Container {
+   return badge;
+ }
+ 
++/** パーツの影の形（全部のパーツで共有する） */
++let shadowContext: GraphicsContext | null = null;
++function partShadow(): GraphicsContext {
++  const { partShadowOffset: o, partShadowAlpha: a } = EFFECTS_CONFIG.lighting;
++  shadowContext ??= new GraphicsContext()
++    .ellipse(
++      o.x,
++      PART_DISPLAY_SIZE * 0.36 + o.y,
++      PART_DISPLAY_SIZE * 0.42,
++      PART_DISPLAY_SIZE * 0.14,
++    )
++    .fill({ color: 0x000000, alpha: a });
++  return shadowContext;
++}
++
+ /**
+  * パーツの表示（中心が原点）
+  * @param badge 効果量バッジ（×2 や +3。置き場所で決まる効果を持つパーツのみ）
+@@ -78,7 +94,10 @@ export function createPartView(
+ ): Container {
+   const view = new Container();
+ 
++  // 床に落ちる影（作業灯は上から当たるので、少し右下にずらした楕円）
++  view.addChild(new Graphics(partShadow()));
+   const sprite = new Sprite(textures[part.id]);
++  sprite.label = 'sprite';
+   sprite.anchor.set(0.5);
+   sprite.width = PART_DISPLAY_SIZE;
+   sprite.height = PART_DISPLAY_SIZE;
+diff --git a/apps/client/src/config/effects.ts b/apps/client/src/config/effects.ts
+index ac7626d..b941080 100644
+--- a/apps/client/src/config/effects.ts
++++ b/apps/client/src/config/effects.ts
+@@ -93,6 +93,18 @@ export const EFFECTS_CONFIG = {
+     maxPerTick: 4,
+   },
+ 
++  /** 盤面の光（board/lighting.ts）: 作業灯の暖かい光と、端ほど暗くする周辺減光 */
++  lighting: {
++    /** 作業灯の中心の高さ（盤面の高さに対する割合。0 = 上端） */
++    keyLightY: 0.18,
++    keyLightColor: 'rgba(255, 196, 120, 0.22)',
++    /** 盤面の四隅の暗さ（不透明度） */
++    vignetteAlpha: 0.55,
++    /** パーツの影（床に落ちる楕円）。ずらす量（px）と濃さ */
++    partShadowOffset: { x: 3, y: 7 },
++    partShadowAlpha: 0.3,
++  },
++
+   /** 再生後に残す「信号が通った道すじ」（線の太さは通った本数で増える） */
+   trace: {
+     alpha: 0.5,
+diff --git a/apps/client/src/styles.css b/apps/client/src/styles.css
+index 75b45f1..3d067a9 100644
+--- a/apps/client/src/styles.css
++++ b/apps/client/src/styles.css
+@@ -1310,6 +1310,85 @@ a.button.button--primary {
+   grid-column: auto;
+ }
+ 
++/*
++ * 横長の画面（PC）: ショップ・手持ちは「文章の並んだ一覧」ではなく、絵が主役の棚にする
++ * - 1つの項目 = 大きなアイコン・名前・値札（または個数）。説明は選んだパーツの欄と、マウスを乗せたときに出す
++ * - パネルは枠線で囲わず、上から光の当たった金属の板（上辺に細いハイライト・下辺に影）にする
++ */
++.app--fit .panel {
++  border-color: transparent;
++  background: #2a2e36;
++  box-shadow:
++    inset 0 1px 0 rgba(255, 255, 255, 0.07),
++    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
++    0 6px 14px rgba(0, 0, 0, 0.35);
++}
++/* 判定のない背景（遠景）は控えめに、操作の説明文は本番の確認・ガイドに任せる */
++.app--fit .workshop {
++  height: 112px;
++}
++.app--fit .controls .panel__hint {
++  display: none;
++}
++.app--fit [data-panel] .item-list {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
++  gap: 8px;
++}
++.app--fit [data-panel] .item-button {
++  position: relative;
++  flex-direction: column;
++  justify-content: flex-start;
++  gap: 4px;
++  min-height: 112px;
++  padding: 12px 6px 8px;
++  text-align: center;
++  background: #343943;
++  border: 0;
++  border-radius: 10px;
++  box-shadow:
++    inset 0 1px 0 rgba(255, 255, 255, 0.08),
++    inset 0 -3px 0 rgba(0, 0, 0, 0.35);
++}
++.app--fit [data-panel] .item-button:not(:disabled):hover {
++  background: #3d434e;
++  transform: translateY(-1px);
++}
++.app--fit [data-panel] .item-button .part-icon {
++  width: 52px;
++  height: 52px;
++  filter: drop-shadow(2px 4px 0 rgba(0, 0, 0, 0.35));
++}
++.app--fit [data-panel] .item-button__text {
++  flex: none;
++  align-items: center;
++}
++.app--fit [data-panel] .item-button__name {
++  font-size: 0.85rem;
++  line-height: 1.2;
++}
++.app--fit [data-panel] .item-button__desc,
++.app--fit [data-panel='inventory'] > .panel__hint {
++  display: none;
++}
++/* 値札・個数は右上の札にする */
++.app--fit [data-panel] .item-button__meta {
++  position: absolute;
++  top: 6px;
++  right: 6px;
++  padding: 1px 7px;
++  border-radius: 999px;
++  background: var(--bg);
++  color: var(--accent);
++  font-size: 0.78rem;
++  font-weight: 800;
++}
++.app--fit [data-panel] .item-button--selected {
++  box-shadow:
++    0 0 0 3px var(--selected),
++    inset 0 -3px 0 rgba(0, 0, 0, 0.35);
++}
++
+ /* ---- 横長で高さが低い画面（Steam Deck 1280×800 など。config/layout.ts の shortQuery） ----
+    上に加えて見出しなどを詰める（ショップ・手持ちはタブで切り替える） */
+ .app--short .layout__side {
+diff --git a/apps/client/src/ui/InventoryPanel.tsx b/apps/client/src/ui/InventoryPanel.tsx
+index 3f5287a..cb49c96 100644
+--- a/apps/client/src/ui/InventoryPanel.tsx
++++ b/apps/client/src/ui/InventoryPanel.tsx
+@@ -54,6 +54,7 @@ export function InventoryPanel({
+           {items.map((id) => (
+             <li key={id}>
+               <button
++                title={`${t(`part.${id}.name`)}: ${describePart(t, id, rules)}`}
+                 className={`item-button ${selectedId === id ? 'item-button--selected' : ''} ${guidePartId === id && selectedId !== id ? 'is-guided' : ''}`}
+                 disabled={disabled}
+                 onClick={() => onSelect(id)}
+diff --git a/apps/client/src/ui/ShopPanel.tsx b/apps/client/src/ui/ShopPanel.tsx
+index 7589128..5efcd34 100644
+--- a/apps/client/src/ui/ShopPanel.tsx
++++ b/apps/client/src/ui/ShopPanel.tsx
+@@ -62,6 +62,7 @@ export function ShopPanel(props: Props) {
+           return (
+             <li key={index}>
+               <button
++                title={`${t(`part.${offer.partId}.name`)}: ${describePart(t, offer.partId, rules)}`}
+                 className={`item-button ${index === guidedIndex ? 'is-guided' : ''}`}
+                 disabled={disabled || offer.sold || !affordable}
+                 onClick={() => onBuy(index)}
