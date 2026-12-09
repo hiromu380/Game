@@ -53,7 +53,7 @@ export function ControlsPanel({
           {compact ? t('controls.commitShort') : t('controls.commit')}
         </button>
       </div>
-      <p className="panel__hint">
+      <p className={`panel__hint ${inputMode === 'pointer' ? '' : 'controls__keys'}`}>
         {inputMode === 'pointer' ? t('controls.commitHint') : t(`controls.keysHint.${inputMode}`)}
       </p>
       <div className="speed">

@@ -3,7 +3,9 @@
  */
 import { getCurrentShift, type RunState } from '@chain-factory/sim';
 import { MASCOT_ASSETS } from '../assets/manifest';
+import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n';
+import { useInputMode } from '../input/useInputMode';
 import { gearAvailability, type TutorialState } from '../state/tutorial';
 
 interface Props {
@@ -18,6 +20,13 @@ interface Props {
 export function TutorialGuide({ tutorial, run, lastTrialScore, onNext, onSkip }: Props) {
   const { t, formatScore } = useI18n();
   const { step, hint } = tutorial;
+  const withButton = step === 'intro' || step === 'finish';
+  // キーボード・コントローラーで遊んでいるときは、「次へ」に最初からフォーカスを置く（決定ですぐ進めるように）
+  const inputMode = useInputMode();
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (withButton && inputMode !== 'pointer') nextRef.current?.focus();
+  }, [withButton, inputMode, step]);
   if (step === 'done') return null;
   // ギアを買う手順は、ショップにギアが並んでいないとき（リロールした後など）に案内を変える
   const gear = step === 'buyGear' ? gearAvailability(run) : 'buy';
@@ -29,7 +38,6 @@ export function TutorialGuide({ tutorial, run, lastTrialScore, onNext, onSkip }:
           score: lastTrialScore ? formatScore(lastTrialScore) : '0',
           quota: formatScore(String(getCurrentShift(run).quota)),
         });
-  const withButton = step === 'intro' || step === 'finish';
   return (
     <div className="tutorial" role="status">
       <img
@@ -42,7 +50,7 @@ export function TutorialGuide({ tutorial, run, lastTrialScore, onNext, onSkip }:
       <p className="tutorial__message">{message}</p>
       <div className="tutorial__actions">
         {withButton && (
-          <button className="button--primary button--small" onClick={onNext}>
+          <button ref={nextRef} className="button--primary button--small" onClick={onNext}>
             {t(step === 'intro' ? 'tutorial.next' : 'tutorial.finish')}
           </button>
         )}

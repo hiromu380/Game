@@ -410,6 +410,7 @@ export function App({ start, onTitle }: Props) {
     onPlace: onCellClick,
     onDeselect: () => dispatch({ type: 'deselect' }),
     onRotate: () => dispatch({ type: 'rotate' }),
+    onPickUp: onCellLongPress,
     onTrial: () => startPlayback('startTrial'),
     onCommit: () => requestCommit(),
     onClosePlayback: closePlayback,

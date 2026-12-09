@@ -2,6 +2,7 @@
  * キーボード・コントローラー: キーの割り当てと、メニューのフォーカス移動の方向の選び方
  */
 import { describe, expect, it } from 'vitest';
+import { GAMEPAD_BUTTONS, KEY_BINDINGS } from '../src/config/controls';
 import { actionOfKey } from '../src/input/controls';
 import { nearestInDirection } from '../src/input/menuNavigation';
 
@@ -14,6 +15,8 @@ describe('キーの割り当て', () => {
     expect(actionOfKey('ArrowUp')).toBe('up');
     expect(actionOfKey('R')).toBe('rotate');
     expect(actionOfKey('Escape')).toBe('cancel');
+    expect(actionOfKey('F')).toBe('pickUp');
+    expect(actionOfKey('m')).toBe('menu');
     expect(actionOfKey('x')).toBeNull();
   });
 });
@@ -39,5 +42,14 @@ describe('フォーカス移動の方向', () => {
 
   it('その方向に何もなければ null', () => {
     expect(nearestInDirection(rect(0, 0), grid.slice(1), [0, -1])).toBeNull();
+  });
+});
+
+describe('割り当ての重なり', () => {
+  it('キーもコントローラーのボタンも、1つの操作にだけ割り当てる', () => {
+    const keys = Object.values(KEY_BINDINGS).flat();
+    expect(new Set(keys).size).toBe(keys.length);
+    const buttons = Object.values(GAMEPAD_BUTTONS).flat();
+    expect(new Set(buttons).size).toBe(buttons.length);
   });
 });

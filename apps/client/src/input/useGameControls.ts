@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { ControlAction } from '../config/controls';
-import { addControlHandler } from './controls';
+import { addControlHandler, getInputMode } from './controls';
 import { focusables, nearestInDirection } from './menuNavigation';
 
 type Panel = 'shop' | 'inventory';
@@ -26,6 +26,8 @@ export interface GameControlOptions {
   onPlace: (x: number, y: number) => void;
   onDeselect: () => void;
   onRotate: () => void;
+  /** カーソルのマスのパーツを手持ちに戻す（そのまま置き直せる） */
+  onPickUp: (x: number, y: number) => void;
   onTrial: () => void;
   onCommit: () => void;
   onClosePlayback: () => void;
@@ -55,6 +57,17 @@ function focusPanel(panel: Panel) {
   });
 }
 
+/**
+ * キー・コントローラーの操作でフォーカスしたボタンか（盤面・一覧の外）。
+ * マウスで押したあとに残ったフォーカスは含めない（:focus-visible はキー操作のフォーカスだけに付く。
+ * コントローラーは見た目の判定がないので、最後の入力がコントローラーなら含める）
+ */
+function isNavigatedButton(el: Element | null): el is HTMLElement {
+  if (!(el instanceof HTMLElement) || el === document.body) return false;
+  if (!el.matches('button, a[href], input, select')) return false;
+  return el.matches(':focus-visible') || getInputMode() === 'gamepad';
+}
+
 export function useGameControls(options: GameControlOptions): { x: number; y: number } {
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
   // ハンドラーは1回だけ登録し、最新の状態は ref から読む
@@ -80,6 +93,38 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
 
         const active = document.activeElement;
         const panel = panelOf(active);
+        // 盤面と一覧のほかのボタン（ヘッダー・ガイド・試運転/本番など）にキー・コントローラーで移ってきたとき:
+        // 方向で画面の中のボタンを移り、決定で押し、取り消しで盤面に戻る
+        // （マウスで押したあとに残ったフォーカスは対象にしない。盤面のカーソルを動かせるように）
+        if (!panel && isNavigatedButton(active)) {
+          const dir = MOVES[action];
+          if (dir) {
+            const next = nearestInDirection(
+              active.getBoundingClientRect(),
+              focusables(document)
+                .filter((el) => el !== active)
+                .map((el) => ({ el, rect: el.getBoundingClientRect() })),
+              dir,
+            );
+            next?.focus();
+            return true;
+          }
+          if (action === 'confirm') {
+            active.click();
+            return true;
+          }
+          if (action === 'cancel') {
+            active.blur();
+            return true;
+          }
+        }
+        if (action === 'menu') {
+          const header = document.querySelector('.app-header');
+          (header ? focusables(header) : [])
+            .find((el) => !el.classList.contains('app-header__home'))
+            ?.focus();
+          return true;
+        }
         if (panel && active instanceof HTMLElement) {
           const dir = MOVES[action];
           if (dir) {
@@ -123,6 +168,9 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
             return true;
           case 'rotate':
             o.onRotate();
+            return true;
+          case 'pickUp':
+            o.onPickUp(c.x, c.y);
             return true;
           case 'trial':
             o.onTrial();

@@ -18,12 +18,16 @@ export type ControlAction =
   /** 取り消し: 盤面では選択解除、メニューでは閉じる・戻る */
   | 'cancel'
   | 'rotate'
+  /** カーソルのマスのパーツを手持ちに戻し、そのまま「置く」状態にする（移動に使う） */
+  | 'pickUp'
   | 'trial'
   | 'commit'
   /** ショップの一覧へ（L） */
   | 'shop'
   /** 手持ちの一覧へ（R） */
-  | 'inventory';
+  | 'inventory'
+  /** メニューへ（ヘッダーのボタン: 諦める・デイリー・設定。コントローラーの Back） */
+  | 'menu';
 
 export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   up: ['arrowup', 'w'],
@@ -33,10 +37,12 @@ export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   confirm: ['enter', ' '],
   cancel: ['escape', 'backspace'],
   rotate: ['r'],
+  pickUp: ['f'],
   trial: ['t'],
   commit: ['p'],
   shop: ['q'],
   inventory: ['e'],
+  menu: ['m'],
 };
 
 export const GAMEPAD_BUTTONS: Record<ControlAction, readonly number[]> = {
@@ -47,10 +53,12 @@ export const GAMEPAD_BUTTONS: Record<ControlAction, readonly number[]> = {
   confirm: [0],
   cancel: [1],
   rotate: [2],
+  pickUp: [6],
   trial: [3],
   commit: [9],
   shop: [4],
   inventory: [5],
+  menu: [8],
 };
 
 export const GAMEPAD_CONFIG = {

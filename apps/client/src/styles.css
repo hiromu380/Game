@@ -1502,7 +1502,7 @@ a.button.button--primary {
 .app--fit .workshop {
   height: 112px;
 }
-.app--fit .controls .panel__hint {
+.app--fit .controls .panel__hint:not(.controls__keys) {
   display: none;
 }
 .app--fit [data-panel] .item-list {
@@ -1606,7 +1606,7 @@ a.button.button--primary {
 .app--short .workshop__status,
 .app--short .workshop__event-prop,
 .app--short .boss-notice__story,
-.app--short .controls .panel__hint {
+.app--short .controls .panel__hint:not(.controls__keys) {
   display: none;
 }
 .app--short .workshop__bolt {
