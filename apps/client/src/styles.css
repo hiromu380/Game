@@ -92,6 +92,11 @@ button:disabled {
   font-size: 1.3rem;
   margin: 4px 0;
 }
+.app-header__logo {
+  display: none;
+  height: 30px;
+  width: auto;
+}
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 560px) minmax(260px, 1fr);
@@ -1323,6 +1328,101 @@ a.button.button--primary {
     inset 0 -3px 0 rgba(0, 0, 0, 0.3),
     0 6px 14px rgba(0, 0, 0, 0.35);
 }
+/* ヘッダー: タイトルの文字の代わりにロゴ（アイコンはロゴと重なるので出さない） */
+.app--fit .app-header__name,
+.app--fit .app-header__icon {
+  display: none;
+}
+.app--fit .app-header__logo {
+  display: block;
+}
+
+/*
+ * 操作卓: HUD・目標・今日の出来事・夜の予告・試運転/本番を、1枚の板にまとめる
+ * （同じ形の箱を縦に積まない。中は細い区切り線で分け、点線の枠や色つきの背景は使わない）
+ */
+.app--fit .layout__info {
+  padding: 2px 16px 4px;
+  border-radius: 12px 12px 0 0;
+  background: var(--plate);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.app--fit .layout__info .hud,
+.app--fit .layout__info .boss-notice {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app--fit .layout__info .hud {
+  padding: 10px 0 12px;
+  gap: 6px 26px;
+}
+.app--fit .layout__info .boss-notice {
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+/* 適用中の夜（ボス）は、左に赤い線を1本だけ */
+.app--fit .layout__info .boss-notice--now {
+  margin-left: -16px;
+  padding-left: 13px;
+  border-left: 3px solid var(--missed);
+}
+.app--fit .layout__info .tutorial {
+  margin: 4px 0 8px;
+}
+/* 操作ボタンは操作卓の下段（上の板とつなげる） */
+.app--fit .layout__info + .controls {
+  margin-top: -8px;
+  border-radius: 0 0 12px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+/* HUD の文字の強弱: 数字は大きく太く、ラベルは小さく控えめに */
+.app--fit .hud__label {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+.app--fit .hud__value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.app--fit .hud__item--shift {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.app--fit .hud__quota {
+  padding: 4px 16px 6px;
+}
+.app--fit .hud__quota-value {
+  font-size: 2.1rem;
+}
+/* パネルの見出し: 黄色い線を全部に付けない（小さく控えめなラベルにする） */
+.app--fit .panel__title {
+  padding-left: 0;
+  border-left: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.app--fit .panel__eyebrow {
+  display: none;
+}
+
+/* 売却エリアは点線の箱を常に出さず、ドラッグ中だけ右の列の下に重ねる */
+.app--fit .sell-zone:not(.is-active) {
+  display: none;
+}
+.app--fit .sell-zone.is-active {
+  position: fixed;
+  right: 12px;
+  bottom: 8px;
+  width: min(520px, 45vw);
+  z-index: 30;
+}
 /* 判定のない背景（遠景）は控えめに、操作の説明文は本番の確認・ガイドに任せる */
 .app--fit .workshop {
   height: 112px;
@@ -2219,6 +2319,25 @@ a.button.button--primary {
 }
 .workshop--period-2 .workshop__window {
   background: #16182c;
+}
+/*
+ * 窓の外の空: 上は暗く、地平線（下）に向かって街の明かりで少し明るくなる（環境の光。docs/art-style.md）。
+ * 窓枠の桟を4本と、工場の内側の暗がり（板の縁）を重ねて、暗い工場の中から外を見ている見え方にする
+ */
+.workshop__window {
+  background-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.28), rgba(255, 200, 140, 0.16)),
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(20% - 4px),
+      rgba(20, 23, 29, 0.9) calc(20% - 4px) 20%
+    );
+}
+.workshop {
+  box-shadow:
+    inset 0 0 0 5px #14171d,
+    inset 0 16px 28px rgba(0, 0, 0, 0.45),
+    inset 0 -12px rgba(0, 0, 0, 0.18);
 }
 .workshop__sky-label {
   position: absolute;

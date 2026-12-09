@@ -31,6 +31,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
+import { LOGO_ASSETS } from './assets/manifest';
 import type { BoardLabels, BoardViewState } from './board/BoardRenderer';
 import { PixiBoard } from './board/PixiBoard';
 import { audio } from './audio/AudioEngine';
@@ -456,6 +457,8 @@ export function App({ start, onTitle }: Props) {
         >
           <img className="app-header__icon" src="./icon.svg" alt="" width={36} height={36} />
           <span className="app-header__name">{t('app.title')}</span>
+          {/* PC 版はタイトルの文字の代わりにロゴを出す（CSS で切り替える） */}
+          <img className="app-header__logo" src={LOGO_ASSETS.darkBackground} alt="" height={30} />
         </button>
       </h1>
       <div className="button-row app-header__actions">
@@ -533,7 +536,7 @@ export function App({ start, onTitle }: Props) {
     <SelectionPanel
       run={run}
       selection={selection}
-      hideWhenEmpty={tabbed}
+      hideWhenEmpty={tabbed || fit}
       disabled={playing}
       onRotate={() => dispatch({ type: 'rotate' })}
       onReturn={() => dispatch({ type: 'returnSelected' })}

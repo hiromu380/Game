@@ -104,6 +104,8 @@ export const EFFECTS_CONFIG = {
     /** パーツの影（床に落ちる楕円）。ずらす量（px）と濃さ */
     partShadowOffset: { x: 3, y: 7 },
     partShadowAlpha: 0.3,
+    /** 組み立て中の残り発動回数の点の不透明度（再生中は 1。盤面の上を静かにする） */
+    idlePipAlpha: 0.45,
   },
 
   /** 再生後に残す「信号が通った道すじ」（線の太さは通った本数で増える） */

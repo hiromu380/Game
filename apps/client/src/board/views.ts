@@ -54,13 +54,13 @@ function createBadge(text: string): Container {
   const badge = new Container();
   const label = new Text({
     text,
-    style: { fill: BOARD_THEME.badgeText, fontSize: 15, fontWeight: '900' },
+    style: { fill: BOARD_THEME.badgeText, fontSize: 13, fontWeight: '900' },
   });
   label.anchor.set(0.5);
-  const w = Math.max(24, label.width + 10);
+  const w = Math.max(22, label.width + 8);
   badge.addChild(
     new Graphics()
-      .roundRect(-w / 2, -11, w, 22, 11)
+      .roundRect(-w / 2, -9.5, w, 19, 9.5)
       .fill(BOARD_THEME.badgeFill)
       .stroke({ width: 2, color: BOARD_THEME.badgeText }),
     label,

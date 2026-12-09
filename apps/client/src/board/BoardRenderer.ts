@@ -248,6 +248,7 @@ export class BoardRenderer {
     this.boardTextures = boardTextures;
     this.options = options;
     this.status = new StatusOverlay(options.getBreakLabel);
+    this.status.pipLayer.alpha = EFFECTS_CONFIG.lighting.idlePipAlpha;
     this.signals = new SignalViewPool((value) => options.formatCompact(value));
     this.tooltipLabel.anchor.set(0.5);
     this.tooltipBg.visible = false;
@@ -758,6 +759,7 @@ export class BoardRenderer {
       quota,
     });
     this.timeline = new ChoreographyPlayer(result.events, choreography);
+    this.status.pipLayer.alpha = 1;
     this.freezeMs = 0;
     this.callbacks = callbacks;
     this.speed = speed;
@@ -817,6 +819,7 @@ export class BoardRenderer {
     }
     this.signalViews.clear();
     this.status.resetPips();
+    this.status.pipLayer.alpha = EFFECTS_CONFIG.lighting.idlePipAlpha;
     this.requestRender();
   }
 
@@ -856,6 +859,7 @@ export class BoardRenderer {
 
   private finishPlayback(): void {
     const callbacks = this.callbacks;
+    this.status.pipLayer.alpha = EFFECTS_CONFIG.lighting.idlePipAlpha;
     this.timeline = null;
     this.callbacks = null;
     if (this.lastResult && this.state) {
