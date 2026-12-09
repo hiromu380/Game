@@ -145,6 +145,8 @@ export const BOARD_COLORS = {
   arrowFill: '#ffeb3b',
   arrowStroke: '#3e2723',
   badgeFill: '#212121',
+  /** パーツの厚み（同じ絵を暗く塗って右下にずらす。config/effects.ts の lighting.partDepth） */
+  partDepth: '#0b0d12',
   badgeText: '#ffeb3b',
   signalText: '#1b1f27',
   glow: '#ffffff',

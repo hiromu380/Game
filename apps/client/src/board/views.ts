@@ -96,13 +96,28 @@ export function createPartView(
 
   // 床に落ちる影（作業灯は上から当たるので、少し右下にずらした楕円）
   view.addChild(new Graphics(partShadow()));
+  // パーツの本体（回転・発動の動き・待機中の動きは、この入れ物ごと動かす）
+  const body = new Container();
+  body.label = 'sprite';
+  if (PART_ASSETS[part.id].rotates) body.rotation = (part.dir * Math.PI) / 2;
+  // 厚み: 同じ絵を暗く塗って右下にずらし、本体の下に敷く（上から光が当たった置物に見せる）。
+  // ずらす向きは画面上で右下になるよう、本体の回転を打ち消して決める
+  const { partDepth: d, partDepthAlpha } = EFFECTS_CONFIG.lighting;
+  const cos = Math.cos(-body.rotation);
+  const sin = Math.sin(-body.rotation);
+  const depth = new Sprite(textures[part.id]);
+  depth.anchor.set(0.5);
+  depth.width = PART_DISPLAY_SIZE;
+  depth.height = PART_DISPLAY_SIZE;
+  depth.tint = BOARD_THEME.partDepth;
+  depth.alpha = partDepthAlpha;
+  depth.position.set(d.x * cos - d.y * sin, d.x * sin + d.y * cos);
   const sprite = new Sprite(textures[part.id]);
-  sprite.label = 'sprite';
   sprite.anchor.set(0.5);
   sprite.width = PART_DISPLAY_SIZE;
   sprite.height = PART_DISPLAY_SIZE;
-  if (PART_ASSETS[part.id].rotates) sprite.rotation = (part.dir * Math.PI) / 2;
-  view.addChild(sprite);
+  body.addChild(depth, sprite);
+  view.addChild(body);
 
   for (const dir of arrowDirs(part)) view.addChild(createArrow(dir));
 

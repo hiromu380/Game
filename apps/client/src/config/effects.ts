@@ -104,6 +104,9 @@ export const EFFECTS_CONFIG = {
     /** パーツの影（床に落ちる楕円）。ずらす量（px）と濃さ */
     partShadowOffset: { x: 3, y: 7 },
     partShadowAlpha: 0.3,
+    /** パーツの厚み（同じ絵を暗く塗って右下にずらす量と濃さ） */
+    partDepth: { x: 2, y: 3 },
+    partDepthAlpha: 0.75,
     /** 組み立て中の残り発動回数の点の不透明度（再生中は 1。盤面の上を静かにする） */
     idlePipAlpha: 0.45,
   },
