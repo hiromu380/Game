@@ -935,6 +935,77 @@ button:disabled {
   font-size: 1.2rem;
   padding: 12px;
 }
+/*
+ * PC 版のタイトル: メニューを操作盤の板に載せ、ボタンを押し込めるキーにする（光は上から。docs/art-style.md「環境の光」）。
+ * ボルトはメニューの横に大きく立たせる
+ */
+@media (min-width: 821px) {
+  .title__logo {
+    width: min(460px, 60vw);
+  }
+  .title__name {
+    font-size: 1.4rem;
+    color: var(--muted);
+  }
+  .title__actions {
+    width: 320px;
+    padding: 16px 16px 18px;
+    border-radius: 14px;
+    background: var(--plate);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -4px 0 rgba(0, 0, 0, 0.35),
+      0 14px 30px rgba(0, 0, 0, 0.5);
+  }
+  .title__actions > button {
+    border: 0;
+    border-radius: 10px;
+    background: var(--shelf);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 4px 0 #14171d;
+    transition:
+      transform 0.06s,
+      box-shadow 0.06s;
+  }
+  .title__actions > button:not(:disabled):hover {
+    background: var(--shelf-hover);
+  }
+  .title__actions > button:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 1px 0 #14171d;
+  }
+  .title__actions > .button--primary {
+    padding: 16px;
+    font-size: 1.35rem;
+    letter-spacing: 0.08em;
+    background: var(--primary);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.25),
+      0 6px 0 var(--primary-shadow);
+  }
+  .title__actions > .button--primary:not(:disabled):hover {
+    background: var(--primary-hover);
+  }
+  .title__actions > .button--primary:not(:disabled):active {
+    transform: translateY(5px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.25),
+      0 1px 0 var(--primary-shadow);
+  }
+  /* 背景側の既定（右下の小さなボルト）より強く指定する */
+  .title-backdrop > .title-backdrop__bolt {
+    right: auto;
+    left: calc(50% + 172px);
+    bottom: auto;
+    top: calc(50% + 92px);
+    width: 150px;
+    height: auto;
+    filter: drop-shadow(6px 10px 0 rgba(0, 0, 0, 0.35));
+  }
+}
 .title__loading {
   position: relative;
   width: min(280px, 100%);
