@@ -464,7 +464,7 @@ export class EffectsLayer {
    */
   private poseOf(part: Container, motion: PartMotion, t: number, px: number, py: number): void {
     const rest = 1 - t;
-    const sprite = part.children[0];
+    const sprite = part.getChildByLabel('sprite');
     switch (motion) {
       case 'spin': {
         part.scale.set(1 + 0.15 * rest);

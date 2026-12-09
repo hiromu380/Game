@@ -54,6 +54,7 @@ export function InventoryPanel({
           {items.map((id) => (
             <li key={id}>
               <button
+                title={`${t(`part.${id}.name`)}: ${describePart(t, id, rules)}`}
                 className={`item-button ${selectedId === id ? 'item-button--selected' : ''} ${guidePartId === id && selectedId !== id ? 'is-guided' : ''}`}
                 disabled={disabled}
                 onClick={() => onSelect(id)}

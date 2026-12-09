@@ -7,6 +7,7 @@
 import type { Dir4, FloorCell, Part, PartBadge, Score } from '@chain-factory/sim';
 import { Container, Graphics, GraphicsContext, Sprite, Text, TilingSprite } from 'pixi.js';
 import { BOARD_THEME, PART_ASSETS } from '../assets/manifest';
+import { EFFECTS_CONFIG } from '../config/effects';
 import { BOARD_PADDING, CELL_SIZE } from './layout';
 import type { BoardTextures, PartTextures } from './textures';
 
@@ -67,6 +68,21 @@ function createBadge(text: string): Container {
   return badge;
 }
 
+/** パーツの影の形（全部のパーツで共有する） */
+let shadowContext: GraphicsContext | null = null;
+function partShadow(): GraphicsContext {
+  const { partShadowOffset: o, partShadowAlpha: a } = EFFECTS_CONFIG.lighting;
+  shadowContext ??= new GraphicsContext()
+    .ellipse(
+      o.x,
+      PART_DISPLAY_SIZE * 0.36 + o.y,
+      PART_DISPLAY_SIZE * 0.42,
+      PART_DISPLAY_SIZE * 0.14,
+    )
+    .fill({ color: 0x000000, alpha: a });
+  return shadowContext;
+}
+
 /**
  * パーツの表示（中心が原点）
  * @param badge 効果量バッジ（×2 や +3。置き場所で決まる効果を持つパーツのみ）
@@ -78,7 +94,10 @@ export function createPartView(
 ): Container {
   const view = new Container();
 
+  // 床に落ちる影（作業灯は上から当たるので、少し右下にずらした楕円）
+  view.addChild(new Graphics(partShadow()));
   const sprite = new Sprite(textures[part.id]);
+  sprite.label = 'sprite';
   sprite.anchor.set(0.5);
   sprite.width = PART_DISPLAY_SIZE;
   sprite.height = PART_DISPLAY_SIZE;

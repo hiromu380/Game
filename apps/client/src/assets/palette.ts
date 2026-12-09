@@ -27,6 +27,10 @@ export const UI_COLORS = {
   /** ノルマ未達・悪い結果 */
   missed: '#ff5252',
   selected: '#ffeb3b',
+  /** 光の当たった金属の板（PC 版のパネル）と、棚に並ぶ品物の台（docs/art-style.md「環境の光」） */
+  plate: '#2a2e36',
+  shelf: '#343943',
+  'shelf-hover': '#3d434e',
 } as const;
 
 /** 素材の線（アウトライン）と、共通の白・黒 */
@@ -171,6 +175,8 @@ export const VANISH_COLORS = {
 /** 連鎖演出の光（ピーク・ノルマ超え・桁上がりだけ。範囲と明るさの上限は docs/art-style.md） */
 export const FX_COLORS = {
   flash: '#fff3c4',
+  /** 盤面を上から照らす作業灯の色（不透明度は config/effects.ts の lighting） */
+  workLamp: '#ffc478',
   /** 出荷の箱（出荷口から出荷量へ飛ぶ。段ボールの色とテープの色） */
   shipBox: '#c49a6c',
   shipBoxTape: '#8d6e4a',

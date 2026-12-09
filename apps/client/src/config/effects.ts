@@ -93,6 +93,19 @@ export const EFFECTS_CONFIG = {
     maxPerTick: 4,
   },
 
+  /** 盤面の光（board/lighting.ts）: 作業灯の暖かい光と、端ほど暗くする周辺減光 */
+  lighting: {
+    /** 作業灯の中心の高さ（盤面の高さに対する割合。0 = 上端） */
+    keyLightY: 0.18,
+    /** 作業灯の色（palette.ts の FX_COLORS.workLamp）と、中心の不透明度 */
+    keyLightAlpha: 0.22,
+    /** 盤面の四隅の暗さ（不透明度） */
+    vignetteAlpha: 0.55,
+    /** パーツの影（床に落ちる楕円）。ずらす量（px）と濃さ */
+    partShadowOffset: { x: 3, y: 7 },
+    partShadowAlpha: 0.3,
+  },
+
   /** 再生後に残す「信号が通った道すじ」（線の太さは通った本数で増える） */
   trace: {
     alpha: 0.5,

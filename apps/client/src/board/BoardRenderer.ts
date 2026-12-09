@@ -61,6 +61,7 @@ import { INPUT_CONFIG } from '../config/input';
 import { EffectsLayer, type EffectSettings } from './fx/EffectsLayer';
 import { ParticlePool } from './fx/particlePool';
 import { StatusOverlay } from './StatusOverlay';
+import { createKeyLight, createVignette } from './lighting';
 import {
   loadBoardTextures,
   loadPartTextures,
@@ -168,6 +169,9 @@ export class BoardRenderer {
   /** 揺れ演出のために、盤面全体をこのコンテナに入れる */
   private readonly root = new Container();
   private readonly floorLayer = new Container();
+  /** 作業灯の光（床だけに当てる）と、周辺減光（パーツの上）。board/lighting.ts */
+  private readonly keyLightLayer = new Container();
+  private readonly vignetteLayer = new Container();
   /** 使用不可マス（補修工事）と、その予告 */
   private readonly blockLayer = new Container();
   private readonly partLayer = new Container();
@@ -268,7 +272,9 @@ export class BoardRenderer {
     this.root.addChild(
       this.floorLayer,
       this.blockLayer,
+      this.keyLightLayer,
       this.partLayer,
+      this.vignetteLayer,
       this.status.traceLayer,
       this.status.pipLayer,
       this.overlayLayer,
@@ -428,6 +434,12 @@ export class BoardRenderer {
       this.floorLayer.addChild(
         createFloor(state.board.width, state.board.height, this.boardTextures),
       );
+      // 盤面の光（大きさが変わったときだけ作り直す）
+      for (const layer of [this.keyLightLayer, this.vignetteLayer]) {
+        layer.removeChildren().forEach((c) => c.destroy({ texture: true }));
+      }
+      this.keyLightLayer.addChild(createKeyLight(size.width, size.height));
+      this.vignetteLayer.addChild(createVignette(size.width, size.height));
     }
 
     this.drawFloorTiles(state);

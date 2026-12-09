@@ -62,6 +62,7 @@ export function ShopPanel(props: Props) {
           return (
             <li key={index}>
               <button
+                title={`${t(`part.${offer.partId}.name`)}: ${describePart(t, offer.partId, rules)}`}
                 className={`item-button ${index === guidedIndex ? 'is-guided' : ''}`}
                 disabled={disabled || offer.sold || !affordable}
                 onClick={() => onBuy(index)}
