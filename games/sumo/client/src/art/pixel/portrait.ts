@@ -56,7 +56,9 @@ function hair(s: Sheet, cx: number, cy: number, look: Look): void {
   for (let y = Math.floor(cy - HEAD.ry); y <= cy + 2; y++)
     for (let x = cx - 12; x <= cx + 12; x++) {
       if (!inHead(x, y) || inFace(x, y)) continue;
-      s.px(x, y, col);
+      // 髪の筋: 光の当たる左上に、明るい色の短い筋をまばらに（ベタ塗りにしない）
+      const lit = x < cx + 2 && y < cy - 3 && (x * 2 + y * 3) % 5 === 0;
+      s.px(x, y, lit ? line : col);
     }
   const top = Math.round(cy - HEAD.ry);
   if (look.hair === 'zanbara') {
@@ -112,6 +114,37 @@ function hair(s: Sheet, cx: number, cy: number, look: Look): void {
 }
 
 /** 顔（正面）。cy は頭の中心 */
+/** 顔の陰: 髪の生え際の下に1段、顔の右の縁に2段、あごの下に1段（ふちの揺れた陰で平たく見せない） */
+function shadeFace(s: Sheet, cx: number, cy: number, look: Look, skin: Rgb): void {
+  const HEAD = headOf(look);
+  const isSkin = (x: number, y: number) => {
+    const c = s.at(x, y + s.oy);
+    return !!c && c[0] === skin[0] && c[1] === skin[1] && c[2] === skin[2];
+  };
+  const soft = dark(skin, 0.9);
+  const deep = dark(skin, 0.82);
+  // 生え際の下
+  for (let x = Math.floor(cx - HEAD.rx); x <= cx + HEAD.rx; x++)
+    for (let y = Math.floor(cy - HEAD.ry); y <= cy + 2; y++) {
+      if (!isSkin(x, y)) continue;
+      const above = s.at(x, y - 1 + s.oy);
+      if (above && !isSkin(x, y - 1)) s.px(x, y, soft);
+      break;
+    }
+  // 顔の右側（行ごとにいちばん右の肌から内へ2ドット）
+  for (let y = Math.round(cy - 3); y <= Math.round(cy + HEAD.ry); y++) {
+    let r = -1;
+    for (let x = Math.ceil(cx + HEAD.rx); x > cx; x--)
+      if (isSkin(x, y)) {
+        r = x;
+        break;
+      }
+    if (r < 0) continue;
+    s.px(r, y, deep);
+    if (isSkin(r - 1, y)) s.px(r - 1, y, soft);
+  }
+}
+
 /** 表情で目・眉・口・汗を差し替える（喜び: 笑った目・上がった眉・笑った口・赤いほお。こらえる: 怒り眉・への字・汗） */
 function moodFace(look: Look): Look {
   if (look.mood === 'joy')
@@ -196,15 +229,12 @@ function face(s: Sheet, cx: number, cy: number, base: Look): void {
       s.px(x(2), eyeY - 1, SUMI);
     }
   }
-  // ほお・鼻・口
-  for (const side of [-1, 1]) {
-    for (const k of [0, 1, 2]) {
-      s.px(cx + side * (7 + k), cy + 5, CHEEK);
-      if (k < 2) s.px(cx + side * (7 + k), cy + 6, CHEEK);
-    }
-  }
-  s.px(cx, cy + 4, dark(skin));
-  s.px(cx, cy + 5, dark(skin));
+  // 陰（光は左上から。取り込んだ人の絵と同じ当て方）: 生え際の下・顔の右側・鼻の右・あごの下
+  shadeFace(s, cx, cy, look, skin);
+  // 鼻（右に陰）
+  s.px(cx + 1, cy + 4, dark(skin, 0.86));
+  s.px(cx + 1, cy + 5, dark(skin));
+  s.px(cx, cy + 5, dark(skin, 0.9));
   const my = cy + 8;
   if (look.mouth === 'flat') {
     for (let k = -1; k <= 1; k++) s.px(cx + k, my, SUMI);
@@ -220,7 +250,8 @@ function face(s: Sheet, cx: number, cy: number, base: Look): void {
       s.px(cx + k, my + 1, SUMI);
     }
     pair(s, cx, 1, my, SUMI);
-    s.px(cx, my, dark(BENI));
+    // 口の中は暗い肌色（赤い点はできもののように見える）
+    s.px(cx, my, dark(skin, 0.55));
   }
   // 重い力士は二重あご（体つきの違いを顔でも見せる）
   if (look.width >= 38 && !look.kimono) {
@@ -296,9 +327,10 @@ function bust(look: Look): Sheet {
   } else {
     s.ball(cx, B + 1, rx, 13, skin);
     // 胸の線
+    // 胸のふくらみの下の、やわらかい陰（線で描かない）
     for (const side of [-1, 1])
       for (let k = 2; k <= 7; k++)
-        s.over(cx + side * k, B - 3 + (k > 5 ? -1 : 0), 1, 1, dark(skin));
+        s.over(cx + side * k, B - 3 + (k > 5 ? -1 : 0), 1, 1, dark(skin, 0.88));
     if (look.tsuna) {
       // 横綱の綱（白）と紙垂
       s.over(0, B - 3, W, 3, WHITE);

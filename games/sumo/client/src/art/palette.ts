@@ -39,7 +39,8 @@ export const PALETTE = {
   snow: '#fbfaf5',
   tatami: '#cfc78f',
   /** 肌（3種） */
-  skin: ['#f6d7b8', '#eec5a0', '#e2b38a'] as const,
+  // 肌: 取り込んだ人の絵（#e2b38a・陰 #b08b6b）と同じ温かい日焼けの色の幅にそろえる
+  skin: ['#e9be95', '#e2b38a', '#d4a27a'] as const,
   cheek: '#ef9a8f',
   white: '#ffffff',
   warning: '#8a4b00',
