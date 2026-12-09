@@ -115,16 +115,12 @@ export function KeikobaScene({
         ? [act.id]
         : [];
   const weekNote =
-    act && weekIds.length > 0
-      ? t('scene.week', {
-          cmd: t(`prep.cmd.${act.kind}`),
+    act && (act.kind === 'coach' || act.kind === 'spar' || act.kind === 'mune')
+      ? t(`scene.week.${act.kind}`, {
           names: weekIds.map((id) => names.get(id) ?? '?').join('・'),
         })
       : act?.kind === 'rest' || act?.kind === 'degeiko'
-        ? t('scene.week', {
-            cmd: t(`prep.cmd.${act.kind}`),
-            names: t(act.kind === 'rest' ? 'scene.weekAll' : 'scene.weekAway'),
-          })
+        ? t(`scene.week.${act.kind}`)
         : null;
   const talkTo = game.rikishi.find((r) => r.id === picked && r.stableId === game.player.stableId);
   const onPick = setGame ? (id: number) => setPicked((now) => (now === id ? null : id)) : undefined;

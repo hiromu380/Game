@@ -2071,7 +2071,6 @@
   "ticker.fusenWin": "Win by default",
   "ticker.fusenLoss": "Loss by default",
   "scene.guest": "Visiting sekitori",
-  "scene.week": "This week: {cmd} ({names})",
   "cut.bang": "Bam!",
   "cut.withMaster": "The stablemaster takes the charge",
   "cut.withGuest": "A visiting sekitori lends his chest",
@@ -2094,7 +2093,7 @@
   "cut.v.fresh": "Fully fresh",
   "payoff.title": "Training and results",
   "payoff.lead": "Of {n} trained, {kachi} had winning records",
-  "payoff.others": "(others: {kachi} of {n})",
+  "payoff.others": "others: {kachi} of {n}",
   "payoff.gain": "Trained",
   "payoff.outcome.kachi": "Winning",
   "payoff.outcome.make": "Losing",
@@ -2109,7 +2108,10 @@
   "ticker.hidden": "Result?",
   "ticker.reveal": "Show result",
   "ticker.spoil": "Don't hide this basho",
-  "scene.weekAll": "everyone",
-  "scene.weekAway": "away at another stable",
-  "scene.piece.keikoba_classic": "Practice room"
+  "scene.piece.keikoba_classic": "Practice room",
+  "scene.week.coach": "This week: one-on-one with {names}",
+  "scene.week.spar": "This week: {names} spar",
+  "scene.week.mune": "This week: {names} trains with sekitori",
+  "scene.week.rest": "This week: everyone rests",
+  "scene.week.degeiko": "This week: away training at another stable"
 }
