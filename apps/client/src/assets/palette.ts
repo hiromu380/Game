@@ -126,6 +126,10 @@ export const BOARD_COLORS = {
   floorDetail: '#3d4249',
   hazardYellow: '#ffc107',
   hazardBlack: '#2b2b2b',
+  /** PC 版のページの背景（工場の壁。art/board.ts の factoryWall） */
+  wall: '#1d2026',
+  wallSeamDark: '#121418',
+  wallSeamLight: '#2a2e36',
   /** 使用不可マス（補修工事） */
   blocked: '#c62828',
   /** 床タイル: ×2床・加算床・×3床（盤面の下層。パーツより控えめに、地の床に重ねる） */

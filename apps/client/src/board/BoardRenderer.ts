@@ -62,6 +62,7 @@ import { EffectsLayer, type EffectSettings } from './fx/EffectsLayer';
 import { ParticlePool } from './fx/particlePool';
 import { StatusOverlay } from './StatusOverlay';
 import { createKeyLight, createVignette } from './lighting';
+import { AmbientLife } from './ambient';
 import {
   loadBoardTextures,
   loadPartTextures,
@@ -172,6 +173,10 @@ export class BoardRenderer {
   /** 作業灯の光（床だけに当てる）と、周辺減光（パーツの上）。board/lighting.ts */
   private readonly keyLightLayer = new Container();
   private readonly vignetteLayer = new Container();
+  /** 待機中の動き（ほこり・パーツの小さな動き） */
+  private readonly ambient = new AmbientLife();
+  /** 待機中の動きだけで描くときの、前に描いてからの時間 */
+  private ambientSinceRender = 0;
   /** 使用不可マス（補修工事）と、その予告 */
   private readonly blockLayer = new Container();
   private readonly partLayer = new Container();
@@ -275,6 +280,7 @@ export class BoardRenderer {
       this.blockLayer,
       this.keyLightLayer,
       this.partLayer,
+      this.ambient.layer,
       this.vignetteLayer,
       this.status.traceLayer,
       this.status.pipLayer,
@@ -405,6 +411,7 @@ export class BoardRenderer {
     this.signals.destroy();
     this.status.destroy();
     this.effects.destroy();
+    this.ambient.destroy();
   }
 
   private toCell(px: number, py: number) {
@@ -441,6 +448,7 @@ export class BoardRenderer {
       }
       this.keyLightLayer.addChild(createKeyLight(size.width, size.height));
       this.vignetteLayer.addChild(createVignette(size.width, size.height));
+      this.ambient.setSize(size.width, size.height);
     }
 
     this.drawFloorTiles(state);
@@ -539,6 +547,12 @@ export class BoardRenderer {
     this.partLayer.removeChildren();
     const indices = [...this.partViews.keys()].sort((a, b) => a - b);
     for (const index of indices) this.partLayer.addChild(this.partViews.get(index)!);
+    this.ambient.setParts(
+      indices.map((index) => ({
+        view: this.partViews.get(index)!,
+        id: this.partKeys.get(index)!.split(':')[0] as PartId,
+      })),
+    );
 
     // 置く・外す・回すの手応え。盤面を丸ごと描いたとき（読み込み・片付け）と再生中は出さない
     const p = EFFECTS_CONFIG.placement;
@@ -789,6 +803,10 @@ export class BoardRenderer {
   setEffectSettings(settings: EffectSettings): void {
     this.effectSettings = settings;
     this.effects.setSettings(settings);
+    // 待機中の動きは、演出の強さ「弱」と OS の「動きを減らす」では出さない
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    this.ambient.setEnabled(settings.strength !== 'minimal' && !reduceMotion);
+    this.requestRender();
   }
 
   setSpeed(speed: PlaybackSpeed): void {
@@ -825,6 +843,8 @@ export class BoardRenderer {
 
   private update(deltaMs: number): void {
     const wasAnimating = this.isAnimating;
+    // 待機中の動き（再生中はほこりだけ。パーツの動きは発動の演出に任せる）
+    this.ambient.update(deltaMs, this.timeline === null);
     // ピークで止めている間は、再生も演出も進めない（揺れだけ続ける）
     let scaled = deltaMs;
     if (this.freezeMs > 0) {
@@ -851,7 +871,15 @@ export class BoardRenderer {
     // 動きがあったフレームと、盤面が変わった直後のフレームだけ描く。何もなければループごと止める
     if (wasAnimating || this.needsRender || this.isAnimating) {
       this.needsRender = false;
+      this.ambientSinceRender = 0;
       this.app.render();
+    } else if (this.ambient.active) {
+      // 待機中の動きだけのときは、描く回数を抑える（config/effects.ts の ambient.fps）
+      this.ambientSinceRender += deltaMs;
+      if (this.ambientSinceRender >= 1000 / EFFECTS_CONFIG.ambient.fps) {
+        this.ambientSinceRender = 0;
+        this.app.render();
+      }
     } else {
       this.app.ticker.stop();
     }

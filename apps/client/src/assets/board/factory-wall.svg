@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <!-- PC 版のページの背景: 工場の壁（継ぎ目の入った鉄板・鋲・配管と金具・注意の札。目立たない濃さで敷き詰める）（art/ のスクリプトで生成。手で編集しない） -->
+  <rect x="0" y="0" width="480" height="480" fill="#1d2026"/>
+  <path d="M1 0 V480" fill="none" stroke="#121418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M3 0 V480" fill="none" stroke="#2a2e36" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="9" cy="20" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="60" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="100" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="140" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="180" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="220" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="260" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="300" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="340" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="380" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="420" r="2.2" fill="#2a2e36"/>
+  <circle cx="9" cy="460" r="2.2" fill="#2a2e36"/>
+  <path d="M161 0 V480" fill="none" stroke="#121418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M163 0 V480" fill="none" stroke="#2a2e36" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="169" cy="20" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="60" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="100" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="140" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="180" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="220" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="260" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="300" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="340" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="380" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="420" r="2.2" fill="#2a2e36"/>
+  <circle cx="169" cy="460" r="2.2" fill="#2a2e36"/>
+  <path d="M321 0 V480" fill="none" stroke="#121418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M323 0 V480" fill="none" stroke="#2a2e36" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="329" cy="20" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="60" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="100" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="140" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="180" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="220" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="260" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="300" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="340" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="380" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="420" r="2.2" fill="#2a2e36"/>
+  <circle cx="329" cy="460" r="2.2" fill="#2a2e36"/>
+  <path d="M0 1 H480" fill="none" stroke="#121418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 3 H480" fill="none" stroke="#2a2e36" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 241 H480" fill="none" stroke="#121418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 243 H480" fill="none" stroke="#2a2e36" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="0" y="372" width="480" height="22" fill="#546e7a" opacity="0.55"/>
+  <path d="M0 374 H480" fill="none" stroke="#90a4ae" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0 393 H480" fill="none" stroke="#121418" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="70" y="366" width="14" height="34" rx="2" fill="#2a2e36"/>
+  <circle cx="77" cy="404" r="2.5" fill="#2a2e36"/>
+  <rect x="230" y="366" width="14" height="34" rx="2" fill="#2a2e36"/>
+  <circle cx="237" cy="404" r="2.5" fill="#2a2e36"/>
+  <rect x="390" y="366" width="14" height="34" rx="2" fill="#2a2e36"/>
+  <circle cx="397" cy="404" r="2.5" fill="#2a2e36"/>
+  <rect x="112" y="0" width="8" height="372" fill="#546e7a" opacity="0.45"/>
+  <path d="M113 0 V372" fill="none" stroke="#90a4ae" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <g opacity="0.35"><rect x="250" y="120" width="70" height="22" rx="3" fill="#2b2b2b"/><polygon points="254,140 262,122 268,122 260,140" fill="#ffc107"/><polygon points="268,140 276,122 282,122 274,140" fill="#ffc107"/><polygon points="282,140 290,122 296,122 288,140" fill="#ffc107"/><polygon points="296,140 304,122 310,122 302,140" fill="#ffc107"/><polygon points="310,140 318,122 324,122 316,140" fill="#ffc107"/></g>
+</svg>

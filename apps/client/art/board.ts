@@ -156,5 +156,67 @@ export function boardFiles(): Record<string, string> {
       ],
       '0 0 32 32',
     ),
+    'src/assets/board/factory-wall.svg': svg(
+      'PC 版のページの背景: 工場の壁（継ぎ目の入った鉄板・鋲・配管と金具・注意の札。目立たない濃さで敷き詰める）',
+      factoryWall(),
+      '0 0 480 480',
+    ),
   };
+}
+
+/**
+ * 工場の壁（480×480 を敷き詰める）。UI の後ろに来るので、地の色に近い暗さで描く。
+ * 光は上から当たる: 継ぎ目は上側を明るく・下側を暗く、配管は上辺にハイライト
+ */
+function factoryWall(): string[] {
+  const wall = B.wall;
+  const seamDark = B.wallSeamDark;
+  const seamLight = B.wallSeamLight;
+  const pipe = INK.steelDark;
+  const parts: string[] = [rect(0, 0, 480, 480, { fill: wall })];
+  // 鉄板の継ぎ目（横 160px・縦 240px ごと）と、継ぎ目に沿った鋲
+  for (const x of [0, 160, 320]) {
+    parts.push(
+      path(`M${x + 1} 0 V480`, line(seamDark, 3)),
+      path(`M${x + 3} 0 V480`, line(seamLight, 1)),
+    );
+    for (let y = 20; y < 480; y += 40) parts.push(circle(x + 9, y, 2.2, { fill: seamLight }));
+  }
+  for (const y of [0, 240]) {
+    parts.push(
+      path(`M0 ${y + 1} H480`, line(seamDark, 3)),
+      path(`M0 ${y + 3} H480`, line(seamLight, 1)),
+    );
+  }
+  // 横に走る太い配管と金具
+  parts.push(
+    rect(0, 372, 480, 22, { fill: pipe, opacity: 0.55 }),
+    path('M0 374 H480', line(INK.steel, 2)),
+    path('M0 393 H480', line(seamDark, 2)),
+  );
+  for (const x of [70, 230, 390]) {
+    parts.push(
+      rect(x, 366, 14, 34, { fill: seamLight }, 2),
+      circle(x + 7, 404, 2.5, { fill: seamLight }),
+    );
+  }
+  // 細い縦の配管（電線の管）
+  parts.push(
+    rect(112, 0, 8, 372, { fill: pipe, opacity: 0.45 }),
+    path('M113 0 V372', line(INK.steel, 1)),
+  );
+  // 注意の札（ハザード柄の小さな板）
+  parts.push(
+    el(
+      'g',
+      { opacity: 0.35 },
+      rect(250, 120, 70, 22, { fill: B.hazardBlack }, 3),
+      ...[0, 14, 28, 42, 56].map((dx) =>
+        polygon(`${254 + dx},140 ${262 + dx},122 ${268 + dx},122 ${260 + dx},140`, {
+          fill: B.hazardYellow,
+        }),
+      ),
+    ),
+  );
+  return parts;
 }

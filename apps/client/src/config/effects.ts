@@ -108,6 +108,21 @@ export const EFFECTS_CONFIG = {
     idlePipAlpha: 0.45,
   },
 
+  /** 待機中の動き（board/ambient.ts）: 作業灯の光の中を漂うほこりと、パーツの小さな動き */
+  ambient: {
+    /** ほこりの粒の数・いちばん明るいときの不透明度・漂う速さ（px/秒） */
+    motes: 28,
+    moteAlpha: 0.7,
+    moteSpeed: 7,
+    /** ギア・連鎖メーターが待機中に回る速さ（度/秒） */
+    spinDegPerSec: 14,
+    /** ロボ・貯金箱などが上下に揺れる幅（px）と周期（ミリ秒） */
+    bobPx: 1.8,
+    bobPeriodMs: 2600,
+    /** 待機中の動きだけのときの描画の上限（フレーム/秒。CPU・電池を使いすぎない） */
+    fps: 30,
+  },
+
   /** 再生後に残す「信号が通った道すじ」（線の太さは通った本数で増える） */
   trace: {
     alpha: 0.5,

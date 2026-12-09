@@ -2955,3 +2955,46 @@ a.button.button--primary {
     flex-basis: 100%;
   }
 }
+
+/* =============================================================================
+   PC 版: 画面を「工場の中」にする（Web のページに箱が浮いている見え方をやめる）
+   - ページの背景を工場の壁にし、端ほど暗く沈める（作業灯の光が届くのは中央だけ）
+   - 盤面は壁の前に据えた機械の台として、下に影を落とす
+   - ボルトを大きくし、待機中はゆっくり揺れる
+   ============================================================================= */
+@media (min-width: 821px) {
+  body {
+    background:
+      radial-gradient(ellipse 90% 80% at 50% 35%, transparent 45%, rgba(6, 7, 9, 0.78) 100%),
+      var(--bg) url('./assets/board/factory-wall.svg') repeat;
+    background-size:
+      auto,
+      480px 480px;
+    background-attachment: fixed;
+  }
+  /* 盤面は四角いので、filter ではなく軽い box-shadow で影を落とす（盤面を描き直すたびの再合成を避ける） */
+  .app--fit .layout__board > .board-container {
+    border-radius: 10px;
+    box-shadow: 0 18px 26px rgba(0, 0, 0, 0.6);
+  }
+  .app--fit .workshop__bolt {
+    width: 84px;
+  }
+  .workshop__bolt:not(.is-watching) {
+    animation: workshop-bolt-idle 2.8s ease-in-out infinite;
+  }
+}
+@keyframes workshop-bolt-idle {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-1deg) translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workshop__bolt:not(.is-watching) {
+    animation: none;
+  }
+}
