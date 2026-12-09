@@ -2998,3 +2998,164 @@ a.button.button--primary {
     animation: none;
   }
 }
+
+/* ---- 工場の掲示板（ui/FactoryBoard.tsx。PC 版の右下） ---- */
+.notice-board__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.notice-board__card {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--shelf);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+}
+.notice-board__label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.notice-board__shifts {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notice-board__shift {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: var(--plate);
+  color: var(--muted);
+}
+.notice-board__shift.is-now {
+  color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.notice-board__shift.is-done {
+  color: var(--met);
+}
+.notice-board__shift.is-missed {
+  color: var(--missed);
+}
+.notice-board__period {
+  font-size: 0.75rem;
+}
+.notice-board__quota {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.notice-board__mark {
+  min-height: 18px;
+  font-weight: 800;
+}
+.notice-board__mark img {
+  width: 18px;
+  height: 18px;
+}
+.notice-board__rocket,
+.notice-board__goal {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.notice-board__rocket > img {
+  width: 44px;
+  height: 64px;
+  object-fit: contain;
+}
+.notice-board__rocket > div,
+.notice-board__goal > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+/* 進み具合のバー（span で組んでいるので、ブロックとして高さを持たせる） */
+.notice-board .meta__bar,
+.notice-board .meta__bar-fill {
+  display: block;
+}
+.notice-board__condition {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* =============================================================================
+   PC 版: 画面全体の明暗（作業灯は盤面の上にある。そこから遠いほど暗い）
+   - 壁の光（UI の後ろ）: 盤面の上を中心に暖かく照らし、遠い所は暗く沈める
+   - UI の陰り（UI の上。操作できるように、クリックは通す）: 右端・下端ほど少し暗くする
+   - 時間帯: 朝は窓の外の光で全体が明るく、夜は作業灯だけが頼りで暗い。夜の騒ぎ（ボス）は赤みを足す
+   文字が読めなくならないよう、UI の上の陰りは不透明度 0.3 まで（docs/art-style.md「環境の光」）
+   ============================================================================= */
+@media (min-width: 821px) {
+  .app--fit::before,
+  .app--fit::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  .app--fit::before {
+    z-index: -1;
+    background:
+      radial-gradient(
+        ellipse 38% 55% at 24% 38%,
+        rgba(255, 196, 120, var(--lamp-wall, 0.1)),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 85% 95% at 26% 42%,
+        transparent 40%,
+        rgba(4, 5, 7, var(--dark-wall, 0.55)) 100%
+      );
+  }
+  .app--fit::after {
+    z-index: 4;
+    background: radial-gradient(
+      ellipse 95% 110% at 24% 40%,
+      transparent 55%,
+      rgba(4, 5, 7, var(--dark-ui, 0.22)) 100%
+    );
+  }
+  /* 朝: 窓の外の光で、全体が明るめ */
+  .app--fit.app--period-0 {
+    --lamp-wall: 0.07;
+    --dark-wall: 0.4;
+    --dark-ui: 0.14;
+  }
+  /* 夜: 作業灯だけが頼り */
+  .app--fit.app--period-2 {
+    --lamp-wall: 0.14;
+    --dark-wall: 0.7;
+    --dark-ui: 0.3;
+  }
+  /* 夜の騒ぎ（ボスのシフト）: 遠くの暗がりに赤みを足す */
+  .app--fit.is-boss-shift::before {
+    background:
+      radial-gradient(
+        ellipse 38% 55% at 24% 38%,
+        rgba(255, 196, 120, var(--lamp-wall, 0.1)),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 85% 95% at 26% 42%,
+        transparent 40%,
+        rgba(40, 6, 8, var(--dark-wall, 0.55)) 100%
+      );
+  }
+}

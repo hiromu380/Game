@@ -79,6 +79,7 @@ import { RunShare } from './ui/share/RunShare';
 import { DragGhost, isInventoryDropZone, isSellDropZone } from './ui/DragGhost';
 import { GiveUpButton } from './ui/GiveUpButton';
 import { DailyMenu } from './ui/online/DailyMenu';
+import { FactoryBoard } from './ui/FactoryBoard';
 import { ShopPanel } from './ui/ShopPanel';
 import { UiIcon } from './ui/UiIcon';
 import { WorkshopBackdrop } from './ui/WorkshopBackdrop';
@@ -599,7 +600,7 @@ export function App({ start, onTitle }: Props) {
 
   return (
     <div
-      className={`app ${compact ? 'app--compact' : ''} ${fit ? 'app--fit' : ''} ${short ? 'app--short' : ''} capture-ui--${captureUi} ${dragging ? 'is-dragging-part' : ''}`}
+      className={`app ${compact ? 'app--compact' : ''} ${fit ? 'app--fit' : ''} ${short ? 'app--short' : ''} capture-ui--${captureUi} ${dragging ? 'is-dragging-part' : ''} app--period-${ambiencePeriod} ${bossActive ? 'is-boss-shift' : ''}`}
       style={{ '--board-max': `${LAYOUT.boardMaxPx}px` } as CSSProperties}
     >
       {dragging && <DragGhost partId={dragging} />}
@@ -732,6 +733,8 @@ export function App({ start, onTitle }: Props) {
           )}
           {(!tabbed || tab === 'inventory') && inventoryPanel}
           {(!tabbed || tab === 'shop') && shopPanel}
+          {/* PC 版: 右下に工場の掲示板（今日の予定・ロケット・次の解放） */}
+          {fit && <FactoryBoard run={run} meta={state.meta} mode={mode} />}
           {debugOpen && <DebugPanel run={run} result={state.lastResult} />}
           {!tabbed && selectionPanel}
           {/* 売却エリア（盤面のパーツをドラッグして売る）。右の列の下端に固定し、スクロールしても見える */}
