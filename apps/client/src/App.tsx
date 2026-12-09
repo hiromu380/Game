@@ -576,7 +576,7 @@ export function App({ start, onTitle }: Props) {
   // ラン終了（全シフト達成 or ノルマ未達）
   if (!playing && run.phase !== 'building') {
     return (
-      <div className="app">
+      <div className="app app--result">
         {header}
         <WorkshopBackdrop run={run} meta={state.meta} playing={false} alert={bossActive} />
         <RunEndScreen

@@ -47,20 +47,29 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
         {met ? t('playback.quotaMet') : t('playback.quotaMissed')}
       </div>
       <RocketLine playback={playback} run={run} />
-      <dl className="stats">
-        <dt>{t('playback.score')}</dt>
-        <dd className="stats__score">{formatScore(score)}</dd>
-        <dt>{t('playback.quota')}</dt>
-        <dd>{formatScore(String(quota))}</dd>
-        <dt>{t('playback.chain')}</dt>
-        <dd>{stats.chainCount}</dd>
-        <dt>{t('playback.maxValue')}</dt>
-        <dd>{formatScore(scoreToString(stats.maxValue))}</dd>
+      {/* 1つの数字 = 1枚の札（PC では横に並べ、出荷量だけ大きく出す。dl の中の div は数字ごとのまとまり） */}
+      <dl className="stats stats--tiles">
+        <div className="stats__item stats__item--main">
+          <dt>{t('playback.score')}</dt>
+          <dd className="stats__score">{formatScore(score)}</dd>
+        </div>
+        <div className="stats__item">
+          <dt>{t('playback.quota')}</dt>
+          <dd>{formatScore(String(quota))}</dd>
+        </div>
+        <div className="stats__item">
+          <dt>{t('playback.chain')}</dt>
+          <dd>{stats.chainCount}</dd>
+        </div>
+        <div className="stats__item">
+          <dt>{t('playback.maxValue')}</dt>
+          <dd>{formatScore(scoreToString(stats.maxValue))}</dd>
+        </div>
         {playback.result.income > 0 && (
-          <>
+          <div className="stats__item">
             <dt>{t('playback.income')}</dt>
             <dd>{t('playback.incomePop', { amount: playback.result.income })}</dd>
-          </>
+          </div>
         )}
       </dl>
       <BreakList result={playback.result} run={run} />
