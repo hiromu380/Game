@@ -3373,3 +3373,65 @@ a.button.button--primary {
     animation: none;
   }
 }
+
+/* 日が変わる朝の暗転（ui/ShiftBanner.tsx）: 画面全体が暗くなり「2日目」が出て、明けていく。クリックは下に通す */
+.day-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0b0d12;
+  pointer-events: none;
+  animation: day-curtain var(--curtain-ms, 2.3s) ease-in-out both;
+}
+.day-curtain__day {
+  color: var(--accent);
+  font-size: 4.5rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  animation: day-curtain-text var(--curtain-ms, 2.3s) ease-out both;
+}
+.day-curtain__sub {
+  color: var(--muted);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  animation: day-curtain-text var(--curtain-ms, 2.3s) ease-out both;
+}
+@keyframes day-curtain {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes day-curtain-text {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  30%,
+  65% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-curtain__day,
+  .day-curtain__sub {
+    animation: none;
+  }
+}

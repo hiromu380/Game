@@ -80,6 +80,8 @@
   "shop.reroll": "リロール（{cost} 円）",
   "shop.rerollDisabled": "リロール不可",
   "hud.dayPeriod": "{day}日目・{period}",
+  "dayCurtain.day": "{day}日目",
+  "dayCurtain.morning": "朝 6:00 ― 工場、始業",
   "hud.shiftProgress": "シフト {current} / {total}",
   "period.0": "朝",
   "period.1": "昼",

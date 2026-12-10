@@ -80,6 +80,8 @@
   "shop.reroll": "Reroll (${cost})",
   "shop.rerollDisabled": "No rerolls",
   "hud.dayPeriod": "Day {day} · {period}",
+  "dayCurtain.day": "Day {day}",
+  "dayCurtain.morning": "6:00 AM — the factory opens",
   "hud.shiftProgress": "Shift {current} / {total}",
   "period.0": "Morning",
   "period.1": "Noon",

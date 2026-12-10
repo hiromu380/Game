@@ -114,6 +114,9 @@ export const EFFECTS_CONFIG = {
   /** シフトの始まりの見出し（ui/ShiftBanner.tsx）の表示の長さ（ミリ秒） */
   shiftBanner: { durationMs: 1700 },
 
+  /** 日が変わる朝の暗転（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
+  dayCurtainMs: 2300,
+
   /** 予算が増減したときに浮かぶ数字（ui/Hud.tsx）の長さ（ミリ秒） */
   budgetPopMs: 900,
 

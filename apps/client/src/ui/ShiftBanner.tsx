@@ -7,6 +7,7 @@
  */
 import { getCurrentShift, getDayAndPeriod, type RunState } from '@chain-factory/sim';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
 import { useSettings } from '../settings/SettingsContext';
@@ -18,14 +19,32 @@ export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean })
   // 出し終えたシフト。シフトが変わると key が変わって出し、決まった長さのあとで「出し終えた」にする
   const [doneKey, setDoneKey] = useState<string | null>(null);
   const enabled = run.phase === 'building' && settings.effects !== 'minimal';
+  const { day, period } = getDayAndPeriod(run);
+  // 2日目以降の朝は、画面全体を暗転させてから明ける（日の区切りをはっきり見せる）
+  const dayStart = period === 0 && day > 0;
+  const duration = dayStart ? EFFECTS_CONFIG.dayCurtainMs : EFFECTS_CONFIG.shiftBanner.durationMs;
   useEffect(() => {
     if (!enabled) return;
-    const timer = window.setTimeout(() => setDoneKey(key), EFFECTS_CONFIG.shiftBanner.durationMs);
+    const timer = window.setTimeout(() => setDoneKey(key), duration);
     return () => window.clearTimeout(timer);
-  }, [key, enabled]);
+  }, [key, enabled, duration]);
 
   if (!enabled || hidden || doneKey === key) return null;
-  const { day, period } = getDayAndPeriod(run);
+  if (dayStart) {
+    // 画面全体に重ねる（今日の出来事のダイアログより手前）。クリックは下に通す。
+    // 盤面の入れ物はコンテナの基準（container-type）で全画面にならないので、body に描く
+    return createPortal(
+      <div
+        className="day-curtain"
+        style={{ '--curtain-ms': `${duration}ms` } as React.CSSProperties}
+        aria-live="polite"
+      >
+        <span className="day-curtain__day">{t('dayCurtain.day', { day: day + 1 })}</span>
+        <span className="day-curtain__sub">{t('dayCurtain.morning')}</span>
+      </div>,
+      document.body,
+    );
+  }
   const boss = run.config.bossPlan[run.shiftIndex];
   return (
     <div
