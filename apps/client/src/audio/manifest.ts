@@ -69,6 +69,7 @@ export type SoundKey =
   | 'countBeep'
   | 'launch'
   | 'newRecord'
+  | 'synergy'
   /** 結果パネルが出てくる */
   | 'resultIn'
   /** シフトの始まりに予算（報酬・収入）が入った */
@@ -193,6 +194,18 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
   launch: {
     kind: 'synth',
     recipe: { wave: 'noise', volume: 0.4, notes: [{ freq: 0.6, at: 0, duration: 2.6 }] },
+  },
+  /** となりのパーツの効果量が増えた（つながった）: 短く上がる2音。増えたマスが多いほど高く鳴らす */
+  synergy: {
+    kind: 'synth',
+    recipe: {
+      wave: 'triangle',
+      volume: 0.14,
+      notes: [
+        { freq: 784, at: 0, duration: 0.05 },
+        { freq: 1175, at: 0.05, duration: 0.09 },
+      ],
+    },
   },
   /** 自己ベスト更新の判子: 高い音の3連打 */
   newRecord: {

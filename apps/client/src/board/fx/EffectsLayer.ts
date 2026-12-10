@@ -222,6 +222,32 @@ export class EffectsLayer {
     this.smoke(x, y, Math.round(p.dust * this.power), p.dustMs);
   }
 
+  /** 置いたとき: マスの下のほうから、床をはうように左右へ土ぼこりが広がる */
+  landing(x: number, y: number): void {
+    const p = EFFECTS_CONFIG.placement;
+    const count = Math.round(p.landingDust * this.power);
+    const { px, py } = cellCenter(x, y);
+    const groundY = py + CELL_SIZE * 0.3;
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const spread = 0.35 + Math.random() * 0.25;
+      const puff = this.particles.acquire('puff', 0x8d8d8d);
+      if (!puff) return;
+      const size = 0.45 + Math.random() * 0.3;
+      puff.position.set(px, groundY);
+      this.tweens.add({
+        duration: p.landingMs,
+        onUpdate: (t) => {
+          const e = easeOutCubic(t);
+          puff.position.set(px + side * CELL_SIZE * spread * e, groundY - 6 * t);
+          puff.scale.set(size * (1 + 0.8 * t));
+          puff.alpha = 0.5 * (1 - t);
+        },
+        onComplete: () => this.particles.release(puff),
+      });
+    }
+  }
+
   /** 演出の強さの倍率（強 1・中 0.5・弱 0） */
   get strengthPower(): number {
     return this.power;

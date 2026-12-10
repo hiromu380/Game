@@ -42,7 +42,7 @@ import { FONT_STACK } from '../config/fonts';
 
 // 盤面の文字も画面と同じ同梱フォントで描く（指定しないと端末任せになり、中国語用の字形になることがある）
 TextStyle.defaultTextStyle.fontFamily = FONT_STACK;
-import { BOARD_THEME } from '../assets/manifest';
+import { BOARD_THEME, PART_ASSETS } from '../assets/manifest';
 import type { PlaybackSpeed } from '../playback/timeline';
 import {
   buildChoreography,
@@ -523,8 +523,15 @@ export class BoardRenderer {
       this.partKeys.clear();
     }
     let changed = false;
-    /** 手応えの演出の候補（置いた・外した・回したマス） */
-    const touched: { kind: 'placed' | 'removed' | 'rotated'; x: number; y: number }[] = [];
+    /** 手応えの演出の候補（置いた・外した・回したマス。回したマスは前の向きも持つ） */
+    const touched: {
+      kind: 'placed' | 'removed' | 'rotated';
+      x: number;
+      y: number;
+      fromDir?: number;
+    }[] = [];
+    /** 隣に置いた・外したことで、効果量（バッジ）が変わったマス（up: 増えた） */
+    const rebadged: { x: number; y: number; up: boolean }[] = [];
     for (let y = 0; y < board.height; y++) {
       for (let x = 0; x < board.width; x++) {
         const index = y * board.width + x;
@@ -538,12 +545,14 @@ export class BoardRenderer {
         changed = true;
         if (!previous) touched.push({ kind: 'placed', x, y });
         else if (!key) touched.push({ kind: 'removed', x, y });
-        else if (
-          part &&
-          previous.split(':')[0] === part.id &&
-          previous.split(':')[1] !== `${part.dir}`
-        ) {
-          touched.push({ kind: 'rotated', x, y });
+        else if (part && previous.split(':')[0] === part.id) {
+          const [, prevDir, prevBadge = ''] = previous.split(':');
+          if (prevDir !== `${part.dir}`) {
+            touched.push({ kind: 'rotated', x, y, fromDir: Number(prevDir) });
+          } else if (badge) {
+            // 向きはそのまま、バッジだけが変わった（となりのパーツの増減）
+            rebadged.push({ x, y, up: badge.value > Number(prevBadge.slice(3)) });
+          }
         }
         this.partViews.get(index)?.destroy({ children: true });
         this.partViews.delete(index);
@@ -579,7 +588,14 @@ export class BoardRenderer {
       }
       const view = this.partViews.get(cell.y * board.width + cell.x);
       if (!view) continue;
+      const part = getPart(board, cell.x, cell.y);
+      // 回したとき: 向きを持つパーツは、本体が前の向きから90度ずつ回って少し行き過ぎてから収まる
+      if (cell.kind === 'rotated' && part && PART_ASSETS[part.id].rotates) {
+        this.spinBody(view, part.dir, cell.fromDir ?? part.dir);
+        continue;
+      }
       const placed = cell.kind === 'placed';
+      if (placed) this.effects.landing(cell.x, cell.y);
       if (placed) view.scale.set(0.6);
       this.tweens.add({
         duration: placed ? p.popMs : p.nudgeMs,
@@ -596,6 +612,49 @@ export class BoardRenderer {
         },
       });
     }
+
+    // となりの効果量が変わったら、そのバッジを弾ませる。増えたときは音でも知らせる（つながりの手応え）
+    if (rebadged.length > p.maxRebadged) return;
+    for (const cell of rebadged) {
+      const badge = this.partViews.get(cell.y * board.width + cell.x)?.getChildByLabel('badge');
+      if (!badge) continue;
+      this.tweens.add({
+        duration: p.badgePopMs,
+        onUpdate: (t) => {
+          if (badge.destroyed) return;
+          badge.scale.set(1 + (cell.up ? 0.7 : 0.3) * Math.sin(Math.PI * t) * (1 - t * 0.3));
+        },
+        onComplete: () => {
+          if (!badge.destroyed) badge.scale.set(1);
+        },
+      });
+    }
+    const ups = rebadged.filter((c) => c.up).length;
+    if (ups > 0) this.options.playSound('synergy', Math.min(ups - 1, 4) * 2);
+  }
+
+  /** 回したパーツの本体を、前の向きから今の向きまで回す（時計回り。3つ進んだら反時計回りに1つ） */
+  private spinBody(view: Container, dir: number, fromDir: number): void {
+    const body = view.getChildByLabel('sprite');
+    if (!body) return;
+    const target = body.rotation;
+    const steps = (dir - fromDir + 4) % 4;
+    const turn = ((steps === 3 ? -1 : steps) * Math.PI) / 2;
+    const start = target - turn;
+    body.rotation = start;
+    this.tweens.add({
+      duration: EFFECTS_CONFIG.placement.spinMs,
+      onUpdate: (t) => {
+        if (body.destroyed) return;
+        // 少し行き過ぎてから戻る（easeOutBack）
+        const c = 1.9;
+        const e = 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+        body.rotation = start + turn * e;
+      },
+      onComplete: () => {
+        if (!body.destroyed) body.rotation = target;
+      },
+    });
   }
 
   /** 効果量バッジ（計算は sim の getPartBadge と、ランが持つルールに任せる） */

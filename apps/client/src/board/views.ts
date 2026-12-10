@@ -123,6 +123,7 @@ export function createPartView(
 
   if (badge) {
     const label = createBadge(`${badge.kind === 'mul' ? '×' : '+'}${badge.value}`);
+    label.label = 'badge';
     // ギアは歯車の中央、それ以外は左下（向きの矢印と重ならない位置）に置く
     if (part.id !== 'gear') label.position.set(-CELL_SIZE * 0.24, CELL_SIZE * 0.3);
     view.addChild(label);
