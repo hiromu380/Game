@@ -4,6 +4,7 @@
  * このまま押すと失敗しそうなとき（スイッチ・出荷口がない、試運転していない、試運転がノルマ未満）は
  * 理由を出し、最初に選ばれているボタンを「やめる」にする（判定は state/commitCheck.ts）
  */
+import { MASCOT_ASSETS } from '../assets/manifest';
 import { useI18n } from '../i18n';
 import type { CommitWarning } from '../state/commitCheck';
 import { UiIcon } from './UiIcon';
@@ -20,7 +21,17 @@ export function CommitConfirm({ warnings, onConfirm, onCancel }: Props) {
   return (
     <div className="modal" role="dialog" aria-modal="true" onClick={onCancel}>
       <div className="modal__body panel commit-confirm" onClick={(e) => e.stopPropagation()}>
-        <h2 className="panel__title">{t('commitConfirm.title')}</h2>
+        {/* ボルトの顔: 危ないときは驚き、そうでなければ待機（押すのを見守る） */}
+        <div className="commit-confirm__head">
+          <img
+            className={`commit-confirm__bolt ${risky ? 'is-risky' : ''}`}
+            src={MASCOT_ASSETS[risky ? 'surprised' : 'idle']}
+            alt=""
+            width={48}
+            height={48}
+          />
+          <h2 className="panel__title">{t('commitConfirm.title')}</h2>
+        </div>
         {risky && (
           <ul className="commit-confirm__warnings" role="alert">
             {warnings.map((w) => (

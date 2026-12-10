@@ -3281,6 +3281,10 @@ a.button.button--primary {
   .modal__body.panel.day-event {
     width: min(580px, 100%);
   }
+  .modal__body > .commit-confirm__head > .panel__title {
+    font-size: 1.25rem;
+    color: var(--text);
+  }
   .modal__body > .panel__title {
     margin-bottom: 12px;
     padding-left: 0;
@@ -4626,4 +4630,41 @@ a.button.button--primary {
 :where(.item-button):focus-visible {
   outline-offset: 1px;
   box-shadow: 0 0 0 5px rgba(255, 235, 59, 0.18);
+}
+
+/* 本番の確認の見出し（ボルトの顔つき） */
+.commit-confirm__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.commit-confirm__head .panel__title {
+  margin: 0;
+}
+.commit-confirm__bolt {
+  flex: none;
+}
+.commit-confirm__bolt.is-risky {
+  animation: confirm-bolt-shiver 0.5s ease-out 1;
+}
+@keyframes confirm-bolt-shiver {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px) rotate(-4deg);
+  }
+  45% {
+    transform: translateX(3px) rotate(4deg);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .commit-confirm__bolt.is-risky {
+    animation: none;
+  }
 }
