@@ -5,6 +5,7 @@
 import type { ControlAction } from '../../config/controls';
 import { useI18n } from '../../i18n';
 import { keyCapLabel } from '../KeyCap';
+import { useKeyBindings } from '../../settings/useKeyBindings';
 
 /** キー・ボタン: 割り当てから引く操作か、割り当ての表にない固定の表記 */
 type Key = { action: ControlAction } | { text: string };
@@ -46,8 +47,9 @@ const ROWS: Row[] = [
 ];
 
 function KeyList({ keys, mode }: { keys: Key[]; mode: 'keys' | 'gamepad' }) {
+  const bindings = useKeyBindings();
   const labels = keys
-    .map((k) => ('text' in k ? k.text : keyCapLabel(k.action, mode)))
+    .map((k) => ('text' in k ? k.text : keyCapLabel(k.action, mode, bindings)))
     .filter((label): label is string => label !== null);
   if (labels.length === 0) return <>—</>;
   return (

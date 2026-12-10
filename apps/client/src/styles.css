@@ -2488,6 +2488,56 @@ a.button.button--primary {
   }
 }
 
+/* ---- キー割り当て（settings/KeyBindingsDialog.tsx） ---- */
+.key-bindings__list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.key-bindings__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.key-bindings__name {
+  flex: 1;
+  font-size: 0.88rem;
+}
+.key-bindings__others {
+  opacity: 0.6;
+}
+.key-bindings__key {
+  min-width: 96px;
+  padding: 4px 10px;
+  font-weight: 800;
+}
+.key-bindings__key.is-changed {
+  color: var(--accent);
+}
+.key-bindings__key.is-listening {
+  border-color: var(--accent);
+  color: var(--accent);
+  animation: key-listening 1s ease-in-out infinite alternate;
+}
+@keyframes key-listening {
+  to {
+    background: rgba(255, 193, 7, 0.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .key-bindings__key.is-listening {
+    animation: none;
+  }
+}
+.key-bindings__status {
+  min-height: 1.4em;
+  margin: 6px 0;
+  font-size: 0.8rem;
+  color: var(--missed);
+}
+
 /* ---- 遊び方（ui/title/HowToPlay.tsx） ---- */
 .how-to {
   width: min(560px, 100%);

@@ -48,6 +48,23 @@ export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   undo: [],
 };
 
+/** 設定でキーを変えられる操作（キー割り当ての画面に並べる順。元に戻すは Ctrl+Z で固定） */
+export const REBINDABLE_ACTIONS: readonly ControlAction[] = [
+  'up',
+  'down',
+  'left',
+  'right',
+  'confirm',
+  'cancel',
+  'rotate',
+  'pickUp',
+  'trial',
+  'commit',
+  'shop',
+  'inventory',
+  'menu',
+];
+
 /** 手持ちの n 番目のパーツを選ぶキー（左から 1〜9。キーボードだけ） */
 export const INVENTORY_SLOT_KEYS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 

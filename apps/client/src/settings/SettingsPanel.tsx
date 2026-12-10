@@ -1,11 +1,13 @@
 /**
- * 設定画面（モーダル）: 言語・全画面・演出の強さ・画面の揺れ・音量
+ * 設定画面（モーダル）: 言語・全画面・演出の強さ・画面の揺れ・音量・キー割り当て
  */
 import { useEffect, useState } from 'react';
 import type { EffectStrength } from '../config/effects';
 import { getPlatform } from '../platform';
 import { useI18n, type Lang } from '../i18n';
 import { useSettings } from './SettingsContext';
+import { KeyBindingsDialog } from './KeyBindingsDialog';
+import { useMediaQuery } from '../state/useMediaQuery';
 
 const STRENGTHS: EffectStrength[] = ['full', 'reduced', 'minimal'];
 const LANGS: Lang[] = ['ja', 'en'];
@@ -14,6 +16,8 @@ const VOLUMES = ['masterVolume', 'seVolume', 'bgmVolume'] as const;
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const { settings, updateSettings } = useSettings();
+  const hasKeyboard = useMediaQuery('(hover: hover) and (pointer: fine)');
+  const [keysOpen, setKeysOpen] = useState(false);
 
   return (
     <div className="modal" role="dialog" aria-modal="true" onClick={onClose}>
@@ -109,6 +113,16 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
 
         <FullscreenRow />
 
+        {/* キーボードのある端末（マウスのある PC）だけ */}
+        {hasKeyboard && (
+          <div className="settings__row">
+            <span>{t('settings.keys.title')}</span>
+            <button className="button--small" onClick={() => setKeysOpen(true)}>
+              {t('settings.keys.open')}
+            </button>
+          </div>
+        )}
+
         <div className="settings__row">
           <span>{t('settings.tutorial')}</span>
           <button
@@ -127,6 +141,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </div>
+      {keysOpen && <KeyBindingsDialog onClose={() => setKeysOpen(false)} />}
     </div>
   );
 }

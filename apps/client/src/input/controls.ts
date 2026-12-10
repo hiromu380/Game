@@ -10,11 +10,11 @@
 import {
   GAMEPAD_BUTTONS,
   GAMEPAD_CONFIG,
-  KEY_BINDINGS,
   REPEATABLE,
   type ControlAction,
 } from '../config/controls';
 import { handleMenuAction } from './menuNavigation';
+import { actionOfKey } from './keyBindings';
 
 export type InputMode = 'pointer' | 'keys' | 'gamepad';
 export type ControlHandler = (action: ControlAction) => boolean;
@@ -69,14 +69,8 @@ export function dispatchControl(action: ControlAction): boolean {
   return handleMenuAction(action);
 }
 
-/** キーに割り当てた操作。なければ null */
-export function actionOfKey(key: string): ControlAction | null {
-  const k = key.toLowerCase();
-  for (const [action, keys] of Object.entries(KEY_BINDINGS) as [ControlAction, string[]][]) {
-    if (keys.includes(k)) return action;
-  }
-  return null;
-}
+/** キーに割り当てた操作（設定で変えた割り当てを含む: input/keyBindings.ts）。なければ null */
+export { actionOfKey } from './keyBindings';
 
 /** 文字入力・スライダーなど、キーをそのまま使う要素にフォーカスがあるか */
 function isTyping(target: EventTarget | null): boolean {

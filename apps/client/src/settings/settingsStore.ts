@@ -1,5 +1,5 @@
 /**
- * ユーザー設定（言語・演出の強さ・揺れ・点滅・音量・初回ガイド）の保存と読み込み
+ * ユーザー設定（言語・演出の強さ・揺れ・点滅・音量・初回ガイド・キー割り当て）の保存と読み込み
  *
  * セーブデータ（ラン・メタ進行）とは別のキーに保存し、こちらにもバージョンを持たせる。
  * 形式を変えたら SETTINGS_VERSION を上げ、migrateSettings に変換を足すこと。
@@ -7,14 +7,15 @@
 import type { EffectStrength } from '../config/effects';
 import type { Lang } from '../i18n';
 import { appStorage } from '../storage';
+import { sanitizeOverrides, type KeyOverrides } from '../input/keyBindings';
 
-export const SETTINGS_VERSION = 5;
+export const SETTINGS_VERSION = 6;
 export const SETTINGS_STORAGE_KEY = 'chain-factory:settings';
 /** 設定を導入する前に言語だけを保存していたキー（読み込み時に引き継ぐ） */
 const LEGACY_LANG_KEY = 'chain-factory:lang';
 
 export interface UserSettings {
-  version: 5;
+  version: 6;
   lang: Lang;
   /** 演出の強さ */
   effects: EffectStrength;
@@ -36,10 +37,12 @@ export interface UserSettings {
   confirmOnlyWhenRisky: boolean;
   /** 再生速度（1x・2x・スキップ）。次に起動したときも同じ速さで再生する */
   playbackSpeed: 1 | 2 | 'skip';
+  /** キーボードの割り当てで変えた分（操作 → キー。input/keyBindings.ts）。空なら既定のまま */
+  keyBindings: KeyOverrides;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  version: 5,
+  version: 6,
   lang: 'ja',
   effects: 'full',
   shake: true,
@@ -51,6 +54,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   tutorialDone: false,
   confirmOnlyWhenRisky: false,
   playbackSpeed: 1,
+  keyBindings: {},
 };
 
 type SimpleStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -66,12 +70,15 @@ function defaultStorage(): SimpleStorage | null {
  * - v2 → v3: 点滅を減らす（reduceFlashes）を追加。既定はオフ（演出の強さ・揺れの設定はそのまま）
  * - v3 → v4: 本番の確認を危ないときだけ出す（confirmOnlyWhenRisky）を追加。既定はオフ（毎回確認する。今までどおり）
  * - v4 → v5: 再生速度（playbackSpeed）を追加。既定は 1x（今までどおり）
+ * - v5 → v6: キー割り当て（keyBindings）を追加。既定は空（今までどおりのキー）
  */
 export function migrateSettings(raw: unknown): UserSettings {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_SETTINGS;
   const value = raw as Record<string, unknown>;
-  if (![1, 2, 3, 4, 5].includes(value.version as number)) return DEFAULT_SETTINGS;
-  const merged = { ...DEFAULT_SETTINGS, ...(value as Partial<UserSettings>), version: 5 as const };
+  if (![1, 2, 3, 4, 5, 6].includes(value.version as number)) return DEFAULT_SETTINGS;
+  const merged = { ...DEFAULT_SETTINGS, ...(value as Partial<UserSettings>), version: 6 as const };
+  // 割り当ては検証してから使う（知らない操作・割り当てられないキーは捨てる）
+  merged.keyBindings = sanitizeOverrides(value.keyBindings);
   // 知らない速さ（壊れた値）は既定に戻す
   if (![1, 2, 'skip'].includes(merged.playbackSpeed)) merged.playbackSpeed = 1;
   return merged;

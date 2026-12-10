@@ -20,7 +20,7 @@ describe('ユーザー設定', () => {
   it('バージョン付きで保存・読み込みできる', () => {
     const storage = memoryStorage();
     saveSettings({ ...DEFAULT_SETTINGS, effects: 'minimal', shake: false }, storage);
-    expect(JSON.parse(storage.data.get(SETTINGS_STORAGE_KEY)!).version).toBe(5);
+    expect(JSON.parse(storage.data.get(SETTINGS_STORAGE_KEY)!).version).toBe(6);
     expect(loadSettings(storage)).toMatchObject({ effects: 'minimal', shake: false });
   });
 
@@ -31,7 +31,7 @@ describe('ユーザー設定', () => {
   });
 
   it('足りない項目は既定値で補い、未知のバージョンは既定値に戻す', () => {
-    expect(migrateSettings({ version: 5, lang: 'en' })).toEqual({
+    expect(migrateSettings({ version: 6, lang: 'en' })).toEqual({
       ...DEFAULT_SETTINGS,
       lang: 'en',
     });
@@ -46,7 +46,7 @@ describe('ユーザー設定', () => {
       effects: 'reduced',
       shake: false,
       masterVolume: 30,
-      version: 5,
+      version: 6,
       tutorialDone: false,
       reduceFlashes: false,
     });
@@ -59,7 +59,7 @@ describe('ユーザー設定', () => {
       effects: 'minimal',
       shake: false,
       tutorialDone: true,
-      version: 5,
+      version: 6,
       reduceFlashes: false,
     });
   });
@@ -89,5 +89,17 @@ describe('ユーザー設定', () => {
     expect(migrateSettings({ ...DEFAULT_SETTINGS, playbackSpeed: 'skip' }).playbackSpeed).toBe(
       'skip',
     );
+  });
+
+  it('v5 → v6: キー割り当ては空（今までどおりのキー）。壊れた値・割り当てられないキーは捨てる', () => {
+    const { keyBindings: _omit, ...v5 } = { ...DEFAULT_SETTINGS, version: 5, muted: true };
+    void _omit;
+    expect(migrateSettings(v5)).toEqual({ ...DEFAULT_SETTINGS, muted: true, keyBindings: {} });
+    expect(
+      migrateSettings({
+        ...DEFAULT_SETTINGS,
+        keyBindings: { rotate: 'Q', trial: '1', undo: 'u', unknown: 'k', commit: 42 },
+      }).keyBindings,
+    ).toEqual({ rotate: 'q' });
   });
 });

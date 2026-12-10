@@ -18,6 +18,7 @@ import { DailyMenu } from './ui/online/DailyMenu';
 import { TitleScreen } from './ui/title/TitleScreen';
 import { useSettings } from './settings/SettingsContext';
 import { audio } from './audio/AudioEngine';
+import { setKeyOverrides } from './input/keyBindings';
 
 /** コレクション（開いたときに読み込む。タイトル画面を軽く保つため） */
 const CollectionScreen = lazy(() => import('./ui/title/CollectionScreen'));
@@ -33,6 +34,10 @@ export function Root() {
   useEffect(() => {
     audio.setVolumes(settings);
   }, [settings]);
+  // キーボードの割り当て（設定で変えた分）を入力の処理に渡す
+  useEffect(() => {
+    setKeyOverrides(settings.keyBindings);
+  }, [settings.keyBindings]);
   const [progress, setProgress] = useState(0);
   const [game, setGame] = useState<GameModule | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
