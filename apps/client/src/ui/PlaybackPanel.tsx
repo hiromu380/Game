@@ -19,6 +19,7 @@ import { useEffect } from 'react';
 import { MASCOT_ASSETS } from '../assets/manifest';
 import { audio } from '../audio/AudioEngine';
 import { payslip } from '../state/payslip';
+import { quotaMultiple } from '../playback/quotaMultiple';
 
 interface Props {
   playback: Playback;
@@ -39,6 +40,7 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
   const { score, stats } = playback.result;
   const quota = getCurrentShift(run).quota;
   const met = scoreCompare(score, scoreOf(quota)) >= 0;
+  const times = quotaMultiple(score, quota);
 
   // 本番で次に進むときのボタン文言
   const closeLabel =
@@ -74,6 +76,11 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
         <div className="stats__item">
           <dt>{t('playback.quota')}</dt>
           <dd>{formatScore(String(quota))}</dd>
+          {times && (
+            <dd className="stats__multiple">
+              {t('playback.quotaMultiple', { times: formatScore(times) })}
+            </dd>
+          )}
         </div>
         <div className="stats__item">
           <dt>{t('playback.chain')}</dt>

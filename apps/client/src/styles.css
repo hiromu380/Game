@@ -411,6 +411,15 @@ button:disabled {
 .stats--tiles .stats__item {
   display: contents;
 }
+/* 「ノルマの ○ 倍」は札の形（PC）のときだけ、ノルマの札の下に出す */
+.stats__multiple {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stats__multiple {
+    animation: none !important;
+  }
+}
 .stats--large {
   font-size: 1.2rem;
 }
@@ -3393,6 +3402,23 @@ a.button.button--primary {
     font-size: 1.3rem;
     font-weight: 800;
     text-align: center;
+  }
+  .stats--tiles .stats__multiple {
+    display: block;
+    margin-top: 2px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(255, 193, 7, 0.16);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 800;
+    animation: stats-multiple-pop 0.4s 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  @keyframes stats-multiple-pop {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
   }
   .stats--tiles .stats__item--main {
     min-width: 200px;

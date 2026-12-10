@@ -159,6 +159,9 @@ export const EFFECTS_CONFIG = {
   /** 実績解除の知らせ（Web 版。Steam 版はオーバーレイが出す）を1つ出しておく時間（ミリ秒） */
   achievementToastMs: 3600,
 
+  /** 結果パネルで「ノルマの ○ 倍」を出す下限（この倍率以上のときだけ出す） */
+  quotaMultipleMin: 2,
+
   /** 日が変わる朝の暗転（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
   dayCurtainMs: 2800,
 

@@ -640,5 +640,6 @@
   "howTo.controls.body": "マウス: クリックで選ぶ・置く。右クリック（置く前ならホイールでも）で回転。ドラッグで移動・手持ちに戻す・売却\nキーボード: 矢印で移動、Enter で置く、R で回転、F で持ち上げて移動、Q / E でショップ・手持ち、T で試運転、P で本番、1〜9 で手持ちのパーツを選ぶ、Ctrl+Z で元に戻す、Esc で選択の解除（何も選んでいなければ設定）\nコントローラー: 十字キーで移動、A で置く、X で回転、Y で試運転、Start で本番、RT で元に戻す\nボタンの横の小さなキー表示が、そのボタンのショートカットです",
   "achievementToast.label": "実績解除",
   "inventory.undo": "元に戻す",
-  "daily.menuTitle": "デイリーチャレンジ"
+  "daily.menuTitle": "デイリーチャレンジ",
+  "playback.quotaMultiple": "{times} 倍！"
 }
