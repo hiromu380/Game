@@ -2022,7 +2022,8 @@ a.button.button--primary {
 
 /* ---- パーツ一覧（ui/PartCatalog.tsx） ---- */
 .catalog {
-  max-width: 560px;
+  width: min(820px, 100%);
+  max-width: none;
   max-height: 85dvh;
   overflow-y: auto;
 }
@@ -2114,37 +2115,92 @@ a.button.button--primary {
     grid-template-columns: 1fr;
   }
 }
+.catalog__group {
+  --family: var(--family-basic);
+  --family-light: var(--family-basic-light);
+  margin-top: 14px;
+}
+.catalog__group--multiplier {
+  --family: var(--family-multiplier);
+  --family-light: var(--family-multiplier-light);
+}
+.catalog__group--branch {
+  --family: var(--family-branch);
+  --family-light: var(--family-branch-light);
+}
+.catalog__group--retrigger {
+  --family: var(--family-retrigger);
+  --family-light: var(--family-retrigger-light);
+}
+.catalog__group--placement {
+  --family: var(--family-placement);
+  --family-light: var(--family-placement-light);
+}
+.catalog__group--economy {
+  --family: var(--family-economy);
+  --family-light: var(--family-economy-light);
+}
+.catalog__group--locked {
+  --family: var(--secondary);
+  --family-light: var(--muted);
+}
+.catalog__family {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--family);
+  color: var(--family-light);
+  font-size: 0.95rem;
+}
+.catalog__family small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: normal;
+}
 .catalog__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 6px;
   list-style: none;
-  margin: 8px 0;
+  margin: 0;
   padding: 0;
 }
 .catalog__item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--panel-border);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--family);
+  background: var(--shelf);
 }
 .catalog__item.is-locked {
   opacity: 0.5;
 }
 .catalog__text {
   flex: 1;
+  min-width: 0;
   text-align: left;
 }
+.catalog__head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
 .catalog__desc {
+  margin-top: 2px;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--text);
 }
 .catalog__flavor {
-  margin-top: 4px;
+  margin-top: 3px;
   color: var(--muted);
-  font-size: 0.75rem;
-  font-style: italic;
+  font-size: 0.72rem;
 }
 .catalog__rarity {
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--secondary);
@@ -2156,8 +2212,10 @@ a.button.button--primary {
   color: var(--accent);
 }
 .catalog__meta {
-  text-align: right;
+  margin-left: auto;
+  color: var(--accent);
   font-size: 0.85rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -3215,6 +3273,13 @@ a.button.button--primary {
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
       inset 0 -4px 0 rgba(0, 0, 0, 0.35),
       0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  /* 中身の多いダイアログは広げる（パーツ一覧は2列、今日の出来事は説明を1行に収める） */
+  .modal__body.panel.catalog {
+    width: min(820px, 100%);
+  }
+  .modal__body.panel.day-event {
+    width: min(580px, 100%);
   }
   .modal__body > .panel__title {
     margin-bottom: 12px;

@@ -3,6 +3,7 @@
  */
 import {
   BOARD_COLORS,
+  FAMILY_COLORS,
   FX_COLORS,
   INK,
   TITLE_COLORS,
@@ -19,6 +20,10 @@ export function paletteCss(): string {
     `  --ship-box-tape: ${FX_COLORS.shipBoxTape};`,
     `  --hazard-yellow: ${BOARD_COLORS.hazardYellow};`,
     ...Object.entries(VANISH_COLORS).map(([k, v]) => `  --vanish-${k}: ${v};`),
+    ...Object.entries(FAMILY_COLORS).flatMap(([k, v]) => [
+      `  --family-${k}: ${v.main};`,
+      `  --family-${k}-light: ${v.light};`,
+    ]),
     ...Object.entries(TITLE_COLORS).map(([k, v]) => `  --title-${k}: ${v};`),
   ];
   return [

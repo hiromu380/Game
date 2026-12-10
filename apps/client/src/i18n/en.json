@@ -620,5 +620,18 @@
   "payslip.reward": "Reward",
   "payslip.income": "Income",
   "payslip.allowance": "Allowance",
-  "payslip.yen": "${amount}"
+  "payslip.yen": "${amount}",
+  "catalog.lockedTitle": "Not yet available",
+  "family.multiplier.name": "Multiply",
+  "family.multiplier.desc": "Make values bigger",
+  "family.branch.name": "Branch",
+  "family.branch.desc": "Make more signals",
+  "family.retrigger.name": "Retrigger",
+  "family.retrigger.desc": "Run parts again and again",
+  "family.placement.name": "Placement",
+  "family.placement.desc": "Where you put it matters",
+  "family.economy.name": "Economy",
+  "family.economy.desc": "Earn budget",
+  "family.basic.name": "Basics",
+  "family.basic.desc": "Carry and ship signals"
 }

@@ -620,5 +620,18 @@
   "payslip.reward": "報酬",
   "payslip.income": "収入",
   "payslip.allowance": "支給",
-  "payslip.yen": "{amount}円"
+  "payslip.yen": "{amount}円",
+  "catalog.lockedTitle": "まだ使えないパーツ",
+  "family.multiplier.name": "倍率",
+  "family.multiplier.desc": "値を大きくする",
+  "family.branch.name": "分岐",
+  "family.branch.desc": "信号の本数を増やす",
+  "family.retrigger.name": "再発動",
+  "family.retrigger.desc": "同じパーツを何度も通す",
+  "family.placement.name": "配置",
+  "family.placement.desc": "置く場所で効果が変わる",
+  "family.economy.name": "経済",
+  "family.economy.desc": "予算を生む",
+  "family.basic.name": "基本",
+  "family.basic.desc": "信号を運ぶ・出荷する"
 }
