@@ -2280,7 +2280,7 @@ a.button.button--primary {
   overflow-y: auto;
 }
 /* 見出しと閉じるボタンはスクロールしても上に貼り付ける（パネルの余白の分だけ上にずらして隙間を作らない） */
-.catalog__head {
+.catalog__top {
   position: sticky;
   top: calc(-1 * var(--modal-pad-top, 10px));
   z-index: 1;
@@ -3653,7 +3653,7 @@ a.button.button--primary {
     backdrop-filter: blur(2px);
   }
   .modal__body.panel {
-    /* 余白と地の色は、上に貼り付く見出し（.catalog__head）でも使う */
+    /* 余白と地の色は、上に貼り付く見出し（.catalog__top）でも使う */
     --modal-pad-top: 22px;
     --modal-pad-x: 24px;
     --modal-bg: var(--plate);

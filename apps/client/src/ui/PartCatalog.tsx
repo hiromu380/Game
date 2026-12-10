@@ -44,7 +44,7 @@ export function PartCatalog({ economy, rules, onClose }: Props) {
     <div className="modal" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal__body panel catalog" onClick={(e) => e.stopPropagation()}>
         {/* 見出しは長い一覧をスクロールしても上に残す（どこからでも閉じられるように。Esc・取り消しもこのボタンを押す） */}
-        <div className="how-to__head catalog__head">
+        <div className="how-to__head catalog__top">
           <h2 className="panel__title">{t('catalog.title')}</h2>
           <button className="button--small button--ghost" onClick={onClose} data-close>
             {t('catalog.close')}
