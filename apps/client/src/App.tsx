@@ -76,6 +76,7 @@ import { InventoryPanel } from './ui/InventoryPanel';
 import { PlaybackPanel } from './ui/PlaybackPanel';
 import { LaunchSequence } from './ui/LaunchSequence';
 import { PartTipLayer } from './ui/PartTip';
+import { AchievementToast, useAchievementToasts } from './ui/AchievementToasts';
 import { installUiSounds } from './audio/uiSounds';
 import { RunEndScreen } from './ui/RunEndScreen';
 import { SelectionPanel } from './ui/SelectionPanel';
@@ -210,6 +211,11 @@ export function App({ start, onTitle }: Props) {
   // 実績と統計を Steam へ送る（起動時・解除や記録が変わったとき）。
   // 解除済みを毎回まとめて送るのは、オフラインで解除した分を後から送り直すため（Steam 側では二重に解除されない）
   useSteamAchievements(state.meta, state.achievements);
+  // Web 版の実績解除の知らせ（再生中・打ち上げ中は待たせ、結果パネルが出たら出す）
+  const achievementToast = useAchievementToasts(
+    state.achievements.unlocked,
+    (playback !== null && !playback.finished) || state.awaitingServer || launching,
+  );
   const onRanked = useCallback(
     (topPercent: number) => dispatch({ type: 'dailyRanked', topPercent }),
     [],
@@ -636,6 +642,7 @@ export function App({ start, onTitle }: Props) {
           alert={false}
           outcome={getRocketProgress(run).launched ? 'met' : 'missed'}
         />
+        <AchievementToast id={achievementToast} />
         {launching && <LaunchSequence run={run} onDone={() => setLaunching(false)} />}
         <RunEndScreen
           run={run}
@@ -665,6 +672,7 @@ export function App({ start, onTitle }: Props) {
       {dragging && <DragGhost partId={dragging} />}
       <ShipFlights />
       {!playing && <PartTipLayer rules={getCurrentRules(run)} />}
+      <AchievementToast id={achievementToast} />
       {/* .layout は盤面の大きさの基準（container-type）で固定配置の基準にもなるため、ダイアログはその外に置く */}
       {/* 2日目以降の朝: 今日の出来事を選ぶまでは組み立てられない */}
       {isEventPending(run) && !playing && run.phase === 'building' && (

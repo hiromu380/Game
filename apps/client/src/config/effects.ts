@@ -156,6 +156,8 @@ export const EFFECTS_CONFIG = {
 
   /** 夜（ボス）シフトの開始を知らせる警報の帯（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
   bossAlertMs: 2800,
+  /** 実績解除の知らせ（Web 版。Steam 版はオーバーレイが出す）を1つ出しておく時間（ミリ秒） */
+  achievementToastMs: 3600,
 
   /** 日が変わる朝の暗転（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
   dayCurtainMs: 2800,
