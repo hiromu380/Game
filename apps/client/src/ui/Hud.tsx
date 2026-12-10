@@ -63,11 +63,13 @@ export function Hud({ run }: Props) {
       <div className={`hud__item hud__quota ${met ? 'is-met' : ''}`}>
         <span className="hud__label">{t('hud.quota')}</span>
         <span className="hud__quota-value">{formatScore(String(quota))}</span>
-        {liveScore !== null && (
-          <span className="hud__quota-bar">
-            <span style={{ width: `${Math.round(ratio * 100)}%` }} />
-          </span>
-        )}
+        {/* 場所はいつも空けておく（再生が始まっても右の列の高さが変わらないように） */}
+        <span
+          className={`hud__quota-bar ${liveScore === null ? 'is-idle' : ''}`}
+          aria-hidden="true"
+        >
+          <span style={{ width: `${Math.round(ratio * 100)}%` }} />
+        </span>
       </div>
       <div className="hud__item">
         <span className="hud__label">{t('hud.score')}</span>

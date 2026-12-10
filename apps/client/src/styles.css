@@ -200,6 +200,9 @@ button:disabled {
   background: var(--secondary);
   overflow: hidden;
 }
+.hud__quota-bar.is-idle {
+  visibility: hidden;
+}
 .hud__quota-bar > span {
   display: block;
   height: 100%;
