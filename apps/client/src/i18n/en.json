@@ -370,6 +370,8 @@
   "controls.keysHint.commit": "run",
   "controls.keysHint.undo": "undo",
   "controls.keysHint.menu": "menu",
+  "controls.keysHint.skip": "skip",
+  "controls.keysHint.pause": "pause",
   "commitConfirm.title": "Press the switch?",
   "commitConfirm.body": "This run decides the shift's shipments. It can't be undone",
   "commitConfirm.ok": "Press the switch",

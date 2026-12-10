@@ -19,7 +19,12 @@ export type KeysHintId =
   | 'trial'
   | 'commit'
   | 'undo'
-  | 'menu';
+  | 'menu'
+  | 'skip'
+  | 'pause';
+
+/** 今の場面（配置中・再生中・再生の終わり）。場面で効くキーが違う */
+export type KeysHintPhase = 'planning' | 'playing' | 'finished';
 
 export interface KeysHintItem {
   id: KeysHintId;
@@ -42,16 +47,30 @@ const ITEMS: { id: KeysHintId; actions: ControlAction[]; join: string }[] = [
   { id: 'menu', actions: ['menu'], join: '' },
 ];
 
-export function keysHintItems(mode: 'keys' | 'gamepad', bindings: KeyBindings): KeysHintItem[] {
-  return ITEMS.flatMap(({ id, actions, join }): KeysHintItem[] => {
-    // 元に戻すはキーボードでは Ctrl+Z 固定（割り当ての表にない）
-    if (id === 'undo' && mode === 'keys') return [{ id, keys: 'Ctrl+Z' }];
-    // 売るはキーボードだけ（Delete 固定。コントローラーは選択の欄の「売却」ボタン）
-    if (id === 'sell') return mode === 'keys' ? [{ id, keys: 'Del' }] : [];
-    // コントローラーの方向は十字キー（ボタンの名前の表にない。操作説明の表と同じ記号）
-    if (id === 'move' && mode === 'gamepad') return [{ id, keys: '✚' }];
-    const labels = actions.map((a) => keyCapLabel(a, mode, bindings));
-    if (labels.some((l) => l === null)) return [];
-    return [{ id, keys: labels.join(join) }];
-  });
+/** 再生中に効くキー（決定でスキップ、本番キーで一時停止） */
+const PLAYING_ITEMS: typeof ITEMS = [
+  { id: 'skip', actions: ['confirm'], join: '' },
+  { id: 'pause', actions: ['commit'], join: '' },
+];
+
+export function keysHintItems(
+  mode: 'keys' | 'gamepad',
+  bindings: KeyBindings,
+  phase: KeysHintPhase = 'planning',
+): KeysHintItem[] {
+  // 再生の終わりは結果の欄のボタンにキーが付いているので、ここには出さない
+  if (phase === 'finished') return [];
+  return (phase === 'playing' ? PLAYING_ITEMS : ITEMS).flatMap(
+    ({ id, actions, join }): KeysHintItem[] => {
+      // 元に戻すはキーボードでは Ctrl+Z 固定（割り当ての表にない）
+      if (id === 'undo' && mode === 'keys') return [{ id, keys: 'Ctrl+Z' }];
+      // 売るはキーボードだけ（Delete 固定。コントローラーは選択の欄の「売却」ボタン）
+      if (id === 'sell') return mode === 'keys' ? [{ id, keys: 'Del' }] : [];
+      // コントローラーの方向は十字キー（ボタンの名前の表にない。操作説明の表と同じ記号）
+      if (id === 'move' && mode === 'gamepad') return [{ id, keys: '✚' }];
+      const labels = actions.map((a) => keyCapLabel(a, mode, bindings));
+      if (labels.some((l) => l === null)) return [];
+      return [{ id, keys: labels.join(join) }];
+    },
+  );
 }

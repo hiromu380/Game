@@ -954,6 +954,7 @@ export function App({ start, onTitle }: Props) {
               {fit && <div className="layout__info">{runInfo}</div>}
               <ControlsPanel
                 playing={playing}
+                playbackFinished={playback?.finished ?? false}
                 compact={compact}
                 inputMode={inputMode}
                 speed={speed}

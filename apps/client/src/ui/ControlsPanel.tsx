@@ -1,7 +1,7 @@
 /**
  * スイッチ操作（試運転・本番）と再生速度の切り替え
  */
-import { keysHintItems } from './keysHint';
+import { keysHintItems, type KeysHintPhase } from './keysHint';
 import { useKeyBindings } from '../settings/useKeyBindings';
 import { useI18n } from '../i18n';
 import type { TrialForecast } from '../state/commitCheck';
@@ -12,6 +12,8 @@ import { UiIcon } from './UiIcon';
 
 interface Props {
   playing: boolean;
+  /** 再生が終わって結果を出しているところ */
+  playbackFinished?: boolean;
   /** 狭い画面用の短い表記 */
   compact?: boolean;
   /** 最後に使った入力の種類（キー・コントローラーなら操作の案内を出す） */
@@ -30,6 +32,7 @@ const SPEEDS: PlaybackSpeed[] = [1, 2, 'skip'];
 
 export function ControlsPanel({
   playing,
+  playbackFinished = false,
   compact = false,
   inputMode = 'pointer',
   speed,
@@ -94,7 +97,14 @@ export function ControlsPanel({
         </p>
       )}
       <p className={`panel__hint ${inputMode === 'pointer' ? '' : 'controls__keys'}`}>
-        {inputMode === 'pointer' ? t('controls.commitHint') : <KeysHint mode={inputMode} />}
+        {inputMode === 'pointer' ? (
+          t('controls.commitHint')
+        ) : (
+          <KeysHint
+            mode={inputMode}
+            phase={!playing ? 'planning' : playbackFinished ? 'finished' : 'playing'}
+          />
+        )}
       </p>
       <div className="speed">
         <span className="speed__label">{t('controls.speed')}</span>
@@ -113,12 +123,12 @@ export function ControlsPanel({
 }
 
 /** キーボード・コントローラーの操作の一覧（今のキー割り当てで表記する） */
-function KeysHint({ mode }: { mode: 'keys' | 'gamepad' }) {
+function KeysHint({ mode, phase }: { mode: 'keys' | 'gamepad'; phase: KeysHintPhase }) {
   const { t } = useI18n();
   const bindings = useKeyBindings();
   return (
     <>
-      {keysHintItems(mode, bindings).map((item) => (
+      {keysHintItems(mode, bindings, phase).map((item) => (
         <span key={item.id} className="controls__key-item">
           {item.keys}: {t(`controls.keysHint.${item.id}`)}
         </span>
