@@ -5,7 +5,7 @@
  * 倍率などの数値は sim パッケージの関数・ルールから受け取って表示する。
  */
 import type { Dir4, FloorCell, Part, PartBadge, Score } from '@chain-factory/sim';
-import { Container, Graphics, GraphicsContext, Sprite, Text, TilingSprite } from 'pixi.js';
+import { Container, Graphics, GraphicsContext, Sprite, Text, Texture, TilingSprite } from 'pixi.js';
 import { BOARD_THEME, PART_ASSETS } from '../assets/manifest';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { BOARD_PADDING, CELL_SIZE } from './layout';
@@ -68,19 +68,37 @@ function createBadge(text: string): Container {
   return badge;
 }
 
-/** パーツの影の形（全部のパーツで共有する） */
-let shadowContext: GraphicsContext | null = null;
-function partShadow(): GraphicsContext {
-  const { partShadowOffset: o, partShadowAlpha: a } = EFFECTS_CONFIG.lighting;
-  shadowContext ??= new GraphicsContext()
-    .ellipse(
-      o.x,
-      PART_DISPLAY_SIZE * 0.36 + o.y,
-      PART_DISPLAY_SIZE * 0.42,
-      PART_DISPLAY_SIZE * 0.14,
-    )
-    .fill({ color: 0x000000, alpha: a });
-  return shadowContext;
+/**
+ * パーツの影（床に落ちる楕円）の絵。全部のパーツで共有する
+ * （図形のまま描くと、毎フレーム楕円の頂点をパーツの数だけ並べ直すので、絵にして四角1枚で描く）
+ */
+const SHADOW_SCALE = 2;
+let shadowTexture: Texture | null = null;
+function partShadowTexture(): Texture {
+  if (shadowTexture) return shadowTexture;
+  const rx = PART_DISPLAY_SIZE * 0.42 * SHADOW_SCALE;
+  const ry = PART_DISPLAY_SIZE * 0.14 * SHADOW_SCALE;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(rx * 2) + 2;
+  canvas.height = Math.ceil(ry * 2) + 2;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${EFFECTS_CONFIG.lighting.partShadowAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(canvas.width / 2, canvas.height / 2, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  shadowTexture = Texture.from(canvas);
+  return shadowTexture;
+}
+
+function createPartShadow(): Sprite {
+  const o = EFFECTS_CONFIG.lighting.partShadowOffset;
+  const shadow = new Sprite(partShadowTexture());
+  shadow.anchor.set(0.5);
+  shadow.scale.set(1 / SHADOW_SCALE);
+  shadow.position.set(o.x, PART_DISPLAY_SIZE * 0.36 + o.y);
+  return shadow;
 }
 
 /**
@@ -95,7 +113,7 @@ export function createPartView(
   const view = new Container();
 
   // 床に落ちる影（作業灯は上から当たるので、少し右下にずらした楕円）
-  view.addChild(new Graphics(partShadow()));
+  view.addChild(createPartShadow());
   // パーツの本体（回転・発動の動き・待機中の動きは、この入れ物ごと動かす）
   const body = new Container();
   body.label = 'sprite';
