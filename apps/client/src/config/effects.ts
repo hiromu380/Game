@@ -114,6 +114,29 @@ export const EFFECTS_CONFIG = {
   /** シフトの始まりの見出し（ui/ShiftBanner.tsx）の表示の長さ（ミリ秒） */
   shiftBanner: { durationMs: 1700 },
 
+  /**
+   * 本編を全部クリアしたときのロケット打ち上げ（ui/LaunchSequence.tsx）。値は場面の開始からのミリ秒。
+   * 演出の強さが「最小」のときは出さない
+   */
+  launch: {
+    /** カウントダウン「3」「2」「1」を出す時刻 */
+    countdownAtMs: [900, 1650, 2400],
+    /** 点火（炎・煙・揺れ・地響き） */
+    ignitionAtMs: 3150,
+    /** 上昇を始める */
+    liftoffAtMs: 3700,
+    /** 上昇にかける時間 */
+    riseMs: 2200,
+    /** 「打ち上げ成功！」と合計出荷量 */
+    successAtMs: 6100,
+    /** 場面を閉じてラン終了画面へ */
+    doneAtMs: 9600,
+    /** 場面を閉じるときのフェードアウト */
+    fadeOutMs: 500,
+    /** 開いてすぐの操作では飛ばさない（本番のスイッチを押した勢いで消えないように） */
+    skippableAfterMs: 400,
+  },
+
   /** 日が変わる朝の暗転（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
   dayCurtainMs: 2300,
 

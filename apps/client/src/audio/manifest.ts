@@ -66,6 +66,8 @@ export type SoundKey =
   | 'callout'
   /** ノルマ突破でボルトが飛び出す声（短い鳴き声） */
   | 'boltCheer'
+  | 'countBeep'
+  | 'launch'
   /** 結果パネルが出てくる */
   | 'resultIn'
   /** シフトの始まりに予算（報酬・収入）が入った */
@@ -180,6 +182,16 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
         { freq: 1100, at: 0.11, duration: 0.1, slideTo: 1900 },
       ],
     },
+  },
+  /** ロケット打ち上げのカウントダウン（3・2・1）の電子音 */
+  countBeep: {
+    kind: 'synth',
+    recipe: { wave: 'square', volume: 0.16, notes: [{ freq: 880, at: 0, duration: 0.12 }] },
+  },
+  /** ロケットの点火: 低くうなる地響きが長く尾を引く */
+  launch: {
+    kind: 'synth',
+    recipe: { wave: 'noise', volume: 0.4, notes: [{ freq: 0.6, at: 0, duration: 2.6 }] },
   },
   /** 結果パネルが下から出てくる「シュッ」 */
   resultIn: {

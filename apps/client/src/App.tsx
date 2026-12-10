@@ -73,10 +73,12 @@ import { DebugPanel } from './ui/DebugPanel';
 import { Hud } from './ui/Hud';
 import { InventoryPanel } from './ui/InventoryPanel';
 import { PlaybackPanel } from './ui/PlaybackPanel';
+import { LaunchSequence } from './ui/LaunchSequence';
 import { RunEndScreen } from './ui/RunEndScreen';
 import { SelectionPanel } from './ui/SelectionPanel';
 import { CapturePanel, type CaptureUi } from './ui/CapturePanel';
 import { RunShare } from './ui/share/RunShare';
+import { getRocketProgress } from './state/rocket';
 import { DragGhost, isInventoryDropZone, isSellDropZone } from './ui/DragGhost';
 import { GiveUpButton } from './ui/GiveUpButton';
 import { DailyMenu } from './ui/online/DailyMenu';
@@ -135,6 +137,8 @@ export function App({ start, onTitle }: Props) {
   const [capturePeakFirst, setCapturePeakFirst] = useState(false);
   /** 撮影モード: 共有カードの確認 */
   const [sharePreview, setSharePreview] = useState(false);
+  // ロケットの打ち上げ場面を出しているか（本編を全部クリアして結果を閉じたとき・撮影モードの確認）
+  const [launching, setLaunching] = useState(false);
   /** デイリーのメニュー（開いていなければ null） */
   const [dailyMenu, setDailyMenu] = useState<'menu' | 'ranking' | null>(null);
 
@@ -407,6 +411,15 @@ export function App({ start, onTitle }: Props) {
   };
   const closePlayback = () => {
     setLiveScore(null);
+    // 本編の最後のシフトをクリアした本番の結果を閉じたら、ラン終了画面の前にロケットを打ち上げる
+    if (
+      playback?.mode === 'commit' &&
+      playback.nextRun.phase === 'cleared' &&
+      getRocketProgress(playback.nextRun).launched &&
+      settings.effects !== 'minimal'
+    ) {
+      setLaunching(true);
+    }
     dispatch({ type: 'closePlayback' });
   };
 
@@ -598,6 +611,7 @@ export function App({ start, onTitle }: Props) {
       <div className="app app--result">
         {header}
         <WorkshopBackdrop run={run} meta={state.meta} playing={false} alert={bossActive} />
+        {launching && <LaunchSequence run={run} onDone={() => setLaunching(false)} />}
         <RunEndScreen
           run={run}
           meta={state.meta}
@@ -651,8 +665,10 @@ export function App({ start, onTitle }: Props) {
             dispatch({ type: 'captureCommit', seed });
           }}
           onPreviewShare={() => setSharePreview(true)}
+          onPreviewLaunch={() => setLaunching(true)}
         />
       )}
+      {CAPTURE && launching && <LaunchSequence run={run} onDone={() => setLaunching(false)} />}
       {CAPTURE && sharePreview && (
         <div
           className="modal"

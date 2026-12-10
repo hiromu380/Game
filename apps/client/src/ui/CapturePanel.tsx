@@ -40,6 +40,8 @@ interface Props {
   onCommit: (seed: number) => void;
   /** 今の盤面で共有カードの見た目を確かめる */
   onPreviewShare: () => void;
+  /** ロケットの打ち上げ場面だけを再生する（トレーラーの撮影用） */
+  onPreviewLaunch: () => void;
 }
 
 /**
@@ -175,6 +177,7 @@ export function CapturePanel(props: Props) {
         </button>
       </div>
       <button onClick={props.onPreviewShare}>{t('capture.shareCard')}</button>
+      <button onClick={props.onPreviewLaunch}>{t('capture.launch')}</button>
       {message && <small>{message}</small>}
     </aside>
   );
