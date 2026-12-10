@@ -44,6 +44,7 @@
   "playback.quotaMissed": "ノルマ未達…",
   "playback.close": "配置に戻る",
   "playback.retryTrial": "もう一度試運転",
+  "playback.commitFromTrial": "このまま本番へ",
   "playback.nextShift": "次のシフトへ",
   "playback.toResult": "結果を見る",
   "runEnd.clearedTitle": "打ち上げ成功！",

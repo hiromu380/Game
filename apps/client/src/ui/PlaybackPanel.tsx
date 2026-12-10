@@ -31,9 +31,18 @@ interface Props {
   onClose: () => void;
   /** 試運転の結果から、そのまま次の試運転を始める */
   onRetryTrial?: () => void;
+  /** 試運転の結果から、そのまま本番へ */
+  onCommitFromTrial?: () => void;
 }
 
-export function PlaybackPanel({ playback, run, paused = false, onClose, onRetryTrial }: Props) {
+export function PlaybackPanel({
+  playback,
+  run,
+  paused = false,
+  onClose,
+  onRetryTrial,
+  onCommitFromTrial,
+}: Props) {
   const { t, formatScore } = useI18n();
   // 結果パネルが出てくるときの音（試運転・本番とも。本番の判定の音は画面側で別に鳴る）
   useEffect(() => {
@@ -135,6 +144,12 @@ export function PlaybackPanel({ playback, run, paused = false, onClose, onRetryT
           <button onClick={onRetryTrial}>
             {t('playback.retryTrial')}
             <KeyCap action="trial" />
+          </button>
+        )}
+        {playback.mode === 'trial' && onCommitFromTrial && (
+          <button onClick={onCommitFromTrial}>
+            {t('playback.commitFromTrial')}
+            <KeyCap action="commit" />
           </button>
         )}
       </div>

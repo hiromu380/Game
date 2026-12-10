@@ -44,6 +44,7 @@
   "playback.quotaMissed": "Quota missed…",
   "playback.close": "Back to building",
   "playback.retryTrial": "Run another trial",
+  "playback.commitFromTrial": "Go live now",
   "playback.nextShift": "Next shift",
   "playback.toResult": "See results",
   "runEnd.clearedTitle": "Launch successful!",
