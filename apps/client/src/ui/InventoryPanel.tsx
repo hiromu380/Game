@@ -8,6 +8,7 @@ import type { Selection } from '../state/gameReducer';
 import { PartIcon } from './PartIcon';
 import { KeyCap, KeyCapText } from './KeyCap';
 import { UiIcon } from './UiIcon';
+import { INVENTORY_SLOT_KEYS } from '../config/controls';
 
 interface Props {
   /** 説明文に数値を差し込むためのルール */
@@ -26,6 +27,11 @@ interface Props {
   onUndo: () => void;
 }
 
+/** 手持ちに並ぶパーツ（並び順は PART_IDS。数字キーの割り当てもこの順） */
+export function inventoryItems(inventory: RunState['inventory']): PartId[] {
+  return PART_IDS.filter((id) => (inventory[id] ?? 0) > 0);
+}
+
 export function InventoryPanel({
   rules,
   inventory,
@@ -39,7 +45,7 @@ export function InventoryPanel({
   onUndo,
 }: Props) {
   const { t } = useI18n();
-  const items = PART_IDS.filter((id) => (inventory[id] ?? 0) > 0);
+  const items = inventoryItems(inventory);
   const selectedId = selection?.kind === 'inventory' ? selection.partId : null;
 
   return (
@@ -73,7 +79,7 @@ export function InventoryPanel({
         <p className="panel__hint">{t('inventory.empty')}</p>
       ) : (
         <ul className="item-list">
-          {items.map((id) => (
+          {items.map((id, index) => (
             <li key={id}>
               <button
                 data-part-tip={id}
@@ -81,6 +87,9 @@ export function InventoryPanel({
                 disabled={disabled}
                 onClick={() => onSelect(id)}
               >
+                {index < INVENTORY_SLOT_KEYS.length && (
+                  <KeyCapText label={INVENTORY_SLOT_KEYS[index]!} className="item-button__slot" />
+                )}
                 <PartIcon partId={id} />
                 <span className="item-button__text">
                   <span className="item-button__name">{t(`part.${id}.name`)}</span>

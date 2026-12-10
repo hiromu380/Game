@@ -72,7 +72,8 @@ import {
 import { ControlsPanel } from './ui/ControlsPanel';
 import { DebugPanel } from './ui/DebugPanel';
 import { Hud } from './ui/Hud';
-import { InventoryPanel } from './ui/InventoryPanel';
+import { InventoryPanel, inventoryItems } from './ui/InventoryPanel';
+import { INVENTORY_SLOT_KEYS } from './config/controls';
 import { PlaybackPanel } from './ui/PlaybackPanel';
 import { LaunchSequence } from './ui/LaunchSequence';
 import { PartTipLayer } from './ui/PartTip';
@@ -485,6 +486,30 @@ export function App({ start, onTitle }: Props) {
     onClosePlayback: closePlayback,
     onShowPanel: setTab,
   });
+  // 数字キー 1〜9: 手持ちの n 番目のパーツを選ぶ（組み立て中で、ダイアログが開いていないときだけ）
+  const slotKeysActive =
+    !settingsOpen &&
+    !isEventPending(run) &&
+    !commitConfirm &&
+    dailyMenu === null &&
+    !playing &&
+    run.phase === 'building';
+  const inventory = run.inventory;
+  useEffect(() => {
+    if (!slotKeysActive) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const target = e.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      const index = INVENTORY_SLOT_KEYS.indexOf(e.key);
+      const partId = inventoryItems(inventory)[index];
+      if (index < 0 || !partId) return;
+      e.preventDefault();
+      dispatch({ type: 'selectInventory', partId });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [slotKeysActive, inventory]);
   const cursor = useMemo(
     () => (inputMode === 'pointer' ? null : { x: gameCursor.x, y: gameCursor.y }),
     [inputMode, gameCursor.x, gameCursor.y],

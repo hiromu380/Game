@@ -277,6 +277,10 @@ button:disabled {
   gap: 10px;
   text-align: left;
 }
+.item-button__slot {
+  margin: 0;
+  flex: none;
+}
 .item-button--selected {
   border-color: var(--selected);
   box-shadow: 0 0 0 1px var(--selected);
@@ -1880,6 +1884,14 @@ a.button.button--primary {
 .app--fit [data-panel] .item-button__desc,
 .app--fit [data-panel='inventory'] > .panel__hint {
   display: none;
+}
+/* 数字キーの割り当ては左上の小さな札にする（キー表示の出し分けは .keycap に従う） */
+.app--fit [data-panel] .item-button__slot {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  margin: 0;
+  font-size: 0.6rem;
 }
 /* 値札・個数は右上の札にする */
 .app--fit [data-panel] .item-button__meta {

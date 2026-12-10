@@ -23,11 +23,11 @@ export function keyCapLabel(action: ControlAction, mode: InputMode): string | nu
 }
 
 /** 割り当ての表にないキー（Ctrl+Z など）。キーボード・マウスのときだけ出す */
-export function KeyCapText({ label }: { label: string }) {
+export function KeyCapText({ label, className = '' }: { label: string; className?: string }) {
   const mode = useInputMode();
   if (mode === 'gamepad') return null;
   return (
-    <kbd className={`keycap keycap--${mode}`} aria-hidden="true">
+    <kbd className={`keycap keycap--${mode} ${className}`} aria-hidden="true">
       {label}
     </kbd>
   );

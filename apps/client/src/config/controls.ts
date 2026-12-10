@@ -48,6 +48,9 @@ export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   undo: [],
 };
 
+/** 手持ちの n 番目のパーツを選ぶキー（左から 1〜9。キーボードだけ） */
+export const INVENTORY_SLOT_KEYS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
 export const GAMEPAD_BUTTONS: Record<ControlAction, readonly number[]> = {
   up: [12],
   down: [13],
