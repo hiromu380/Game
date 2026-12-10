@@ -114,6 +114,8 @@ export type GameAction =
   | { type: 'buy'; offerIndex: number }
   | { type: 'selectInventory'; partId: PartId }
   | { type: 'clickCell'; x: number; y: number }
+  /** 右クリック（PC）: 置こうとしているパーツの向き、またはそのマスのパーツを回す */
+  | { type: 'rightClickCell'; x: number; y: number }
   /** 長押し（スマホ）・ダブルクリック: そのマスのパーツを手持ちに戻す */
   | { type: 'longPressCell'; x: number; y: number }
   /** ドラッグ: 置いたパーツを空きマスへ動かす（向きはそのまま） */
@@ -327,6 +329,22 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       // パーツのあるマス → そのマスを選択
       if (part !== null) return { ...state, selection: { kind: 'cell', x, y }, error: null };
+      // 空きマス → 選択解除
+      return { ...state, selection: null, error: null };
+    }
+
+    case 'rightClickCell': {
+      const { x, y } = action;
+      // 手持ちのパーツを置こうとしているとき → 置く向きを回す（どのマスの上でも）
+      if (state.selection?.kind === 'inventory') return gameReducer(state, { type: 'rotate' });
+      // パーツのあるマス → 選んで回す
+      if (getPart(state.run.board, x, y) !== null) {
+        return applyRunOp(
+          { ...state, selection: { kind: 'cell', x, y }, error: null },
+          { op: 'rotate', x, y },
+          'rotate',
+        );
+      }
       // 空きマス → 選択解除
       return { ...state, selection: null, error: null };
     }

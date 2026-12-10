@@ -30,6 +30,21 @@ describe('画面の状態遷移', () => {
     expect(state.run.board.cells[0]).toEqual({ id: 'switch', dir: 3 });
   });
 
+  it('右クリック: 置く前なら向きを、置いたパーツならそのパーツを回す。空きマスなら選択解除', () => {
+    let state = createGameState(createRun(1), createInitialMeta());
+    state = apply(
+      state,
+      { type: 'selectInventory', partId: 'switch' },
+      { type: 'rightClickCell', x: 3, y: 3 },
+    );
+    expect(state.selection).toEqual({ kind: 'inventory', partId: 'switch', dir: 2 });
+    state = apply(state, { type: 'clickCell', x: 0, y: 0 }, { type: 'rightClickCell', x: 0, y: 0 });
+    expect(state.run.board.cells[0]).toEqual({ id: 'switch', dir: 3 });
+    expect(state.selection).toEqual({ kind: 'cell', x: 0, y: 0 });
+    state = apply(state, { type: 'rightClickCell', x: 4, y: 4 });
+    expect(state.selection).toBeNull();
+  });
+
   it('再生中は配置などの操作を受け付けない', () => {
     let state = apply(createGameState(createRun(1), createInitialMeta()), { type: 'startTrial' });
     const before = state;

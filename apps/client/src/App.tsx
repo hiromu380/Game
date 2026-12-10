@@ -285,15 +285,6 @@ export function App({ start, onTitle }: Props) {
     if (showingUnlocks) audio.play('unlock');
   }, [showingUnlocks]);
 
-  // キーボード: R で回転
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'r' || e.key === 'R') dispatch({ type: 'rotate' });
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
   // 画面を離れるときに、出荷量の途中経過を消す（次に開いたときに前の値が残らないように）
   useEffect(() => () => setLiveScore(null), []);
 
@@ -357,6 +348,11 @@ export function App({ start, onTitle }: Props) {
   const onPlaybackFinish = useCallback(() => dispatch({ type: 'playbackFinished' }), []);
   const onCellClick = useCallback(
     (x: number, y: number) => dispatch({ type: 'clickCell', x, y }),
+    [],
+  );
+
+  const onCellRightClick = useCallback(
+    (x: number, y: number) => dispatch({ type: 'rightClickCell', x, y }),
     [],
   );
 
@@ -724,6 +720,7 @@ export function App({ start, onTitle }: Props) {
             cursor={cursor}
             onCellClick={onCellClick}
             onCellLongPress={onCellLongPress}
+            onCellRightClick={onCellRightClick}
             onCellDragStart={onCellDragStart}
             onCellDragEnd={onCellDragEnd}
             onShip={onShip}
