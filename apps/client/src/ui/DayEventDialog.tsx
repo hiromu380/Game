@@ -70,12 +70,14 @@ export function DayEventNotice({ run }: { run: RunState }) {
       <strong>
         {t(`event.${id}.sender`)} / {t(`event.${id}.name`)}
       </strong>
-      <span className="boss-notice__story">{t(`event.${id}.story`)}</span>
-      <span className="boss-notice__desc">
-        {id === 'sample' && sample
-          ? t('event.sampleGot', { part: t(`part.${sample}.name`) })
-          : describeEvent(t, run, id)}
+      <span className="boss-notice__rule">
+        <span className="boss-notice__effect">
+          {id === 'sample' && sample
+            ? t('event.sampleGot', { part: t(`part.${sample}.name`) })
+            : describeEvent(t, run, id)}
+        </span>
       </span>
+      <span className="boss-notice__story">{t(`event.${id}.story`)}</span>
     </div>
   );
 }

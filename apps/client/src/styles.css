@@ -2835,6 +2835,10 @@ a.button.button--primary {
 .day-event-notice .boss-notice__label {
   color: var(--met);
 }
+.day-event-notice .boss-notice__effect {
+  background: rgba(105, 240, 174, 0.14);
+  color: var(--met);
+}
 
 /* ---- 夜間工場の遠景（ui/WorkshopBackdrop.tsx） ---- */
 .workshop {
