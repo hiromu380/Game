@@ -2689,6 +2689,15 @@ a.button.button--primary {
 .key-bindings__others {
   opacity: 0.6;
 }
+.key-bindings__fixed-title {
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.key-bindings__fixed {
+  display: flex;
+  gap: 4px;
+}
 .key-bindings__key {
   min-width: 96px;
   padding: 4px 10px;

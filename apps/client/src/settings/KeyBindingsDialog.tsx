@@ -7,11 +7,19 @@
  */
 import { useEffect, useState } from 'react';
 import { KEY_BINDINGS, REBINDABLE_ACTIONS, type ControlAction } from '../config/controls';
-import { useI18n } from '../i18n';
+import { useI18n, type MessageKey } from '../i18n';
 import { normalizeKey } from '../input/keyBindings';
 import { keyLabel } from '../ui/KeyCap';
 import { useSettings } from './SettingsContext';
 import { useKeyBindings } from './useKeyBindings';
+
+/** 設定では変えられないキー（App.tsx で直接受けている） */
+const FIXED_KEYS: readonly { label: MessageKey; keys: readonly string[] }[] = [
+  { label: 'control.undo', keys: ['Ctrl+Z'] },
+  { label: 'control.redo', keys: ['Ctrl+Y', 'Ctrl+Shift+Z'] },
+  { label: 'control.sell', keys: ['Delete'] },
+  { label: 'control.slot', keys: ['1〜9'] },
+];
 
 export function KeyBindingsDialog({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -90,6 +98,22 @@ export function KeyBindingsDialog({ onClose }: { onClose: () => void }) {
               </li>
             );
           })}
+        </ul>
+        {/* 変えられないキー（Ctrl との組み合わせ・Delete・数字）も、ここで一覧できるようにする */}
+        <h3 className="key-bindings__fixed-title">{t('settings.keys.fixedTitle')}</h3>
+        <ul className="key-bindings__list">
+          {FIXED_KEYS.map(({ label, keys }) => (
+            <li key={label} className="key-bindings__row">
+              <span className="key-bindings__name">{t(label)}</span>
+              <span className="key-bindings__fixed">
+                {keys.map((k) => (
+                  <kbd key={k} className="controls-table__key">
+                    {k}
+                  </kbd>
+                ))}
+              </span>
+            </li>
+          ))}
         </ul>
         <p className="key-bindings__status" role="status">
           {rejected && listening ? t('settings.keys.rejected') : ''}
