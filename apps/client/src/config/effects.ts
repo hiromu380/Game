@@ -137,6 +137,9 @@ export const EFFECTS_CONFIG = {
     skippableAfterMs: 400,
   },
 
+  /** ショップ・手持ちのパーツにマウスを乗せてから説明カード（ui/PartTip.tsx）を出すまで（ミリ秒） */
+  partTipDelayMs: 220,
+
   /** ラン終了画面で「自己ベスト更新！」の判子が押される音の時刻（styles.css の records-stamp の遅れに合わせる） */
   newRecordSoundDelayMs: 600,
 

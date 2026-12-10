@@ -74,6 +74,7 @@ import { Hud } from './ui/Hud';
 import { InventoryPanel } from './ui/InventoryPanel';
 import { PlaybackPanel } from './ui/PlaybackPanel';
 import { LaunchSequence } from './ui/LaunchSequence';
+import { PartTipLayer } from './ui/PartTip';
 import { RunEndScreen } from './ui/RunEndScreen';
 import { SelectionPanel } from './ui/SelectionPanel';
 import { CapturePanel, type CaptureUi } from './ui/CapturePanel';
@@ -645,6 +646,7 @@ export function App({ start, onTitle }: Props) {
     >
       {dragging && <DragGhost partId={dragging} />}
       <ShipFlights />
+      {!playing && <PartTipLayer rules={getCurrentRules(run)} />}
       {/* .layout は盤面の大きさの基準（container-type）で固定配置の基準にもなるため、ダイアログはその外に置く */}
       {/* 2日目以降の朝: 今日の出来事を選ぶまでは組み立てられない */}
       {isEventPending(run) && !playing && run.phase === 'building' && (

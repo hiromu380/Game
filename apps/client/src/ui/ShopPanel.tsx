@@ -70,7 +70,7 @@ export function ShopPanel(props: Props) {
           return (
             <li key={index} style={{ '--i': index } as React.CSSProperties}>
               <button
-                title={`${t(`part.${offer.partId}.name`)}: ${describePart(t, offer.partId, rules)}`}
+                data-part-tip={offer.partId}
                 className={`item-button ${index === guidedIndex ? 'is-guided' : ''}`}
                 disabled={disabled || offer.sold || !affordable}
                 onClick={() => onBuy(index)}
