@@ -450,8 +450,8 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
 };
 
 /** BGM のキー */
-/** building: 組み立て中 / boss: 夜（ボス）シフトの組み立て中 / result: ラン終了 */
-export type BgmKey = 'building' | 'boss' | 'result';
+/** title: タイトル / building: 組み立て中 / boss: 夜（ボス）シフトの組み立て中 / result: ラン終了 */
+export type BgmKey = 'title' | 'building' | 'boss' | 'result';
 
 /** BGM の定義: 音声ファイルか、合成のループ（audio/loop.ts の楽譜） */
 export type BgmAsset =
@@ -481,6 +481,31 @@ const melody = [
   ...[27, null, null, 27, null, null, 31, null, 34, null, 31, null, 29, null, 27, null],
   ...[26, null, null, null, null, null, 22, null, null, null, null, null, null, null, null, null],
 ];
+
+/** 落ち着いた曲（ラン終了・タイトル）: 打楽器を抜いて、ゆっくり */
+const CALM_LOOP: BgmAsset = {
+  kind: 'loop',
+  recipe: {
+    bpm: 84,
+    root: 110,
+    volume: 0.28,
+    tracks: [
+      {
+        wave: 'triangle',
+        volume: 0.2,
+        steps: bassLine('x.......x.......'),
+        length: 6,
+        filter: { type: 'lowpass', freq: 600 },
+      },
+      {
+        wave: 'sine',
+        volume: 0.08,
+        steps: arpLine,
+        length: 2.5,
+      },
+    ],
+  },
+};
 
 export const BGM_ASSETS: Record<BgmKey, BgmAsset | null> = {
   // 組み立て中: 工場のリズム（キック・ハイハット・金属音）に、ベースと分散和音
@@ -584,28 +609,7 @@ export const BGM_ASSETS: Record<BgmKey, BgmAsset | null> = {
       ],
     },
   },
-  // ラン終了: 打楽器を抜いて、ゆっくり
-  result: {
-    kind: 'loop',
-    recipe: {
-      bpm: 84,
-      root: 110,
-      volume: 0.28,
-      tracks: [
-        {
-          wave: 'triangle',
-          volume: 0.2,
-          steps: bassLine('x.......x.......'),
-          length: 6,
-          filter: { type: 'lowpass', freq: 600 },
-        },
-        {
-          wave: 'sine',
-          volume: 0.08,
-          steps: arpLine,
-          length: 2.5,
-        },
-      ],
-    },
-  },
+  // ラン終了・タイトル: 打楽器を抜いて、ゆっくり
+  result: CALM_LOOP,
+  title: CALM_LOOP,
 };

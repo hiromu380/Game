@@ -255,11 +255,6 @@ export function App({ start, onTitle }: Props) {
       });
   }, [state.awaitingServer, state.pendingOps, mode, run.shiftIndex]);
 
-  // 音量の設定を反映する
-  useEffect(() => {
-    audio.setVolumes(settings);
-  }, [settings]);
-
   // 操作の手応え（配置・購入・エラーなど）の効果音。
   // feedback は操作のたびに新しいオブジェクトになるので、変わったときに1回鳴らす
   const { feedback } = state;

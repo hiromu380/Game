@@ -7,10 +7,12 @@
  * - 設定
  * ゲーム本体の読み込みが終わる前に押された場合は、進捗を見せながら待つ。
  */
+import { useEffect } from 'react';
 import { EDITION } from '../../config/edition';
 import { useI18n } from '../../i18n';
 import { LOGO_ASSETS } from '../../assets/manifest';
 import { TitleBackdrop } from './TitleBackdrop';
+import { audio } from '../../audio/AudioEngine';
 import type { MetaProgress } from '@chain-factory/sim';
 
 interface Props {
@@ -40,6 +42,11 @@ export function TitleScreen({
 }: Props) {
   const { t } = useI18n();
   const percent = Math.round(progress * 100);
+  // タイトルの BGM（Web 版は最初のクリックまで音を出せないので、クリックしたところから鳴り始める）
+  useEffect(() => {
+    audio.playBgm('title');
+    return () => audio.playBgm(null);
+  }, []);
   return (
     <main className="title">
       <TitleBackdrop meta={meta} />

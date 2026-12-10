@@ -16,6 +16,8 @@ import { DemoImportDialog } from './ui/title/DemoImportDialog';
 import { loadRun, loadSave } from './state/saveStore';
 import { DailyMenu } from './ui/online/DailyMenu';
 import { TitleScreen } from './ui/title/TitleScreen';
+import { useSettings } from './settings/SettingsContext';
+import { audio } from './audio/AudioEngine';
 
 /** コレクション（開いたときに読み込む。タイトル画面を軽く保つため） */
 const CollectionScreen = lazy(() => import('./ui/title/CollectionScreen'));
@@ -26,6 +28,11 @@ type Request = { start: GameStart | null };
 
 export function Root() {
   const { t } = useI18n();
+  const { settings } = useSettings();
+  // 音量の設定を反映する（タイトルの BGM にも効くよう、ゲーム画面より上で行う）
+  useEffect(() => {
+    audio.setVolumes(settings);
+  }, [settings]);
   const [progress, setProgress] = useState(0);
   const [game, setGame] = useState<GameModule | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
