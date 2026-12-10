@@ -121,6 +121,11 @@ const CAPTURE = import.meta.env.VITE_CAPTURE === '1';
 const DEBUG_AVAILABLE =
   import.meta.env.DEV || new URLSearchParams(window.location.search).has('debug');
 
+/** 画面の上にダイアログ（一覧・確認など）が開いているか（Esc・数字キーはダイアログの操作に任せる） */
+function isDialogOpen(): boolean {
+  return document.querySelector('.modal') !== null;
+}
+
 export function App({ start, onTitle }: Props) {
   const { t, formatScore, formatCompact } = useI18n();
   const [state, dispatch] = useReducer(gameReducer, start, (initialStart) => {
@@ -488,19 +493,22 @@ export function App({ start, onTitle }: Props) {
     onClosePlayback: closePlayback,
     onShowPanel: setTab,
   });
-  // 数字キー 1〜9: 手持ちの n 番目のパーツを選ぶ（組み立て中で、ダイアログが開いていないときだけ）
-  const slotKeysActive =
+  // 画面の上のキー操作（数字キー・Esc）を受け付けるか: ダイアログ・再生・打ち上げの演出中は受け付けない。
+  // 一覧などコンポーネントの中で開くダイアログ（.modal）は、押した瞬間に DOM を見て判定する
+  const screenKeysActive =
     !settingsOpen &&
     !isEventPending(run) &&
     !commitConfirm &&
     dailyMenu === null &&
     !playing &&
-    run.phase === 'building';
+    !launching;
+  // 数字キー 1〜9: 手持ちの n 番目のパーツを選ぶ（組み立て中だけ）
+  const slotKeysActive = screenKeysActive && run.phase === 'building';
   const inventory = run.inventory;
   useEffect(() => {
     if (!slotKeysActive) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || isDialogOpen()) return;
       const target = e.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
       const index = INVENTORY_SLOT_KEYS.indexOf(e.key);
@@ -509,22 +517,27 @@ export function App({ start, onTitle }: Props) {
       e.preventDefault();
       dispatch({ type: 'selectInventory', partId });
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // 捕捉の段階で受ける: メニューの操作（input/controls.ts）がダイアログを閉じる前の状態で判定するため
+    window.addEventListener('keydown', onKey, { capture: true });
+    return () => window.removeEventListener('keydown', onKey, { capture: true });
   }, [slotKeysActive, inventory]);
   // Esc: 何も選んでいないときは設定（一時停止のメニュー）を開く。選んでいるときは選択の解除（useGameControls）
   const hasSelection = state.selection !== null;
   useEffect(() => {
-    if (!slotKeysActive || hasSelection) return;
+    if (!screenKeysActive || hasSelection) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.repeat) return;
+      if (e.key !== 'Escape' || e.repeat || isDialogOpen()) return;
       // キー操作でボタンにフォーカスしているときは、フォーカスを外すだけにする（useGameControls）
       if (isKeyboardFocus(document.activeElement)) return;
+      // ここで使い切る（開いた設定を、同じ Esc でメニューの操作が閉じないように）
+      e.preventDefault();
+      e.stopPropagation();
       setSettingsOpen(true);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [slotKeysActive, hasSelection]);
+    // 捕捉の段階で受ける: メニューの操作（input/controls.ts）がダイアログを閉じる前の状態で判定するため
+    window.addEventListener('keydown', onKey, { capture: true });
+    return () => window.removeEventListener('keydown', onKey, { capture: true });
+  }, [screenKeysActive, hasSelection]);
   const cursor = useMemo(
     () => (inputMode === 'pointer' ? null : { x: gameCursor.x, y: gameCursor.y }),
     [inputMode, gameCursor.x, gameCursor.y],

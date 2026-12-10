@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ControlAction } from '../config/controls';
 import { addControlHandler, isKeyboardFocus } from './controls';
-import { focusables, nearestInDirection } from './menuNavigation';
+import { focusables, menuScope, nearestInDirection } from './menuNavigation';
 
 type Panel = 'shop' | 'inventory';
 
@@ -75,7 +75,8 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
     () =>
       addControlHandler((action) => {
         const { options: o, cursor: c } = ref.current;
-        if (!o.active) return false;
+        // 画面の上のダイアログ（パーツの一覧など、画面側が知らないものも含む）はメニューの操作に任せる
+        if (!o.active || menuScope() !== document) return false;
 
         if (o.playing) {
           if (action === 'confirm' && o.playbackFinished) {

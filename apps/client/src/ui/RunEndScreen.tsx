@@ -1,6 +1,7 @@
 /**
  * ラン終了画面（ロケットの発射 or 未完成・最終スコア・最大連鎖数・もう一度）
  */
+import { reachedShift } from '../state/runSummary';
 import {
   getBestChain,
   type AchievementProgress,
@@ -82,7 +83,7 @@ export function RunEndScreen(props: Props) {
             : mode.kind === 'practice'
               ? t('runEnd.practiceTitle', { number: mode.number })
               : run.overtime
-                ? t('runEnd.overtimeTitle', { shift: run.history.length })
+                ? t('runEnd.overtimeTitle', { shift: reachedShift(run) })
                 : run.phase === 'cleared'
                   ? t('runEnd.clearedTitle')
                   : t('runEnd.failedTitle')}
@@ -112,7 +113,7 @@ export function RunEndScreen(props: Props) {
           <div className="stats__item">
             <dt>{t('runEnd.shiftsCleared')}</dt>
             <dd>
-              {clearedCount} / {run.history.length}
+              {clearedCount} / {reachedShift(run)}
             </dd>
           </div>
         </dl>

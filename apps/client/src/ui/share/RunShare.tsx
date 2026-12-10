@@ -8,6 +8,7 @@ import { useI18n, type ScoreFormatter, type TranslateFn } from '../../i18n';
 import { buildRunShareText } from '../../online/shareText';
 import type { ShareCardInput } from '../../share/card';
 import { getRocketProgress, ROCKET_PARTS } from '../../state/rocket';
+import { reachedShift } from '../../state/runSummary';
 import { destinationName } from '../RocketProgress';
 import { ShareCardPanel } from './ShareCardPanel';
 
@@ -29,13 +30,13 @@ export function buildRunShare(t: TranslateFn, formatScore: ScoreFormatter, run: 
     subtitle: null,
     scoreLabel: t('shareCard.score'),
     score,
-    shifts: t('shareCard.shift', { shift: run.history.length }),
+    shifts: t('shareCard.shift', { shift: reachedShift(run) }),
     rank: null,
     board: run.board,
     results: null,
     url: shareUrl(),
   };
-  const text = buildRunShareText(t, { result, score, shift: run.history.length });
+  const text = buildRunShareText(t, { result, score, shift: reachedShift(run) });
   return { card, text };
 }
 
