@@ -1783,6 +1783,8 @@ a.button.button--primary {
 .app--fit .layout__side > [data-panel='shop'],
 .app--fit .layout__side > [data-panel='inventory'] {
   grid-column: auto;
+  /* 横に並んだときは高さをそろえる（品数の少ない側の下に隙間を作らない） */
+  align-self: stretch;
 }
 
 /*
