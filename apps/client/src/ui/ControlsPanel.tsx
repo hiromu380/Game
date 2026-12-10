@@ -64,8 +64,9 @@ export function ControlsPanel({
       </div>
       {forecast && (
         <p
-          className={`forecast forecast--${forecast.kind === 'untested' ? 'untested' : forecast.reaches}`}
+          className={`forecast forecast--${forecast.kind === 'untested' ? 'untested' : forecast.reaches} ${playing ? 'is-hidden' : ''}`}
           aria-live="polite"
+          aria-hidden={playing || undefined}
         >
           {forecast.kind === 'untested' ? (
             t('forecast.untested')

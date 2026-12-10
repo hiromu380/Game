@@ -4835,6 +4835,10 @@ a.button.button--primary {
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
+/* 再生中は隠す（場所は空けたまま。ボタンの位置がずれないように） */
+.forecast.is-hidden {
+  visibility: hidden;
+}
 .forecast__score {
   color: var(--text);
   font-size: 1.05rem;
