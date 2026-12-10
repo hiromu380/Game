@@ -787,6 +787,7 @@ export class BoardRenderer {
       strength: this.effectSettings.strength,
       reduceFlashes: this.effectSettings.reduceFlashes,
       quota,
+      trial: mode === 'trial',
     });
     this.timeline = new ChoreographyPlayer(result.events, choreography);
     this.status.pipLayer.alpha = 1;

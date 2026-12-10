@@ -127,7 +127,6 @@ export function App({ start, onTitle }: Props) {
   const tabbed = compact || short;
   /** 狭い画面で表示中のタブ */
   const [tab, setTab] = useState<'shop' | 'inventory'>('shop');
-  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
   /** デバッグ表示の開閉 */
   const [debugOpen, setDebugOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -140,6 +139,20 @@ export function App({ start, onTitle }: Props) {
   const [dailyMenu, setDailyMenu] = useState<'menu' | 'ranking' | null>(null);
 
   const { settings, updateSettings } = useSettings();
+  // 再生速度は設定に覚える（1x・2x・スキップ）。撮影モードのスロー（0.25x・0.5x）はこの画面の間だけ
+  const [slowSpeed, setSlowSpeed] = useState<PlaybackSpeed | null>(null);
+  const speed: PlaybackSpeed = slowSpeed ?? settings.playbackSpeed;
+  const setSpeed = useCallback(
+    (next: PlaybackSpeed) => {
+      if (next === 1 || next === 2 || next === 'skip') {
+        setSlowSpeed(null);
+        updateSettings({ playbackSpeed: next });
+      } else {
+        setSlowSpeed(next);
+      }
+    },
+    [updateSettings],
+  );
   const { run, selection, playback, error, mode } = state;
   const previousShift = useRef(run.shiftIndex);
   const playing = playback !== null || state.awaitingServer;

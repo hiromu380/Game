@@ -8,13 +8,13 @@ import type { EffectStrength } from '../config/effects';
 import type { Lang } from '../i18n';
 import { appStorage } from '../storage';
 
-export const SETTINGS_VERSION = 4;
+export const SETTINGS_VERSION = 5;
 export const SETTINGS_STORAGE_KEY = 'chain-factory:settings';
 /** 設定を導入する前に言語だけを保存していたキー（読み込み時に引き継ぐ） */
 const LEGACY_LANG_KEY = 'chain-factory:lang';
 
 export interface UserSettings {
-  version: 4;
+  version: 5;
   lang: Lang;
   /** 演出の強さ */
   effects: EffectStrength;
@@ -34,10 +34,12 @@ export interface UserSettings {
    * あるときだけ出す。false なら毎回出す（state/commitCheck.ts）
    */
   confirmOnlyWhenRisky: boolean;
+  /** 再生速度（1x・2x・スキップ）。次に起動したときも同じ速さで再生する */
+  playbackSpeed: 1 | 2 | 'skip';
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  version: 4,
+  version: 5,
   lang: 'ja',
   effects: 'full',
   shake: true,
@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   muted: false,
   tutorialDone: false,
   confirmOnlyWhenRisky: false,
+  playbackSpeed: 1,
 };
 
 type SimpleStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -62,12 +65,16 @@ function defaultStorage(): SimpleStorage | null {
  * - v1 → v2: 初回ガイド（tutorialDone）を追加。v1 のころから遊んでいた人にもガイドを1回出す
  * - v2 → v3: 点滅を減らす（reduceFlashes）を追加。既定はオフ（演出の強さ・揺れの設定はそのまま）
  * - v3 → v4: 本番の確認を危ないときだけ出す（confirmOnlyWhenRisky）を追加。既定はオフ（毎回確認する。今までどおり）
+ * - v4 → v5: 再生速度（playbackSpeed）を追加。既定は 1x（今までどおり）
  */
 export function migrateSettings(raw: unknown): UserSettings {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_SETTINGS;
   const value = raw as Record<string, unknown>;
-  if (![1, 2, 3, 4].includes(value.version as number)) return DEFAULT_SETTINGS;
-  return { ...DEFAULT_SETTINGS, ...(value as Partial<UserSettings>), version: 4 };
+  if (![1, 2, 3, 4, 5].includes(value.version as number)) return DEFAULT_SETTINGS;
+  const merged = { ...DEFAULT_SETTINGS, ...(value as Partial<UserSettings>), version: 5 as const };
+  // 知らない速さ（壊れた値）は既定に戻す
+  if (![1, 2, 'skip'].includes(merged.playbackSpeed)) merged.playbackSpeed = 1;
+  return merged;
 }
 
 export function loadSettings(storage = defaultStorage()): UserSettings {

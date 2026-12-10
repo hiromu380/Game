@@ -51,6 +51,17 @@ const kinds = (cues: Cue[]) => cues.map((c) => c.kind);
 const flashTimes = (cues: Cue[]) => cues.filter((c) => c.kind === 'flash').map((c) => c.atMs);
 
 describe('連鎖の演出の流れ', () => {
+  it('試運転は溜め・止めを省き、本番より短く流れる（同じ events で比べる）', () => {
+    const commit = buildChoreography(medium.events, strong);
+    const trial = buildChoreography(medium.events, { ...strong, trial: true });
+    expect(kinds(trial.cues)).not.toContain('windup');
+    expect(trial.cues.find((c) => c.kind === 'peak')).toMatchObject({ hitstopMs: 0 });
+    expect(trial.totalMs).toBeLessThan(commit.totalMs * 0.75);
+    // 長い連鎖でも、試運転の上限に収まる
+    const huge = buildChoreography(hugeEvents(300), { ...strong, trial: true });
+    expect(huge.totalMs).toBeLessThanOrEqual(C.trial.maxTotalMs + C.trial.stampMs + 1);
+  });
+
   it('信号が1本も出ない盤面（スイッチなし・空の盤面）でも落ちず、溜めと「ドン」だけになる', () => {
     const empty = simulate({
       board: { width: 2, height: 1, cells: [null, { id: 'dock', dir: 1 }] },

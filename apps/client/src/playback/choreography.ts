@@ -22,6 +22,8 @@ export interface ChoreographyOptions {
   reduceFlashes: boolean;
   /** ノルマ（試運転・本番の両方で、超えた瞬間を見せる。なければ null） */
   quota: number | null;
+  /** 試運転（溜め・止めを省き、速めに流す。config/effects.ts の choreography.trial） */
+  trial?: boolean;
 }
 
 export type Cue =
@@ -74,14 +76,18 @@ function multiplierText(input: Score, output: Score): string | null {
 
 export function buildChoreography(events: SimEvent[], options: ChoreographyOptions): Choreography {
   const ticksEvents = groupEventsByTick(events);
-  const windupMs = C.windupMs[options.strength];
-  const hitstopMs = C.hitstopMs[options.strength];
+  const trial = options.trial ?? false;
+  const windupMs = trial ? 0 : C.windupMs[options.strength];
+  const hitstopMs = trial ? 0 : C.hitstopMs[options.strength];
+  const tempoScale = trial ? C.trial.tempoScale : 1;
+  const maxTotalMs = trial ? C.trial.maxTotalMs : C.maxTotalMs;
+  const stampMs = trial ? C.trial.stampMs : C.stampMs;
   const flashAlpha = options.reduceFlashes ? 0 : C.flash.alpha[options.strength];
 
   // 1. tick の長さ: 連鎖が進むほど速く
   let chain = 0;
   const raw: number[] = ticksEvents.map((tickEvents) => {
-    const d = tempoMs(chain);
+    const d = Math.round(tempoMs(chain) * tempoScale);
     chain += tickEvents.filter((e) => e.type === 'activate').length;
     return d;
   });
@@ -93,12 +99,12 @@ export function buildChoreography(events: SimEvent[], options: ChoreographyOptio
   const sum = raw.reduce((a, b) => a + b, 0);
   let compressed = false;
   let durations = raw;
-  if (sum > C.maxTotalMs) {
+  if (sum > maxTotalMs) {
     compressed = true;
-    const factor = C.maxTotalMs / sum;
+    const factor = maxTotalMs / sum;
     durations = raw.map((d) => Math.max(C.compressedMinTickMs, Math.round(d * factor)));
     const scaled = durations.reduce((a, b) => a + b, 0);
-    if (scaled > C.maxTotalMs) {
+    if (scaled > maxTotalMs) {
       // 最後から数えて tailMs に収まる tick だけを見せ、それより前は 0ms（一気に進める）
       const end = Math.max(lastShipTick, 0);
       let budget = C.tailMs;
@@ -223,9 +229,9 @@ export function buildChoreography(events: SimEvent[], options: ChoreographyOptio
     for (const cue of cues) if (cue.atMs > peakAt) cue.atMs += hitstopMs;
     t += hitstopMs;
   }
-  cues.push({ atMs: t, kind: 'stamp', total, durationMs: C.stampMs });
+  cues.push({ atMs: t, kind: 'stamp', total, durationMs: stampMs });
   cues.sort((a, b) => a.atMs - b.atMs);
-  return { ticks, cues, totalMs: t + C.stampMs, compressed };
+  return { ticks, cues, totalMs: t + stampMs, compressed };
 }
 
 /**
