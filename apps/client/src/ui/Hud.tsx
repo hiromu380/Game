@@ -12,9 +12,11 @@ import { useCountUp } from './useCountUp';
 
 interface Props {
   run: RunState;
+  /** 予算が足りずに買えなかった回数の通し番号（変わるたびに予算の数字を赤く揺らす。0 なら揺らさない） */
+  budgetAlert?: number;
 }
 
-export function Hud({ run }: Props) {
+export function Hud({ run, budgetAlert = 0 }: Props) {
   const { t, formatScore } = useI18n();
   // 表示する出荷量（再生中は途中経過、それ以外は null で非表示。state/liveScore.ts）
   const target = useLiveScore();
@@ -57,7 +59,10 @@ export function Hud({ run }: Props) {
           </span>
         )}
         <span className="hud__label">{t('hud.budget')}</span>
-        <span className="hud__value">{t('shop.price', { price: run.budget })}</span>
+        {/* key を変えて揺れを最初からやり直す */}
+        <span key={budgetAlert} className={`hud__value ${budgetAlert ? 'is-short' : ''}`}>
+          {t('shop.price', { price: run.budget })}
+        </span>
       </div>
       {/* ノルマはいちばん大事な数字なので、枠つきで大きく出す。再生中は出荷量の進み具合をバーで見せる */}
       <div className={`hud__item hud__quota ${met ? 'is-met' : ''}`}>

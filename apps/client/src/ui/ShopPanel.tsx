@@ -85,13 +85,16 @@ export function ShopPanel(props: Props) {
                 className={`item-button ${index === guidedIndex ? 'is-guided' : ''} ${
                   !offer.sold && !affordable ? 'is-short' : ''
                 }`}
-                disabled={disabled || offer.sold || !affordable}
+                disabled={disabled || offer.sold}
+                // 予算が足りない品も押せるようにしておき、押したら「予算が足りません」を出す（押して何も起きないボタンにしない）
+                aria-disabled={!affordable || undefined}
                 {...props.dragBind?.(
                   { kind: 'shop', partId: offer.partId, offerIndex: index },
                   !disabled && !offer.sold && affordable,
                 )}
                 onClick={(e) => {
-                  flyPartToInventory(e.currentTarget, offer.partId, settings.effects);
+                  if (affordable)
+                    flyPartToInventory(e.currentTarget, offer.partId, settings.effects);
                   onBuy(index);
                 }}
               >

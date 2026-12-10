@@ -770,7 +770,14 @@ export function App({ start, onTitle }: Props) {
   // 横長の画面では盤面をできるだけ大きくするため、盤面の上ではなく右の列の先頭に置く
   const runInfo = (
     <>
-      <Hud run={run} />
+      <Hud
+        run={run}
+        budgetAlert={
+          state.error === 'notEnoughBudget' && state.feedback?.kind === 'error'
+            ? state.feedback.seq
+            : 0
+        }
+      />
       {tutorialOn ? (
         <TutorialGuide
           tutorial={tutorial}

@@ -2077,7 +2077,7 @@ a.button.button--primary {
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     inset 0 -3px 0 rgba(0, 0, 0, 0.35);
 }
-.app--fit [data-panel] .item-button:not(:disabled):hover {
+.app--fit [data-panel] .item-button:not(:disabled):not([aria-disabled]):hover {
   background: var(--shelf-hover);
   transform: translateY(-1px);
 }
@@ -5223,7 +5223,48 @@ a.button.button--primary {
   }
 }
 
-/* 予算が足りないパーツ: 値札を赤くする（押せないことに加えて、理由がお金だとわかるように） */
+/* 予算が足りずに買えなかったとき: 上の予算の数字を赤く光らせて小さく揺らす（ui/Hud.tsx） */
+.hud__value.is-short {
+  display: inline-block;
+  animation: budget-short 0.45s ease-out;
+}
+@keyframes budget-short {
+  0% {
+    color: var(--missed);
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    color: var(--missed);
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud__value.is-short {
+    animation-name: budget-short-still;
+  }
+  @keyframes budget-short-still {
+    0%,
+    60% {
+      color: var(--missed);
+    }
+  }
+}
+
+/* 予算が足りないパーツ: 押せない見た目にし、値札を赤くする（理由がお金だとわかるように）。
+   押すと「予算が足りません」を出すので、disabled にはしていない（ui/ShopPanel.tsx） */
+.item-button.is-short {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .item-button.is-short .item-button__meta {
   color: var(--missed);
 }
