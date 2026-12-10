@@ -1,5 +1,5 @@
 /**
- * 遊び方（タイトル画面から開く）: 目的 → 置き方と操作 → 連鎖のコツ → 夜シフト・延長戦・デイリー
+ * 遊び方（タイトル画面から開く）: 目的 → 置き方 → 連鎖のコツ → 操作 → 夜シフト・延長戦・デイリー
  * 文言は i18n の howTo.*。ページを足すときは PAGES に足し、i18n に title / body を足す
  */
 import { useState } from 'react';
@@ -10,6 +10,7 @@ const PAGES = [
   { key: 'goal', image: ROCKET_ASSETS.stages[ROCKET_ASSETS.stages.length - 1]! },
   { key: 'build', image: PART_ASSETS.switch.src },
   { key: 'chain', image: PART_ASSETS.gear.src },
+  { key: 'controls', image: PART_ASSETS.turntable.src },
   { key: 'night', image: MASCOT_ASSETS.surprised },
 ] as const;
 
