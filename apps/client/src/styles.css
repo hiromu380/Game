@@ -2971,6 +2971,10 @@ a.button.button--primary {
   gap: 8px;
   margin-top: 10px;
 }
+.day-event__key {
+  flex: none;
+  margin: 0;
+}
 .day-event__choice {
   display: flex;
   align-items: center;

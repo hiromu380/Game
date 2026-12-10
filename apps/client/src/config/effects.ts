@@ -164,6 +164,8 @@ export const EFFECTS_CONFIG = {
 
   /** 日が変わる朝の暗転（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
   dayCurtainMs: 2800,
+  /** 今日の出来事を選べるようになる時点（日の暗転の長さに対する割合。幕が明けかけるころ） */
+  dayEventReadyAt: 0.7,
 
   /** 予算が増減したときに浮かぶ数字（ui/Hud.tsx）の長さ（ミリ秒） */
   budgetPopMs: 900,

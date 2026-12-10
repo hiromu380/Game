@@ -4,7 +4,12 @@
  */
 import { activeEvent, type DayEventId, type RunState } from '@chain-factory/sim';
 import { EVENT_ICONS } from '../assets/manifest';
+import { useEffect, useRef, useState } from 'react';
+import { EFFECTS_CONFIG } from '../config/effects';
+import { useSettings } from '../settings/SettingsContext';
 import { useI18n, type TranslateFn } from '../i18n';
+import { INVENTORY_SLOT_KEYS } from '../config/controls';
+import { KeyCapText } from './KeyCap';
 
 /** イベントの説明文 */
 export function describeEvent(t: TranslateFn, run: RunState, id: DayEventId): string {
@@ -28,6 +33,37 @@ interface Props {
 export function DayEventDialog({ run, onChoose }: Props) {
   const { t } = useI18n();
   const event = run.dayEvent;
+  const count = event?.choices.length ?? 0;
+  // 日の暗転（ShiftBanner の幕）が明けかけるまでは選べない（幕の裏で、見ないまま選んでしまわないように）
+  const { settings } = useSettings();
+  const waitMs =
+    settings.effects === 'minimal'
+      ? 0
+      : EFFECTS_CONFIG.dayCurtainMs * EFFECTS_CONFIG.dayEventReadyAt;
+  const [ready, setReady] = useState(waitMs === 0);
+  const firstChoice = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (ready) return;
+    const timer = window.setTimeout(() => setReady(true), waitMs);
+    return () => window.clearTimeout(timer);
+  }, [ready, waitMs]);
+  // 選べるようになったら最初の候補にフォーカス（キー・コントローラーでそのまま選べる）
+  useEffect(() => {
+    if (ready) firstChoice.current?.focus();
+  }, [ready]);
+  // 数字キー 1〜3 でも選べる（候補の左上に番号を出す。手持ちの番号キーと同じキー）
+  useEffect(() => {
+    if (count === 0 || !ready) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const index = INVENTORY_SLOT_KEYS.indexOf(e.key);
+      if (index < 0 || index >= count) return;
+      e.preventDefault();
+      onChoose(index);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [count, onChoose, ready]);
   if (!event) return null;
   return (
     <div className="modal" role="dialog" aria-modal="true">
@@ -40,8 +76,10 @@ export function DayEventDialog({ run, onChoose }: Props) {
               key={id}
               className="day-event__choice"
               onClick={() => onChoose(index)}
-              autoFocus={index === 0}
+              disabled={!ready}
+              ref={index === 0 ? firstChoice : undefined}
             >
+              <KeyCapText label={INVENTORY_SLOT_KEYS[index] ?? ''} className="day-event__key" />
               <img className="day-event__icon" src={EVENT_ICONS[id]} alt="" />
               <span className="day-event__text">
                 <span className="day-event__sender">{t(`event.${id}.sender`)}</span>
