@@ -723,6 +723,46 @@ button:disabled {
 }
 
 /* ---- 途切れた理由の内訳（結果パネル） ---- */
+/* 次のシフトの予算の内訳（ui/PlaybackPanel.tsx） */
+.payslip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 2px auto 10px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--plate);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.payslip__title {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.payslip__term {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--text);
+}
+.payslip__label {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.payslip__term--reward,
+.payslip__term--income {
+  color: var(--accent);
+}
+.payslip__op {
+  color: var(--muted);
+}
+.payslip__total {
+  color: var(--met);
+  font-size: 1.05rem;
+}
 .break-list {
   text-align: left;
   font-size: 0.8rem;

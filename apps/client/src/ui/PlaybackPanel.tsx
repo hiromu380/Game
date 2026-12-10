@@ -18,6 +18,7 @@ import { destinationName } from './RocketProgress';
 import { useEffect } from 'react';
 import { MASCOT_ASSETS } from '../assets/manifest';
 import { audio } from '../audio/AudioEngine';
+import { payslip } from '../state/payslip';
 
 interface Props {
   playback: Playback;
@@ -82,13 +83,16 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
           <dt>{t('playback.maxValue')}</dt>
           <dd>{formatScore(scoreToString(stats.maxValue))}</dd>
         </div>
-        {playback.result.income > 0 && (
+        {playback.mode === 'trial' && playback.result.income > 0 && (
           <div className="stats__item">
             <dt>{t('playback.income')}</dt>
             <dd>{t('playback.incomePop', { amount: playback.result.income })}</dd>
           </div>
         )}
       </dl>
+      {playback.mode === 'commit' && (
+        <PayslipLine slip={payslip(run, playback.nextRun, playback.result.income)} />
+      )}
       <BreakList result={playback.result} run={run} />
       <button className="button--primary" onClick={onClose}>
         {closeLabel}
@@ -117,6 +121,29 @@ function RocketLine({ playback, run }: { playback: Playback; run: RunState }) {
   return (
     <div className="playback-panel__rocket">
       {t('rocket.partBuilt', { parts: after.parts, total: ROCKET_PARTS })}
+    </div>
+  );
+}
+
+/** 本番でノルマを達成したとき: 次のシフトの予算の内訳（残り + 報酬 + 収入 + 支給 = 次の予算） */
+function PayslipLine({ slip }: { slip: ReturnType<typeof payslip> }) {
+  const { t } = useI18n();
+  if (!slip) return null;
+  const terms = (['leftover', 'reward', 'income', 'allowance'] as const).filter(
+    (key) => slip[key] > 0,
+  );
+  return (
+    <div className="payslip">
+      <span className="payslip__title">{t('payslip.title')}</span>
+      {terms.map((key, i) => (
+        <span key={key} className={`payslip__term payslip__term--${key}`}>
+          {i > 0 && <span className="payslip__op">+</span>}
+          <span className="payslip__label">{t(`payslip.${key}`)}</span>
+          {t('payslip.yen', { amount: slip[key] })}
+        </span>
+      ))}
+      <span className="payslip__op">=</span>
+      <strong className="payslip__total">{t('payslip.yen', { amount: slip.total })}</strong>
     </div>
   );
 }
