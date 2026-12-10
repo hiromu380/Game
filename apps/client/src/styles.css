@@ -344,7 +344,15 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: center;
   gap: 8px 12px;
+}
+/* 右の列が収まる高さの画面では、掲示板と同じ高さにする（ui/FactoryBoard.tsx が測って書く）。
+   パーツを選んだときに列の下端がずれないように。低い画面では列の下に貼りつくので、ショップを隠さないよう低いまま */
+@media (min-height: 1000px) {
+  .app--fit .selection {
+    min-height: var(--notice-board-h, 0);
+  }
 }
 .app--fit .selection > .panel__title {
   flex-basis: 100%;

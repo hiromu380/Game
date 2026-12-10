@@ -10,6 +10,7 @@ import {
   type MetaProgress,
   type RunState,
 } from '@chain-factory/sim';
+import { useLayoutEffect, useRef } from 'react';
 import { BOSS_ICONS, ROCKET_ASSETS } from '../assets/manifest';
 import { EDITION_CONFIG } from '../config/edition';
 import { useI18n } from '../i18n';
@@ -35,9 +36,10 @@ export function FactoryBoard({ run, meta, mode }: Props) {
   );
   const { parts } = getRocketProgress(run);
   const goal = mode.kind === 'normal' && EDITION_CONFIG.metaProgression ? nearestGoal(meta) : null;
+  const ref = useNoticeBoardHeight();
 
   return (
-    <section className="panel notice-board" aria-label={t('noticeBoard.title')}>
+    <section ref={ref} className="panel notice-board" aria-label={t('noticeBoard.title')}>
       <h2 className="panel__title">{t('noticeBoard.title')}</h2>
       <div className="notice-board__body">
         {/* 今日の予定: 朝・昼・夜のノルマと、済んだシフト・今のシフト・夜の騒ぎ */}
@@ -116,4 +118,23 @@ export function FactoryBoard({ run, meta, mode }: Props) {
       </div>
     </section>
   );
+}
+
+/**
+ * 掲示板の高さを右の列の CSS 変数 --notice-board-h に書く。
+ * 盤面のパーツを選ぶと同じ場所に選んだパーツの欄が出るので、その欄を同じ高さにして列の下端がずれないようにする（styles.css）
+ */
+function useNoticeBoardHeight() {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const side = el?.parentElement;
+    if (!el || !side || typeof ResizeObserver === 'undefined') return;
+    const write = () => side.style.setProperty('--notice-board-h', `${el.offsetHeight}px`);
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
 }
