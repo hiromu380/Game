@@ -1,5 +1,5 @@
 /**
- * シフトの始まりの見出し: 「1日目・昼　ノルマ 10」を盤面の上に一瞬出す（夜の騒ぎのシフトはボスの名前も）
+ * シフトの始まりの見出し: 「1日目・昼 ノルマ 10」を盤面の上に一瞬出す（夜の騒ぎのシフトはボスの名前も）
  *
  * シフトが変わったことを、数字の書き換えだけでなく「場面が変わった」と分かるように見せる。
  * 操作は止めない（クリックは盤面に通る）。演出の強さ「弱」では出さず、OS の「動きを減らす」では動かさずに出して消す。
@@ -11,23 +11,20 @@ import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
 import { useSettings } from '../settings/SettingsContext';
 
-export function ShiftBanner({ run }: { run: RunState }) {
+export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean }) {
   const { t, formatScore } = useI18n();
   const { settings } = useSettings();
   const key = `${run.seed}:${run.shiftIndex}`;
-  const [shownKey, setShownKey] = useState<string | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  // シフトが変わったら出し、決まった長さで消す（同じシフトの間は出し直さない）
+  // 出し終えたシフト。シフトが変わると key が変わって出し、決まった長さのあとで「出し終えた」にする
+  const [doneKey, setDoneKey] = useState<string | null>(null);
+  const enabled = run.phase === 'building' && settings.effects !== 'minimal';
   useEffect(() => {
-    if (run.phase !== 'building' || settings.effects === 'minimal' || shownKey === key) return;
-    setShownKey(key);
-    setVisible(true);
-    const timer = window.setTimeout(() => setVisible(false), EFFECTS_CONFIG.shiftBanner.durationMs);
+    if (!enabled) return;
+    const timer = window.setTimeout(() => setDoneKey(key), EFFECTS_CONFIG.shiftBanner.durationMs);
     return () => window.clearTimeout(timer);
-  }, [key, run.phase, settings.effects, shownKey]);
+  }, [key, enabled]);
 
-  if (!visible) return null;
+  if (!enabled || hidden || doneKey === key) return null;
   const { day, period } = getDayAndPeriod(run);
   const boss = run.config.bossPlan[run.shiftIndex];
   return (

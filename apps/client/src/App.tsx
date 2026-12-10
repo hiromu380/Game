@@ -686,7 +686,8 @@ export function App({ start, onTitle }: Props) {
             onShip={onShip}
             onPlaybackFinish={onPlaybackFinish}
           />
-          {!playing && <ShiftBanner run={run} />}
+          {/* 再生中は隠すだけ（外すと、試運転のあとに出直してしまう） */}
+          <ShiftBanner run={run} hidden={playing} />
           {playback && <PlaybackPanel playback={playback} run={run} onClose={closePlayback} />}
           {error && <div className="toast">{t(`error.${error}`)}</div>}
           {state.awaitingServer && <div className="toast">{t('daily.committing')}</div>}
