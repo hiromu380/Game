@@ -79,7 +79,7 @@
   "part.barrel.name": "Blast Barrel",
   "part.barrel.desc": "Fires in all 8 directions (once)",
   "part.junkbot.name": "Junkbot",
-  "part.junkbot.desc": "Sends signals in a random direction, multiplying the value by a random ×{junkbotMin}–×{junkbotMax} (seeded)",
+  "part.junkbot.desc": "Sends signals in a random direction, multiplying the value by a random ×{junkbotMin}–×{junkbotMax} (changes every time you run it)",
   "part.rebooter.name": "Rebooter",
   "part.rebooter.desc": "Once: resets adjacent parts' activations",
   "part.dock.name": "Shipping Dock",
@@ -202,7 +202,7 @@
   "runEnd.overtimeHint": "In overtime, the quota grows {growth}× every shift and every night is a boss. How far can you go?",
   "runEnd.overtimeTitle": "Overtime over (reached shift {shift})",
   "hud.overtime": "Overtime · shift {current}",
-  "error.seedRequired": "Could not get the shift seed",
+  "error.seedRequired": "Could not receive the shift result",
   "error.online.badRequest": "Invalid request. Please reload the page",
   "error.online.unauthorized": "Authentication failed",
   "error.online.humanCheckFailed": "Human verification failed. Please try again",
@@ -724,6 +724,6 @@
   "title.help.settings": "Change volume, effect strength, language, key bindings and more",
   "runEnd.replayBest": "Watch your best chain ({count} chain)",
   "replay.title": "Best chain of this run",
-  "replay.hint": "Your run's longest chain, replayed with the same board and seed",
+  "replay.hint": "Your run's longest chain, replayed exactly as it happened",
   "replay.back": "Back to run results"
 }

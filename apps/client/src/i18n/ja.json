@@ -79,7 +79,7 @@
   "part.barrel.name": "爆発ドラム缶",
   "part.barrel.desc": "周囲8方向へ同じ値で同時に発射（1回のみ）",
   "part.junkbot.name": "ポンコツロボ",
-  "part.junkbot.desc": "ランダムな方向へ、値をランダムに×{junkbotMin}〜×{junkbotMax}して送る（シードで決まる）",
+  "part.junkbot.desc": "ランダムな方向へ、値をランダムに×{junkbotMin}〜×{junkbotMax}して送る（動かすたびに変わる）",
   "part.rebooter.name": "再起動装置",
   "part.rebooter.desc": "1回だけ、隣接パーツの発動回数をリセットして送る",
   "part.dock.name": "出荷口",
@@ -202,7 +202,7 @@
   "runEnd.overtimeHint": "延長戦ではノルマが毎シフト{growth}倍になり、夜は毎回ボス。どこまで続けられるか挑戦できます",
   "runEnd.overtimeTitle": "延長戦終了（シフト {shift} まで到達）",
   "hud.overtime": "延長戦 シフト {current}",
-  "error.seedRequired": "本番シードの取得に失敗しました",
+  "error.seedRequired": "本番の結果を受け取れませんでした",
   "error.online.badRequest": "リクエストが正しくありません。画面を再読み込みしてください",
   "error.online.unauthorized": "認証に失敗しました",
   "error.online.humanCheckFailed": "人間確認に失敗しました。もう一度お試しください",
@@ -724,6 +724,6 @@
   "title.help.settings": "音量・演出の強さ・言語・キー割り当てなどを変えます",
   "runEnd.replayBest": "いちばんの連鎖を見る（{count} 連鎖）",
   "replay.title": "このランのいちばんの連鎖",
-  "replay.hint": "このランで連鎖数がいちばん多かった本番を、そのときの盤面とシードで再現しています",
+  "replay.hint": "このランで連鎖数がいちばん多かった本番を、そのときの盤面のまま同じ流れで再生しています",
   "replay.back": "ラン結果に戻る"
 }
