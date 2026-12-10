@@ -587,6 +587,7 @@
   "share.runText": "#ChainFactory ボルトのロケット: {result}\n出荷量 {score}・シフト {shift} まで到達",
   "playback.quotaCross": "ノルマ突破！",
   "floor.tooltip": "{name}: {desc}{period}",
+  "board.reachedHint": "信号が届くマス（置くと連鎖がつながる）",
   "floor.double.short": "×{double}",
   "floor.double.name": "×{double}床",
   "floor.double.desc": "上のパーツが発動するとき、値を×{double}",

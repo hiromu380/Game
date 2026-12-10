@@ -80,6 +80,7 @@ export function PixiBoard(props: Props) {
       getStartCallout: (mode) => labels().getStartCallout(mode),
       getFloorShort: (tile, params) => labels().getFloorShort(tile, params),
       getFloorDescription: (cell, params) => labels().getFloorDescription(cell, params),
+      getReachedHint: () => labels().getReachedHint(),
       playSound: (key, semitones) => audio.play(key, semitones),
       onMoment: notifyMoment,
       onShipFlight: (clientX, clientY) => emitShipFlight({ clientX, clientY }),

@@ -587,6 +587,7 @@
   "share.runText": "#ChainFactory Bolt's rocket: {result}\nShipped {score} · Reached shift {shift}",
   "playback.quotaCross": "Quota smashed!",
   "floor.tooltip": "{name}: {desc}{period}",
+  "board.reachedHint": "A signal reaches here (place a part to extend the chain)",
   "floor.double.short": "×{double}",
   "floor.double.name": "×{double} Floor",
   "floor.double.desc": "When the part on it activates, value ×{double}",

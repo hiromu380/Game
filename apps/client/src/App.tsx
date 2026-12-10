@@ -338,6 +338,7 @@ export function App({ start, onTitle }: Props) {
               ? t(`floor.period.${cell.source}`)
               : '',
         }),
+      getReachedHint: () => t('board.reachedHint'),
       formatScore,
       formatCompact,
     }),

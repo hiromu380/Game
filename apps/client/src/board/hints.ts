@@ -7,6 +7,7 @@
 import {
   getPartBadge,
   isBlockedCell,
+  simulate,
   type Board,
   type FloorLayer,
   type PartBadge,
@@ -48,4 +49,23 @@ export function bestPlacementCells(
   // どこに置いても同じなら、手がかりにならない
   if (!best || best.value === lowest) return null;
   return { cells, badge: best };
+}
+
+/**
+ * 信号が届く空きマス: 今の盤面を動かすと、信号が入ってきて消えてしまう空きマス（マス番号の昇順）
+ *
+ * ここにパーツを置けば連鎖がつながる、という目安。置き場所で効果が変わらないパーツ（コンベア・ギアなど）にも出せる。
+ * ポンコツロボの向き・倍率は乱数で決まるので、決まったシードで1回動かした結果（目安）にする。
+ */
+export function reachedEmptyCells(
+  board: Board,
+  floor: FloorLayer,
+  rules: RuleSet,
+  seed = 0,
+): number[] {
+  const cells = new Set<number>();
+  for (const e of simulate({ board, floor, seed, rules }).events) {
+    if (e.type === 'vanish' && e.reason === 'emptyCell') cells.add(e.y * board.width + e.x);
+  }
+  return [...cells].sort((a, b) => a - b);
 }

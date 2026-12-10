@@ -60,7 +60,7 @@ import {
 } from './layout';
 import { summarizeBreaks } from '../playback/breaks';
 import { summarizeTrace } from '../playback/trace';
-import { bestPlacementCells, type PlacementHints } from './hints';
+import { bestPlacementCells, reachedEmptyCells, type PlacementHints } from './hints';
 import type { SoundKey } from '../audio/manifest';
 import type { PlaybackMoment } from '../state/playbackMoments';
 import { EFFECTS_CONFIG } from '../config/effects';
@@ -133,6 +133,8 @@ export interface BoardLabels {
   getFloorShort: (tile: FloorTileId, params: FloorParams) => string;
   /** 床の説明（ホバー時。ボーナス床・出来事の床は期間も） */
   getFloorDescription: (cell: FloorCell, params: FloorParams) => string;
+  /** 配置の目安: 信号が届く空きマスの説明（ホバー時） */
+  getReachedHint: () => string;
 }
 
 export interface BoardRendererOptions extends BoardLabels {
@@ -222,6 +224,8 @@ export class BoardRenderer {
     style: { fill: BOARD_THEME.tooltipText, fontSize: 14, fontWeight: 'bold' },
   });
   /** 配置の手がかり（盤面・選んだパーツが同じ間は求め直さない） */
+  /** 信号が届く空きマスの目安（盤面・床・ルールが変わるまで使い回す） */
+  private reachedCache: { state: BoardViewState; cells: Set<number> } | null = null;
   private hintCache: {
     state: BoardViewState;
     partId: PartId;
@@ -692,6 +696,15 @@ export class BoardRenderer {
       // 配置の手がかり: 選んだパーツの効果がいちばん大きい空きマスの四隅に印を付ける
       // （初回ガイドで置くマスを案内している間と、再生中は出さない）
       if (placing && !guideCell && !this.timeline) {
+        // 信号が届く空きマス: 小さな受け口の輪（置けば連鎖がつながる）
+        const reached = this.reachedFor(state);
+        for (const index of reached) {
+          const { px, py } = cellCenter(index % board.width, Math.floor(index / board.width));
+          frames.circle(px, py, CELL_SIZE * 0.16);
+        }
+        if (reached.size > 0) {
+          frames.stroke({ width: 3, color: BOARD_THEME.signalTiers[0], alpha: 0.75 });
+        }
         const hints = this.hintsFor(state, placing.partId);
         if (hints) {
           for (const index of hints.cells) {
@@ -747,7 +760,12 @@ export class BoardRenderer {
           const { px, py } = cellCenter(hovered.x, hovered.y);
           ghost.position.set(px, py);
           ghostShown = true;
-          tooltip = { ...hovered, text: this.withFloor(hovered, placing.partId) };
+          const reachedHere = this.reachedFor(state).has(hovered.y * board.width + hovered.x);
+          const text = this.withFloor(hovered, placing.partId);
+          tooltip = {
+            ...hovered,
+            text: reachedHere ? `${text}\n${this.options.getReachedHint()}` : text,
+          };
         } else if (part) {
           cellFrame(frames, hovered.x, hovered.y, 0xffffff, 2);
           tooltip = { ...hovered, text: this.withFloor(hovered, part.id) };
@@ -778,6 +796,21 @@ export class BoardRenderer {
       this.ghost = { key, view };
     }
     return this.ghost.view;
+  }
+
+  private reachedFor(state: BoardViewState): Set<number> {
+    const cache = this.reachedCache;
+    if (
+      cache &&
+      cache.state.board === state.board &&
+      cache.state.floor === state.floor &&
+      cache.state.rules === state.rules
+    ) {
+      return cache.cells;
+    }
+    const cells = new Set(reachedEmptyCells(state.board, state.floor, state.rules));
+    this.reachedCache = { state, cells };
+    return cells;
   }
 
   private hintsFor(state: BoardViewState, partId: PartId): PlacementHints | null {
