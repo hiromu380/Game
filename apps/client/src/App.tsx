@@ -52,7 +52,7 @@ import { useSteamAchievements } from './platform/useSteamAchievements';
 import { loadRun, saveGame } from './state/saveStore';
 import { BossNotice, findBossToShow } from './ui/BossNotice';
 import { CommitConfirm } from './ui/CommitConfirm';
-import { commitWarnings } from './state/commitCheck';
+import { commitWarnings, trialForecast } from './state/commitCheck';
 import { SellZone } from './ui/SellZone';
 import { ShiftBanner } from './ui/ShiftBanner';
 import { ShipFlights } from './ui/ShipFlights';
@@ -745,6 +745,7 @@ export function App({ start, onTitle }: Props) {
             onTrial={() => startPlayback('startTrial')}
             onCommit={() => requestCommit()}
             onSpeedChange={setSpeed}
+            forecast={tutorialOn ? null : trialForecast(run, state.lastTrial)}
             guide={
               guideStep === 'trial' || guideStep === 'trialAgain'
                 ? 'trial'

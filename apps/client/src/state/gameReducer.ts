@@ -422,11 +422,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         run: trial.state,
         playback: { mode: 'trial', result: trial.result, finished: false },
         lastResult: trial.result,
-        lastTrial: {
-          board: state.run.board,
-          shiftIndex: state.run.shiftIndex,
-          score: scoreToString(trial.result.score),
-        },
+        lastTrial: nextTrialRecord(state.lastTrial, state.run, scoreToString(trial.result.score)),
         error: null,
       };
     }
@@ -499,3 +495,18 @@ function withCaptureFloor(run: RunState, floor: FloorLayer | undefined): RunStat
     dayEvent: run.dayEvent ? { ...run.dayEvent, floorChanges: [] } : run.dayEvent,
   };
 }
+
+/** 試運転の記録を足す。同じ並び・シフトの続きなら出荷量を積み、並びが変わったら最初から */
+function nextTrialRecord(previous: TrialRecord | null, run: RunState, score: string): TrialRecord {
+  const same = previous && previous.board === run.board && previous.shiftIndex === run.shiftIndex;
+  const earlier = same ? (previous.scores ?? [previous.score]) : [];
+  return {
+    board: run.board,
+    shiftIndex: run.shiftIndex,
+    score,
+    scores: [...earlier, score].slice(-TRIAL_HISTORY_LIMIT),
+  };
+}
+
+/** 見込みに使う試運転の数（古いものから捨てる） */
+const TRIAL_HISTORY_LIMIT = 20;

@@ -19,6 +19,50 @@ export interface TrialRecord {
   shiftIndex: number;
   /** 出荷量（数字の文字列） */
   score: string;
+  /** 同じ並び・同じシフトで試運転した全部の出荷量（古い順。ポンコツロボがあると回ごとに変わる） */
+  scores?: string[];
+}
+
+/** 本番ボタンの近くに出す見込み（試運転の結果から。ui/ControlsPanel.tsx） */
+export type TrialForecast =
+  /** 今の並びではまだ試運転していない */
+  | { kind: 'untested' }
+  /**
+   * 試運転の結果。min・max は出た出荷量の幅（1回なら同じ）。
+   * reaches: 全部ノルマ以上 → 'all'、一部 → 'some'、届いたことがない → 'none'
+   */
+  | {
+      kind: 'tested';
+      min: string;
+      max: string;
+      count: number;
+      quota: number;
+      reaches: 'all' | 'some' | 'none';
+    };
+
+export function trialForecast(run: RunState, lastTrial: TrialRecord | null): TrialForecast {
+  const tested =
+    lastTrial && lastTrial.board === run.board && lastTrial.shiftIndex === run.shiftIndex;
+  if (!tested) return { kind: 'untested' };
+  const scores = (lastTrial.scores ?? [lastTrial.score]).map(scoreFromString);
+  const quota = getCurrentShift(run).quota;
+  const goal = scoreOf(quota);
+  let min = scores[0]!;
+  let max = scores[0]!;
+  let met = 0;
+  for (const s of scores) {
+    if (scoreCompare(s, min) < 0) min = s;
+    if (scoreCompare(s, max) > 0) max = s;
+    if (scoreCompare(s, goal) >= 0) met++;
+  }
+  return {
+    kind: 'tested',
+    min: min.toString(),
+    max: max.toString(),
+    count: scores.length,
+    quota,
+    reaches: met === scores.length ? 'all' : met > 0 ? 'some' : 'none',
+  };
 }
 
 export type CommitWarning =

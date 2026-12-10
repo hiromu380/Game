@@ -4273,3 +4273,45 @@ a.button.button--primary {
     animation: none;
   }
 }
+
+/* ---- 本番の見込み（ui/ControlsPanel.tsx）: 試運転の出荷量とノルマを本番ボタンの下に ---- */
+.forecast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-left: 4px solid var(--panel-border);
+  border-radius: 4px;
+  background: var(--plate);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.forecast__score {
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.forecast__verdict {
+  margin-left: auto;
+  font-weight: 900;
+}
+.forecast--all {
+  border-left-color: var(--met);
+}
+.forecast--all .forecast__verdict {
+  color: var(--met);
+}
+.forecast--some {
+  border-left-color: var(--accent);
+}
+.forecast--some .forecast__verdict {
+  color: var(--accent);
+}
+.forecast--none {
+  border-left-color: var(--missed);
+}
+.forecast--none .forecast__verdict {
+  color: var(--missed);
+}

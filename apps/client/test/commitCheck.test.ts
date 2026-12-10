@@ -3,7 +3,7 @@
  */
 import { createRun, getCurrentShift, setPart, type RunState } from '@chain-factory/sim';
 import { describe, expect, it } from 'vitest';
-import { commitWarnings } from '../src/state/commitCheck';
+import { commitWarnings, trialForecast } from '../src/state/commitCheck';
 
 const base = createRun(5);
 const withParts = (run: RunState, ids: ('switch' | 'dock' | 'gear')[]): RunState => {
@@ -42,5 +42,36 @@ describe('本番の前の確認', () => {
     ]);
     const exact = { ...short, score: String(quota) };
     expect(commitWarnings(run, exact)).toEqual([]);
+  });
+});
+
+describe('本番の見込み', () => {
+  it('まだ試運転していない並びは untested', () => {
+    const run = createRun(1);
+    expect(trialForecast(run, null)).toEqual({ kind: 'untested' });
+    const other = { board: { ...run.board }, shiftIndex: run.shiftIndex, score: '9' };
+    expect(trialForecast(run, other)).toEqual({ kind: 'untested' });
+  });
+
+  it('試運転の幅と、ノルマに届いた回数で判定する', () => {
+    const run = createRun(1);
+    const quota = run.config.shifts[0]!.quota;
+    const base = { board: run.board, shiftIndex: run.shiftIndex, score: '0' };
+    expect(
+      trialForecast(run, { ...base, scores: [String(quota), String(quota * 3)] }),
+    ).toMatchObject({
+      kind: 'tested',
+      min: String(quota),
+      max: String(quota * 3),
+      count: 2,
+      reaches: 'all',
+    });
+    expect(trialForecast(run, { ...base, scores: ['0', String(quota)] })).toMatchObject({
+      reaches: 'some',
+    });
+    expect(trialForecast(run, { ...base, score: '0' })).toMatchObject({
+      count: 1,
+      reaches: 'none',
+    });
   });
 });
