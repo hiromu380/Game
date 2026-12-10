@@ -425,6 +425,41 @@ describe('元に戻す（Ctrl+Z）', () => {
     expect(state.run.board).toEqual(board);
   });
 
+  it('元に戻した操作はやり直せる（Ctrl+Y）。新しく操作したら、やり直しの履歴は消える', () => {
+    let state = start();
+    const width = state.run.board.width;
+    const placed = state.run.board;
+    state = apply(state, { type: 'undo' }, { type: 'undo' });
+    expect(state.run.board.cells[width + 1]).toBeNull();
+    expect(state.redo).toHaveLength(2);
+
+    state = apply(state, { type: 'redo' });
+    expect(state.run.board.cells[width + 1]).toEqual({ id: 'gear', dir: 1 });
+    state = apply(state, { type: 'redo' });
+    expect(state.run.board).toEqual(placed);
+    expect(state.redo).toEqual([]);
+    expect(state.undo).toHaveLength(2);
+    expect(apply(state, { type: 'redo' })).toBe(state);
+    // やり直した操作も操作ログに残る（再生すると同じ盤面）
+    const replayed = replayOps(createRun(1), state.pendingOps);
+    expect(replayed.ok && replayed.state).toEqual(state.run);
+
+    // 戻してから別の操作をすると、やり直しはできない
+    state = apply(
+      state,
+      { type: 'undo' },
+      { type: 'movePart', from: { x: 1, y: 1 }, to: { x: 3, y: 3 } },
+    );
+    expect(state.redo).toEqual([]);
+  });
+
+  it('移動もまとめてやり直せる', () => {
+    let state = apply(start(), { type: 'movePart', from: { x: 1, y: 1 }, to: { x: 4, y: 4 } });
+    const moved = state.run.board;
+    state = apply(state, { type: 'undo' }, { type: 'redo' });
+    expect(state.run.board).toEqual(moved);
+  });
+
   it('購入・リロールをはさんだら、それより前には戻せない', () => {
     const state = apply(start(), { type: 'buy', offerIndex: 0 });
     expect(state.undo).toEqual([]);

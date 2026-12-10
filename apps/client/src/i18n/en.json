@@ -655,6 +655,7 @@
   "howTo.controls.row.skip": "Skip playback",
   "howTo.controls.row.pause": "Pause (during playback)",
   "howTo.controls.row.undo": "Undo",
+  "howTo.controls.row.redo": "Redo",
   "howTo.controls.row.cancel": "Deselect / back",
   "howTo.controls.mouse.point": "Move the mouse",
   "howTo.controls.mouse.click": "Click",

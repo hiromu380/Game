@@ -655,6 +655,7 @@
   "howTo.controls.row.skip": "演出をスキップ（再生中）",
   "howTo.controls.row.pause": "一時停止（再生中）",
   "howTo.controls.row.undo": "元に戻す",
+  "howTo.controls.row.redo": "やり直す（元に戻した操作）",
   "howTo.controls.row.cancel": "選択の解除・戻る",
   "howTo.controls.mouse.point": "マウスを動かす",
   "howTo.controls.mouse.click": "クリック",

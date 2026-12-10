@@ -309,15 +309,18 @@ export function App({ start, onTitle }: Props) {
     if (showingUnlocks) audio.play('unlock');
   }, [showingUnlocks]);
 
-  // Ctrl+Z（Mac は ⌘Z）: 盤面の操作を元に戻す。文字入力中はブラウザの取り消しに任せる
+  // Ctrl+Z（Mac は ⌘Z）: 盤面の操作を元に戻す。Ctrl+Y・Ctrl+Shift+Z: やり直す。
+  // 文字入力中はブラウザの取り消しに任せる
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z')
-        return;
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const type = key === 'z' ? (e.shiftKey ? 'redo' : 'undo') : key === 'y' ? 'redo' : null;
+      if (!type) return;
       const target = e.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
       e.preventDefault();
-      dispatch({ type: 'undo' });
+      dispatch({ type });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

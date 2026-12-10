@@ -21,6 +21,7 @@ type RowId =
   | 'skip'
   | 'pause'
   | 'undo'
+  | 'redo'
   | 'cancel';
 type MouseId =
   'point' | 'click' | 'rightClick' | 'drag' | 'dragFromList' | 'button' | 'settingsButton';
@@ -55,6 +56,7 @@ const ROWS: Row[] = [
     pad: [{ action: 'commit' }],
   },
   { id: 'undo', mouse: 'button', keys: [{ text: 'Ctrl+Z' }], pad: [{ action: 'undo' }] },
+  { id: 'redo', mouse: null, keys: [{ text: 'Ctrl+Y' }], pad: [] },
   {
     id: 'cancel',
     mouse: null,
