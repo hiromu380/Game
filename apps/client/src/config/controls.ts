@@ -27,7 +27,9 @@ export type ControlAction =
   /** 手持ちの一覧へ（R） */
   | 'inventory'
   /** メニューへ（ヘッダーのボタン: 諦める・デイリー・設定。コントローラーの Back） */
-  | 'menu';
+  | 'menu'
+  /** 盤面の操作を元に戻す（キーボードは Ctrl+Z で別に受ける: App.tsx） */
+  | 'undo';
 
 export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   up: ['arrowup', 'w'],
@@ -43,6 +45,7 @@ export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   shop: ['q'],
   inventory: ['e'],
   menu: ['m'],
+  undo: [],
 };
 
 export const GAMEPAD_BUTTONS: Record<ControlAction, readonly number[]> = {
@@ -59,6 +62,7 @@ export const GAMEPAD_BUTTONS: Record<ControlAction, readonly number[]> = {
   shop: [4],
   inventory: [5],
   menu: [8],
+  undo: [7],
 };
 
 /** コントローラーのボタンの表示名（ボタンの横に出すキー表示: ui/KeyCap.tsx） */

@@ -58,6 +58,7 @@ export function InventoryPanel({
           <UiIcon name="back" size={14} />
           {t('inventory.undo')}
           <KeyCapText label="Ctrl+Z" />
+          <KeyCap action="undo" />
         </button>
         <button
           className="button--small button--ghost"

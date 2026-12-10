@@ -35,6 +35,7 @@ export function KeyCapText({ label }: { label: string }) {
 
 export function KeyCap({ action }: { action: ControlAction }) {
   const mode = useInputMode();
+  // キーボードに割り当てのない操作（元に戻す）は、キーボード・マウスのときは出さない（KeyCapText で別に出す）
   const label = keyCapLabel(action, mode);
   if (!label) return null;
   return (

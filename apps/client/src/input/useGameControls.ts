@@ -30,6 +30,7 @@ export interface GameControlOptions {
   onPickUp: (x: number, y: number) => void;
   onTrial: () => void;
   onCommit: () => void;
+  onUndo: () => void;
   onClosePlayback: () => void;
   /** 一覧へ移るとき（タブ表示ならそのタブにする） */
   onShowPanel: (panel: Panel) => void;
@@ -177,6 +178,9 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
             return true;
           case 'commit':
             o.onCommit();
+            return true;
+          case 'undo':
+            o.onUndo();
             return true;
           case 'shop':
           case 'inventory':
