@@ -5261,7 +5261,8 @@ a.button.button--primary {
 
 /* 予算が足りないパーツ: 押せない見た目にし、値札を赤くする（理由がお金だとわかるように）。
    押すと「予算が足りません」を出すので、disabled にはしていない（ui/ShopPanel.tsx） */
-.item-button.is-short {
+.item-button.is-short,
+.button--small.is-short {
   opacity: 0.45;
   cursor: not-allowed;
 }

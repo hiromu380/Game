@@ -60,8 +60,12 @@ export function ShopPanel(props: Props) {
         </button>
         <button
           data-sfx="none"
-          className={`button--small ${props.guideReroll ? 'is-guided' : ''}`}
-          disabled={disabled || rerollCost === null || budget < rerollCost}
+          className={`button--small ${props.guideReroll ? 'is-guided' : ''} ${
+            rerollCost !== null && budget < rerollCost ? 'is-short' : ''
+          }`}
+          disabled={disabled || rerollCost === null}
+          // 予算が足りなくても押せる（押すと「予算が足りません」を出す）
+          aria-disabled={(rerollCost !== null && budget < rerollCost) || undefined}
           onClick={onReroll}
         >
           <UiIcon name="reroll" size={16} />
