@@ -40,7 +40,11 @@ interface Props {
   onCellDragEnd: BoardRendererOptions['onCellDragEnd'];
   onShip: (total: Score) => void;
   onPlaybackFinish: () => void;
+  /** 画面の座標からマスを求める関数を受け取る（一覧から盤面へのドラッグで、落とした先のマスを知るため） */
+  cellAtRef?: React.MutableRefObject<CellAtClient | null>;
 }
+
+export type CellAtClient = (clientX: number, clientY: number) => { x: number; y: number } | null;
 
 export function PixiBoard(props: Props) {
   const { view, playbackResult, speed, effectSettings } = props;
@@ -95,12 +99,16 @@ export function PixiBoard(props: Props) {
       }
       created = r;
       setRenderer(r);
+      if (callbacksRef.current.cellAtRef) {
+        callbacksRef.current.cellAtRef.current = (x, y) => r.cellAtClient(x, y);
+      }
     });
 
     return () => {
       disposed = true;
       created?.destroy();
       setRenderer(null);
+      if (callbacksRef.current.cellAtRef) callbacksRef.current.cellAtRef.current = null;
     };
   }, []);
 

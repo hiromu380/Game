@@ -18,20 +18,31 @@ export function isSellDropZone(el: Element | null): boolean {
   return !!el?.closest('[data-drop="sell"]');
 }
 
-export function DragGhost({ partId }: { partId: PartId }) {
+/**
+ * @param hideOverBoard 盤面の上では出さない（手持ちから置くときは、盤面が置く場所の見本を出すので重ねない）
+ */
+export function DragGhost({
+  partId,
+  hideOverBoard = false,
+}: {
+  partId: PartId;
+  hideOverBoard?: boolean;
+}) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [overBoard, setOverBoard] = useState(false);
   /** いま重なっている落とし先（見た目を変える） */
   const [over, setOver] = useState<'inventory' | 'sell' | null>(null);
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       setPos({ x: e.clientX, y: e.clientY });
       const el = document.elementFromPoint(e.clientX, e.clientY);
+      setOverBoard(!!el?.closest('.board-canvas'));
       setOver(isInventoryDropZone(el) ? 'inventory' : isSellDropZone(el) ? 'sell' : null);
     };
     window.addEventListener('pointermove', onMove);
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
-  if (!pos) return null;
+  if (!pos || (hideOverBoard && overBoard)) return null;
   return (
     <img
       className={`drag-ghost ${over ? `is-over-${over}` : ''}`}

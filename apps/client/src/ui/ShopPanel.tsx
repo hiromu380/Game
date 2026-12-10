@@ -1,6 +1,7 @@
 /**
  * ショップ: その シフトに並んだ商品を購入する
  */
+import type { PartDragBind } from './usePartDrag';
 import type { EconomyConfig, PartId, RuleSet, ShopOffer } from '@chain-factory/sim';
 import { useState } from 'react';
 import type { PriceTrend } from '../online/market';
@@ -31,6 +32,8 @@ interface Props {
   /** 初回ガイドでリロールを勧めるとき（光らせる） */
   guideReroll?: boolean;
   onBuy: (offerIndex: number) => void;
+  /** マウスで盤面へドラッグして、買って置く（ui/usePartDrag.ts） */
+  dragBind?: PartDragBind;
   onReroll: () => void;
   /** 品ぞろえの識別（変わったら並び直す。シフトとリロールの回数） */
   stockKey: string;
@@ -82,6 +85,10 @@ export function ShopPanel(props: Props) {
                   !offer.sold && !affordable ? 'is-short' : ''
                 }`}
                 disabled={disabled || offer.sold || !affordable}
+                {...props.dragBind?.(
+                  { kind: 'shop', partId: offer.partId, offerIndex: index },
+                  !disabled && !offer.sold && affordable,
+                )}
                 onClick={(e) => {
                   flyPartToInventory(e.currentTarget, offer.partId, settings.effects);
                   onBuy(index);

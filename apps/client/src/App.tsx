@@ -33,7 +33,7 @@ import {
 } from 'react';
 import { LOGO_ASSETS } from './assets/manifest';
 import type { BoardLabels, BoardViewState } from './board/BoardRenderer';
-import { PixiBoard } from './board/PixiBoard';
+import { PixiBoard, type CellAtClient } from './board/PixiBoard';
 import { audio } from './audio/AudioEngine';
 import { INPUT_CONFIG } from './config/input';
 import { LAYOUT } from './config/layout';
@@ -75,6 +75,7 @@ import { Hud } from './ui/Hud';
 import { InventoryPanel, inventoryItems } from './ui/InventoryPanel';
 import { INVENTORY_SLOT_KEYS } from './config/controls';
 import { KeyCapText } from './ui/KeyCap';
+import { usePartDrag } from './ui/usePartDrag';
 import { isKeyboardFocus } from './input/controls';
 import { PlaybackPanel } from './ui/PlaybackPanel';
 import { LaunchSequence } from './ui/LaunchSequence';
@@ -444,6 +445,21 @@ export function App({ start, onTitle }: Props) {
     [],
   );
 
+  // 手持ち・ショップのパーツをマウスで盤面へドラッグ: 手持ちは置く、ショップは買って置く。
+  // 盤面の外で離したら、手持ちは選んだまま（クリックで選んだのと同じ）、ショップは何もしない
+  const cellAtRef = useRef<CellAtClient | null>(null);
+  const partDrag = usePartDrag({
+    onStart: (source) => {
+      if (source.kind === 'inventory') dispatch({ type: 'selectInventory', partId: source.partId });
+    },
+    onDrop: (source, client) => {
+      const cell = cellAtRef.current?.(client.x, client.y);
+      if (!cell) return;
+      if (source.kind === 'shop') dispatch({ type: 'buy', offerIndex: source.offerIndex });
+      dispatch({ type: 'clickCell', x: cell.x, y: cell.y });
+    },
+  });
+
   const startPlayback = (type: 'startTrial' | 'startCommit') => {
     setCommitConfirm(false);
     setLiveScore('0');
@@ -647,6 +663,7 @@ export function App({ start, onTitle }: Props) {
       guidePartId={guideStep === 'buyGear' ? 'gear' : null}
       guideReroll={guideStep === 'buyGear' && gearAvailability(run) === 'reroll'}
       onBuy={(offerIndex) => dispatch({ type: 'buy', offerIndex })}
+      dragBind={partDrag.bind}
       onReroll={() => dispatch({ type: 'reroll' })}
       stockKey={`${run.seed}:${run.shiftIndex}:${run.rerollCount}`}
     />
@@ -663,6 +680,7 @@ export function App({ start, onTitle }: Props) {
       onReturnAll={() => dispatch({ type: 'returnAll' })}
       canUndo={state.undo.length > 0}
       onUndo={() => dispatch({ type: 'undo' })}
+      dragBind={partDrag.bind}
     />
   );
   const selectionPanel = (
@@ -746,6 +764,12 @@ export function App({ start, onTitle }: Props) {
       style={{ '--board-max': `${LAYOUT.boardMaxPx}px` } as CSSProperties}
     >
       {dragging && <DragGhost partId={dragging} />}
+      {partDrag.dragging && (
+        <DragGhost
+          partId={partDrag.dragging.partId}
+          hideOverBoard={partDrag.dragging.kind === 'inventory'}
+        />
+      )}
       <ShipFlights />
       {!playing && <PartTipLayer rules={getCurrentRules(run)} />}
       <AchievementToast id={achievementToast} />
@@ -831,6 +855,7 @@ export function App({ start, onTitle }: Props) {
             onCellDragEnd={onCellDragEnd}
             onShip={onShip}
             onPlaybackFinish={onPlaybackFinish}
+            cellAtRef={cellAtRef}
           />
           {/* 再生中は隠すだけ（外すと、試運転のあとに出直してしまう） */}
           <ShiftBanner run={run} hidden={playing} />

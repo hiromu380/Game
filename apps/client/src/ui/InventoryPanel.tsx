@@ -9,6 +9,7 @@ import { PartIcon } from './PartIcon';
 import { KeyCap, KeyCapText } from './KeyCap';
 import { UiIcon } from './UiIcon';
 import { INVENTORY_SLOT_KEYS } from '../config/controls';
+import type { PartDragBind } from './usePartDrag';
 
 interface Props {
   /** 説明文に数値を差し込むためのルール */
@@ -25,6 +26,8 @@ interface Props {
   /** 元に戻せる操作があるか */
   canUndo: boolean;
   onUndo: () => void;
+  /** マウスで盤面へドラッグして置く（ui/usePartDrag.ts） */
+  dragBind?: PartDragBind;
 }
 
 /** 手持ちに並ぶパーツ（並び順は PART_IDS。数字キーの割り当てもこの順） */
@@ -43,6 +46,7 @@ export function InventoryPanel({
   onReturnAll,
   canUndo,
   onUndo,
+  dragBind,
 }: Props) {
   const { t } = useI18n();
   const items = inventoryItems(inventory);
@@ -85,6 +89,7 @@ export function InventoryPanel({
                 data-part-tip={id}
                 className={`item-button ${selectedId === id ? 'item-button--selected' : ''} ${guidePartId === id && selectedId !== id ? 'is-guided' : ''}`}
                 disabled={disabled}
+                {...dragBind?.({ kind: 'inventory', partId: id }, !disabled)}
                 onClick={() => onSelect(id)}
               >
                 {index < INVENTORY_SLOT_KEYS.length && (

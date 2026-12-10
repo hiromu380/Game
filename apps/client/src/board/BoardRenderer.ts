@@ -448,6 +448,15 @@ export class BoardRenderer {
     this.ambient.destroy();
   }
 
+  /** 画面の座標（clientX / clientY）にあるマス。盤面の外なら null（一覧から盤面へのドラッグ用） */
+  cellAtClient(clientX: number, clientY: number): { x: number; y: number } | null {
+    const rect = this.app.canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const px = ((clientX - rect.left) / rect.width) * this.app.screen.width;
+    const py = ((clientY - rect.top) / rect.height) * this.app.screen.height;
+    return this.toCell(px, py);
+  }
+
   private toCell(px: number, py: number) {
     if (!this.state) return null;
     return pixelToCell(px, py, this.state.board.width, this.state.board.height);
