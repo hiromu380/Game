@@ -15,6 +15,7 @@ import {
 import { useMemo, useState } from 'react';
 import { EDITION_CONFIG } from '../../config/edition';
 import { MASCOT_ASSETS } from '../../assets/manifest';
+import { FAMILY_ORDER, PART_FAMILY } from '../../assets/partFamily';
 import { useI18n } from '../../i18n';
 import { achievementsOnLoad } from '../../state/achievements';
 import { loadSave } from '../../state/saveStore';
@@ -136,42 +137,58 @@ function PartList({ unlockedParts }: { unlockedParts: PartId[] }) {
     return RARITY_ORDER[ra] - RARITY_ORDER[rb] || BALANCE.parts[a].price - BALANCE.parts[b].price;
   });
 
+  const card = (partId: PartId) => {
+    const { rarity, price } = BALANCE.parts[partId];
+    const locked = rarity !== null && !owned.has(partId);
+    const unlock = BALANCE.meta.partUnlocks.find((u) => u.partId === partId);
+    return (
+      <li key={partId} className={`catalog__item ${locked ? 'is-locked' : ''}`}>
+        <PartIcon partId={partId} size={40} />
+        <div className="catalog__text">
+          <div className="catalog__head">
+            <strong>{t(`part.${partId}.name`)}</strong>
+            <span className={`catalog__rarity catalog__rarity--${rarity ?? 'common'}`}>
+              {rarity ? t(`rarity.${rarity}`) : t('collection.starter')}
+            </span>
+            {locked && <span className="catalog__rarity">{t('catalog.locked')}</span>}
+            {rarity !== null && (
+              <span className="catalog__meta">{t('catalog.price', { price })}</span>
+            )}
+          </div>
+          <div className="catalog__desc">{describePart(t, partId, DEFAULT_RULES)}</div>
+          {!locked && <div className="catalog__flavor">{t(`part.${partId}.flavor`)}</div>}
+          {locked && (
+            <div className="catalog__desc">
+              {!EDITION_CONFIG.metaProgression || !unlock
+                ? t('catalog.fullOnly')
+                : t('catalog.unlockBy', {
+                    condition: describeCondition(t, formatScore, unlock.condition),
+                  })}
+            </div>
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  // シナジーの軸ごとにまとめる（スイッチは「基本」に入れる）
+  const familyOf = (id: PartId) => (PART_FAMILY[id] === 'hazard' ? 'basic' : PART_FAMILY[id]);
   return (
     <>
       <p className="panel__hint">{t('collection.partsHint')}</p>
-      <ul className="catalog__list">
-        {parts.map((partId) => {
-          const { rarity, price } = BALANCE.parts[partId];
-          const locked = rarity !== null && !owned.has(partId);
-          const unlock = BALANCE.meta.partUnlocks.find((u) => u.partId === partId);
-          return (
-            <li key={partId} className={`catalog__item ${locked ? 'is-locked' : ''}`}>
-              <PartIcon partId={partId} size={36} />
-              <div className="catalog__text">
-                <strong>{t(`part.${partId}.name`)}</strong>{' '}
-                <span className={`catalog__rarity catalog__rarity--${rarity ?? 'common'}`}>
-                  {rarity ? t(`rarity.${rarity}`) : t('collection.starter')}
-                </span>
-                {locked && <span className="catalog__rarity">{t('catalog.locked')}</span>}
-                <div className="catalog__desc">{describePart(t, partId, DEFAULT_RULES)}</div>
-                {!locked && <div className="catalog__flavor">{t(`part.${partId}.flavor`)}</div>}
-                {locked && (
-                  <div className="catalog__desc">
-                    {!EDITION_CONFIG.metaProgression || !unlock
-                      ? t('catalog.fullOnly')
-                      : t('catalog.unlockBy', {
-                          condition: describeCondition(t, formatScore, unlock.condition),
-                        })}
-                  </div>
-                )}
-              </div>
-              {rarity !== null && (
-                <div className="catalog__meta">{t('catalog.price', { price })}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {FAMILY_ORDER.map((family) => {
+        const ids = parts.filter((id) => familyOf(id) === family);
+        if (ids.length === 0) return null;
+        return (
+          <section key={family} className={`catalog__group catalog__group--${family}`}>
+            <h3 className="catalog__family">
+              {t(`family.${family}.name`)}
+              <small>{t(`family.${family}.desc`)}</small>
+            </h3>
+            <ul className="catalog__list">{ids.map(card)}</ul>
+          </section>
+        );
+      })}
     </>
   );
 }

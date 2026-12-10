@@ -31,3 +31,13 @@ export const PART_FAMILY: Record<PartId, Family> = {
   battery: 'multiplier',
   sorter: 'branch',
 };
+
+/** 一覧での系統の並び（シナジーの軸ごと: CLAUDE.md「パーツ一覧」。スイッチの hazard は含めない） */
+export const FAMILY_ORDER: Exclude<Family, 'hazard'>[] = [
+  'multiplier',
+  'branch',
+  'retrigger',
+  'placement',
+  'economy',
+  'basic',
+];

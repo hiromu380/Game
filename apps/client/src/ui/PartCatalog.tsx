@@ -12,8 +12,7 @@ import {
   type RuleSet,
 } from '@chain-factory/sim';
 import { createPortal } from 'react-dom';
-import type { Family } from '../assets/palette';
-import { PART_FAMILY } from '../assets/partFamily';
+import { FAMILY_ORDER, PART_FAMILY } from '../assets/partFamily';
 import { EDITION_CONFIG } from '../config/edition';
 import { useI18n } from '../i18n';
 import { describeCondition } from './MetaPanel';
@@ -27,15 +26,6 @@ interface Props {
 }
 
 const RARITY_ORDER = { common: 0, uncommon: 1, rare: 2 } as const;
-/** 一覧の並び（シナジーの軸ごと: CLAUDE.md「パーツ一覧」） */
-const FAMILY_ORDER: Exclude<Family, 'hazard'>[] = [
-  'multiplier',
-  'branch',
-  'retrigger',
-  'placement',
-  'economy',
-  'basic',
-];
 
 export function PartCatalog({ economy, rules, onClose }: Props) {
   const { t, formatScore } = useI18n();
