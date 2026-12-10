@@ -2581,6 +2581,15 @@ a.button.button--primary {
 }
 
 /* ---- 遊び方（ui/title/HowToPlay.tsx） ---- */
+.how-to__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.how-to__head .panel__title {
+  margin: 0;
+}
 .how-to {
   width: min(560px, 100%);
   max-height: 90dvh;

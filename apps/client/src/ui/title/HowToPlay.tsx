@@ -23,7 +23,13 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal__body panel how-to" onClick={(e) => e.stopPropagation()}>
-        <h2 className="panel__title">{t('howTo.title')}</h2>
+        <div className="how-to__head">
+          <h2 className="panel__title">{t('howTo.title')}</h2>
+          {/* どのページからでも閉じられるように（Esc・取り消しもこのボタンを押す） */}
+          <button className="button--small button--ghost" onClick={onClose} data-close>
+            {t('howTo.close')}
+          </button>
+        </div>
         <div className="how-to__page">
           <img className="how-to__image" src={page.image} alt="" width={72} height={72} />
           <h3>{t(`howTo.${page.key}.title`)}</h3>
@@ -58,7 +64,7 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
             {t('howTo.prev')}
           </button>
           {last ? (
-            <button className="button--primary" onClick={onClose} data-close>
+            <button className="button--primary" onClick={onClose}>
               {t('howTo.close')}
             </button>
           ) : (
