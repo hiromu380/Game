@@ -6,4 +6,6 @@ export const INPUT_CONFIG = {
   longPressMs: 500,
   /** この距離（盤面のピクセル）以上動かしたらドラッグ（置いたパーツを別のマスへ動かす） */
   dragThresholdPx: 10,
+  /** マウスホイールで置く向きを回す間隔（ミリ秒）。これより短い間のホイールは1回にまとめる */
+  wheelRotateIntervalMs: 90,
 } as const;

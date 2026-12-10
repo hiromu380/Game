@@ -45,6 +45,25 @@ describe('画面の状態遷移', () => {
     expect(state.selection).toBeNull();
   });
 
+  it('ホイール: 置く前の向きだけを回す（置いたパーツは回さない）', () => {
+    let state = createGameState(createRun(1), createInitialMeta());
+    state = apply(
+      state,
+      { type: 'selectInventory', partId: 'switch' },
+      { type: 'rotatePlacing', ccw: true },
+    );
+    expect(state.selection).toEqual({ kind: 'inventory', partId: 'switch', dir: 0 });
+    state = apply(
+      state,
+      { type: 'rotatePlacing', ccw: false },
+      { type: 'rotatePlacing', ccw: false },
+    );
+    expect(state.selection).toEqual({ kind: 'inventory', partId: 'switch', dir: 2 });
+    state = apply(state, { type: 'clickCell', x: 0, y: 0 }, { type: 'clickCell', x: 0, y: 0 });
+    const before = state;
+    expect(apply(state, { type: 'rotatePlacing', ccw: false })).toBe(before);
+  });
+
   it('再生中は配置などの操作を受け付けない', () => {
     let state = apply(createGameState(createRun(1), createInitialMeta()), { type: 'startTrial' });
     const before = state;

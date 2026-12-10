@@ -143,6 +143,8 @@ export interface BoardRendererOptions extends BoardLabels {
   onCellLongPress: (x: number, y: number) => void;
   /** 右クリック（PC）: 回転 */
   onCellRightClick: (x: number, y: number) => void;
+  /** マウスホイール（PC）: 置く向きを回す。扱ったら true（ページのスクロールを止める） */
+  onWheel: (deltaY: number) => boolean;
   /** 置いたパーツのドラッグを始めた（画面側で指についてくる絵と、手持ちの落とし先を出す） */
   onCellDragStart: (from: { x: number; y: number }, partId: PartId) => void;
   /**
@@ -364,6 +366,13 @@ export class BoardRenderer {
       const cell = this.toCell(e.global.x, e.global.y);
       if (cell) options.onCellClick(cell.x, cell.y);
     });
+    app.canvas.addEventListener(
+      'wheel',
+      (e) => {
+        if (!this.timeline && e.deltaY !== 0 && options.onWheel(e.deltaY)) e.preventDefault();
+      },
+      { passive: false },
+    );
     // スマホの長押し・PC の右クリックで出るメニューを出さない
     app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     // ドラッグは盤面の外まで追いかける（手持ちの一覧へ落とすため）

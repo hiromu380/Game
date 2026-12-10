@@ -10,7 +10,7 @@
   "inventory.empty": "手持ちのパーツはありません",
   "inventory.returnAll": "全部戻す",
   "inventory.hint": "パーツを選んでから盤面の空きマスをクリックすると配置します。置いたパーツはドラッグで移動でき、手持ちへドラッグすると戻せ、売却エリアへドラッグすると売却できます（スマホは長押しでも戻せます）",
-  "inventory.placingDir": "置く向き: {dir}（R・右クリックで回転）",
+  "inventory.placingDir": "置く向き: {dir}（R・右クリック・ホイールで回転）",
   "selection.title": "選択中のパーツ",
   "selection.rotate": "回転",
   "selection.none": "盤面のパーツをクリック（タップ）で選択。もう一度タップか右クリックで回転、長押しで手持ちに戻す（移動）",

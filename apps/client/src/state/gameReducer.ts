@@ -18,6 +18,7 @@ import {
   getPart,
   runTrial,
   startOvertime,
+  rotateCcw,
   rotateCw,
   type AchievementProgress,
   type Board,
@@ -114,6 +115,8 @@ export type GameAction =
   | { type: 'buy'; offerIndex: number }
   | { type: 'selectInventory'; partId: PartId }
   | { type: 'clickCell'; x: number; y: number }
+  /** マウスホイール（PC）: 置こうとしているパーツの向きを回す（ccw: 反時計回り） */
+  | { type: 'rotatePlacing'; ccw: boolean }
   /** 右クリック（PC）: 置こうとしているパーツの向き、またはそのマスのパーツを回す */
   | { type: 'rightClickCell'; x: number; y: number }
   /** 長押し（スマホ）・ダブルクリック: そのマスのパーツを手持ちに戻す */
@@ -331,6 +334,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (part !== null) return { ...state, selection: { kind: 'cell', x, y }, error: null };
       // 空きマス → 選択解除
       return { ...state, selection: null, error: null };
+    }
+
+    case 'rotatePlacing': {
+      const sel = state.selection;
+      if (sel?.kind !== 'inventory') return state;
+      const dir = action.ccw ? rotateCcw(sel.dir) : rotateCw(sel.dir);
+      return withFeedback({ ...state, selection: { ...sel, dir } }, 'rotate');
     }
 
     case 'rightClickCell': {

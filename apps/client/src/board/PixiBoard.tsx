@@ -35,6 +35,7 @@ interface Props {
   onCellClick: (x: number, y: number) => void;
   onCellLongPress: (x: number, y: number) => void;
   onCellRightClick: (x: number, y: number) => void;
+  onWheel: (deltaY: number) => boolean;
   onCellDragStart: BoardRendererOptions['onCellDragStart'];
   onCellDragEnd: BoardRendererOptions['onCellDragEnd'];
   onShip: (total: Score) => void;
@@ -68,6 +69,7 @@ export function PixiBoard(props: Props) {
       onCellClick: (x, y) => callbacksRef.current.onCellClick(x, y),
       onCellLongPress: (x, y) => callbacksRef.current.onCellLongPress(x, y),
       onCellRightClick: (x, y) => callbacksRef.current.onCellRightClick(x, y),
+      onWheel: (deltaY) => callbacksRef.current.onWheel(deltaY),
       onCellDragStart: (from, partId) => callbacksRef.current.onCellDragStart(from, partId),
       onCellDragEnd: (from, target, client) =>
         callbacksRef.current.onCellDragEnd(from, target, client),

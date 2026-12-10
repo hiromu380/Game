@@ -35,6 +35,7 @@ import { LOGO_ASSETS } from './assets/manifest';
 import type { BoardLabels, BoardViewState } from './board/BoardRenderer';
 import { PixiBoard } from './board/PixiBoard';
 import { audio } from './audio/AudioEngine';
+import { INPUT_CONFIG } from './config/input';
 import { LAYOUT } from './config/layout';
 import { useI18n } from './i18n';
 import { api, OnlineError } from './online/api';
@@ -358,6 +359,22 @@ export function App({ start, onTitle }: Props) {
   const onCellRightClick = useCallback(
     (x: number, y: number) => dispatch({ type: 'rightClickCell', x, y }),
     [],
+  );
+
+  // マウスホイール: 手持ちのパーツを置こうとしているときだけ向きを回す（それ以外はページのスクロールに使う）
+  const wheelAt = useRef(0);
+  const placing = state.selection?.kind === 'inventory';
+  const onWheel = useCallback(
+    (deltaY: number) => {
+      if (!placing) return false;
+      const now = performance.now();
+      if (now - wheelAt.current >= INPUT_CONFIG.wheelRotateIntervalMs) {
+        wheelAt.current = now;
+        dispatch({ type: 'rotatePlacing', ccw: deltaY < 0 });
+      }
+      return true;
+    },
+    [placing],
   );
 
   const onCellLongPress = useCallback(
@@ -725,6 +742,7 @@ export function App({ start, onTitle }: Props) {
             onCellClick={onCellClick}
             onCellLongPress={onCellLongPress}
             onCellRightClick={onCellRightClick}
+            onWheel={onWheel}
             onCellDragStart={onCellDragStart}
             onCellDragEnd={onCellDragEnd}
             onShip={onShip}
