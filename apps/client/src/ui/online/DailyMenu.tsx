@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n';
 import { api, OnlineError, type OnlineErrorCode } from '../../online/api';
 import { buildDailyRun, buildPracticeRun } from '../../online/dailyRun';
 import { loadIdentity } from '../../online/identity';
-import { BOSS_ICONS } from '../../assets/manifest';
+import { BOSS_ICONS, MASCOT_ASSETS } from '../../assets/manifest';
 import { getPlatform, requestOnScreenKeyboard } from '../../platform';
 import { HumanCheck } from './HumanCheck';
 import { SteamSignIn } from './SteamSignIn';
@@ -104,7 +104,18 @@ export function DailyMenu({ initialView = 'menu', onEnter, onClose, onRanked }: 
     if (!loaded) {
       return (
         <>
-          <p className="panel__hint">{error ? t('daily.offline') : t('daily.loading')}</p>
+          <h2 className="panel__title">{t('daily.menuTitle')}</h2>
+          {/* 読み込み中はボルトが待ち、つながらなければしょんぼり */}
+          <div className={`daily-status ${error ? 'is-offline' : 'is-loading'}`} aria-live="polite">
+            <img
+              className="daily-status__bolt"
+              src={MASCOT_ASSETS[error ? 'fail' : 'idle']}
+              alt=""
+              width={64}
+              height={64}
+            />
+            <p>{error ? t('daily.offline') : t('daily.loading')}</p>
+          </div>
           {error && (
             <div className="button-row">
               <button

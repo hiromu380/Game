@@ -4756,3 +4756,43 @@ a.button.button--primary {
 .item-button.is-short .item-button__meta {
   color: var(--missed);
 }
+
+/* ---- デイリーの読み込み中・つながらないとき（ui/online/DailyMenu.tsx） ---- */
+.daily-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--shelf);
+}
+.daily-status p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.daily-status__bolt {
+  flex: none;
+}
+.daily-status.is-loading .daily-status__bolt {
+  animation: daily-bolt-wait 1.2s ease-in-out infinite;
+}
+.daily-status.is-offline {
+  border-left: 4px solid var(--missed);
+}
+@keyframes daily-bolt-wait {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-status.is-loading .daily-status__bolt {
+    animation: none;
+  }
+}
