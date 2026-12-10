@@ -293,6 +293,20 @@ export function App({ start, onTitle }: Props) {
     if (showingUnlocks) audio.play('unlock');
   }, [showingUnlocks]);
 
+  // Ctrl+Z（Mac は ⌘Z）: 盤面の操作を元に戻す。文字入力中はブラウザの取り消しに任せる
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z')
+        return;
+      const target = e.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      e.preventDefault();
+      dispatch({ type: 'undo' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   // メニューのボタンの音（ホバー・クリック）
   useEffect(() => installUiSounds(), []);
 
@@ -587,6 +601,8 @@ export function App({ start, onTitle }: Props) {
       guidePartId={guideStep && guideStep !== 'buyGear' ? tutorialPart(guideStep) : null}
       onSelect={(partId) => dispatch({ type: 'selectInventory', partId })}
       onReturnAll={() => dispatch({ type: 'returnAll' })}
+      canUndo={state.undo.length > 0}
+      onUndo={() => dispatch({ type: 'undo' })}
     />
   );
   const selectionPanel = (

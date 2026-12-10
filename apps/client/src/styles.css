@@ -657,6 +657,9 @@ button:disabled {
   gap: 8px;
   margin-bottom: 8px;
 }
+.panel__header-push {
+  margin-left: auto;
+}
 .panel__header .panel__title {
   margin: 0;
 }

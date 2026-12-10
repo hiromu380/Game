@@ -22,6 +22,17 @@ export function keyCapLabel(action: ControlAction, mode: InputMode): string | nu
   return KEY_LABELS[key] ?? key.toUpperCase();
 }
 
+/** 割り当ての表にないキー（Ctrl+Z など）。キーボード・マウスのときだけ出す */
+export function KeyCapText({ label }: { label: string }) {
+  const mode = useInputMode();
+  if (mode === 'gamepad') return null;
+  return (
+    <kbd className={`keycap keycap--${mode}`} aria-hidden="true">
+      {label}
+    </kbd>
+  );
+}
+
 export function KeyCap({ action }: { action: ControlAction }) {
   const mode = useInputMode();
   const label = keyCapLabel(action, mode);

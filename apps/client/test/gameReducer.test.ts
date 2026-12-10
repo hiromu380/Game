@@ -384,3 +384,50 @@ describe('諦める', () => {
     expect(apply(state, { type: 'giveUp' })).toBe(state);
   });
 });
+
+describe('元に戻す（Ctrl+Z）', () => {
+  const start = () =>
+    apply(
+      createGameState(createRun(1), createInitialMeta()),
+      { type: 'selectInventory', partId: 'gear' },
+      { type: 'clickCell', x: 1, y: 1 },
+      { type: 'clickCell', x: 1, y: 1 }, // 選ぶ
+      { type: 'clickCell', x: 1, y: 1 }, // もう一度で回転
+    );
+
+  it('回転 → 配置の順に1回ずつ戻り、戻した操作も操作ログに残る（再生すると同じ盤面）', () => {
+    let state = start();
+    const width = state.run.board.width;
+    expect(state.run.board.cells[width + 1]).toEqual({ id: 'gear', dir: 2 });
+    expect(state.undo).toHaveLength(2);
+
+    state = apply(state, { type: 'undo' });
+    expect(state.run.board.cells[width + 1]).toEqual({ id: 'gear', dir: 1 });
+    state = apply(state, { type: 'undo' });
+    expect(state.run.board.cells[width + 1]).toBeNull();
+    expect(state.run.inventory.gear).toBe(createRun(1).inventory.gear);
+    expect(state.undo).toEqual([]);
+    expect(apply(state, { type: 'undo' })).toBe(state);
+
+    const replayed = replayOps(createRun(1), state.pendingOps);
+    expect(replayed.ok && replayed.state).toEqual(state.run);
+  });
+
+  it('移動・全部戻すは1回の操作としてまとめて戻る', () => {
+    let state = apply(start(), { type: 'movePart', from: { x: 1, y: 1 }, to: { x: 4, y: 4 } });
+    const width = state.run.board.width;
+    state = apply(state, { type: 'undo' });
+    expect(state.run.board.cells[width + 1]).toEqual({ id: 'gear', dir: 2 });
+    expect(state.run.board.cells[4 * width + 4]).toBeNull();
+
+    const board = state.run.board;
+    state = apply(state, { type: 'returnAll' }, { type: 'undo' });
+    expect(state.run.board).toEqual(board);
+  });
+
+  it('購入・リロールをはさんだら、それより前には戻せない', () => {
+    const state = apply(start(), { type: 'buy', offerIndex: 0 });
+    expect(state.undo).toEqual([]);
+    expect(apply(state, { type: 'undo' })).toBe(state);
+  });
+});

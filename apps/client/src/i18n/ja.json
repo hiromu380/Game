@@ -637,6 +637,7 @@
   "settings.fullscreen": "全画面表示",
   "settings.fullscreenHint": "F11 か Alt+Enter でも切り替えられます",
   "howTo.controls.title": "操作（マウス・キーボード・コントローラー）",
-  "howTo.controls.body": "マウス: クリックで選ぶ・置く。右クリック（置く前ならホイールでも）で回転。ドラッグで移動・手持ちに戻す・売却\nキーボード: 矢印で移動、Enter で置く、R で回転、F で持ち上げて移動、Q / E でショップ・手持ち、T で試運転、P で本番\nコントローラー: 十字キーで移動、A で置く、X で回転、Y で試運転、Start で本番\nボタンの横の小さなキー表示が、そのボタンのショートカットです",
-  "achievementToast.label": "実績解除"
+  "howTo.controls.body": "マウス: クリックで選ぶ・置く。右クリック（置く前ならホイールでも）で回転。ドラッグで移動・手持ちに戻す・売却\nキーボード: 矢印で移動、Enter で置く、R で回転、F で持ち上げて移動、Q / E でショップ・手持ち、T で試運転、P で本番、Ctrl+Z で元に戻す\nコントローラー: 十字キーで移動、A で置く、X で回転、Y で試運転、Start で本番\nボタンの横の小さなキー表示が、そのボタンのショートカットです",
+  "achievementToast.label": "実績解除",
+  "inventory.undo": "元に戻す"
 }

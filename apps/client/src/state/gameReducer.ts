@@ -38,6 +38,7 @@ import {
 import { achievementsAfterCommit, achievementsAfterRanking } from './achievements';
 import type { TrialRecord } from './commitCheck';
 import { findNewRecords, type NewRecord } from './records';
+import { INPUT_CONFIG } from '../config/input';
 
 /** 選択状態: 手持ちのパーツ（配置待ち） or 盤面のマス */
 export type Selection =
@@ -97,6 +98,12 @@ export interface GameState {
    * reducer は純粋関数のまま、音を鳴らすのは画面側（App）に任せるための仕組み
    */
   feedback: { kind: FeedbackKind; seq: number } | null;
+  /**
+   * 「元に戻す」用: 盤面の操作（配置・回転・手持ちに戻す）1回ごとの逆の操作（新しいものが最後）。
+   * 戻すときも操作ログに積む（デイリーのサーバー検証で同じように再生できる）。
+   * 購入・売却・リロール・今日の出来事の選択・シフトの切り替えをはさんだら空にする（そこより前には戻せない）
+   */
+  undo: RunOp[][];
 }
 
 /** 操作の手応えの種類（サウンドマニフェストのキーと同じ名前） */
@@ -147,7 +154,9 @@ export type GameAction =
   /** 撮影モード: 盤面を差し替える（書き出した JSON の読み込み。ui/CapturePanel.tsx） */
   | { type: 'captureLoadBoard'; board: Board; floor?: FloorLayer }
   /** 撮影モード: 指定したシードで本番を実行する（見栄えの良い連鎖を何度でも再現する） */
-  | { type: 'captureCommit'; seed: number };
+  | { type: 'captureCommit'; seed: number }
+  /** 直前の盤面の操作を元に戻す（Ctrl+Z） */
+  | { type: 'undo' };
 
 export function createGameState(
   run: RunState,
@@ -170,6 +179,7 @@ export function createGameState(
     newRecords: [],
     achievements,
     feedback: null,
+    undo: [],
   };
 }
 
@@ -240,6 +250,72 @@ function beginCommit(state: GameState, seed?: number): GameState {
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
+  const next = reduceGame(state, action);
+  if (next === state) return state;
+  // 元に戻した操作は、もう一度「元に戻す」の対象にしない（逆の逆を積まない）
+  const undo = action.type === 'undo' ? next.undo : nextUndoStack(state, next);
+  return undo === next.undo ? next : { ...next, undo };
+}
+
+/** 操作の逆（盤面の操作だけ）。戻せない操作は null */
+function inverseOf(run: RunState, op: RunOp): RunOp[] | null {
+  switch (op.op) {
+    case 'place':
+      return [{ op: 'return', x: op.x, y: op.y }];
+    case 'return': {
+      const part = getPart(run.board, op.x, op.y);
+      return part ? [{ op: 'place', partId: part.id, x: op.x, y: op.y, dir: part.dir }] : null;
+    }
+    case 'rotate':
+      // 時計回りに3回 = 反時計回りに1回
+      return [op, op, op];
+    default:
+      return null;
+  }
+}
+
+/** 1回の画面の操作で増えた操作ログから、元に戻すための逆の操作をまとめて積む */
+function nextUndoStack(before: GameState, next: GameState): RunOp[][] {
+  const sameShift =
+    next.run.seed === before.run.seed &&
+    next.run.shiftIndex === before.run.shiftIndex &&
+    next.run.phase === 'building' &&
+    next.mode === before.mode;
+  if (!sameShift) return next.undo.length > 0 ? [] : next.undo;
+  const added =
+    next.pendingOps !== before.pendingOps &&
+    next.pendingOps.length > before.pendingOps.length &&
+    next.pendingOps[before.pendingOps.length - 1] === before.pendingOps.at(-1)
+      ? next.pendingOps.slice(before.pendingOps.length)
+      : [];
+  if (added.length === 0) return next.undo;
+  let run = before.run;
+  const group: RunOp[] = [];
+  for (const op of added) {
+    const inverse = inverseOf(run, op);
+    if (!inverse) return [];
+    group.unshift(...inverse);
+    const applied = applyOp(run, op);
+    if (!applied.ok) return [];
+    run = applied.state;
+  }
+  return [...next.undo, group].slice(-INPUT_CONFIG.undoLimit);
+}
+
+/** 直前の盤面の操作を元に戻す（逆の操作を操作ログに積む。途中で失敗したら、そこで止めて履歴を空にする） */
+function undoLast(state: GameState): GameState {
+  if (state.playback || state.awaitingServer || state.run.phase !== 'building') return state;
+  const group = state.undo.at(-1);
+  if (!group) return state;
+  let next: GameState = { ...state, selection: null };
+  for (const op of group) {
+    next = applyRunOp(next, op, 'returnPart', null);
+    if (next.error) return { ...next, undo: [] };
+  }
+  return { ...next, undo: state.undo.slice(0, -1) };
+}
+
+function reduceGame(state: GameState, action: GameAction): GameState {
   // 演出の再生中・サーバーの応答待ちは、再生・応答に関する操作以外を受け付けない
   const busyAllowed = ['playbackFinished', 'closePlayback', 'loadRun', 'dailyRanked'];
   if (state.playback && !busyAllowed.includes(action.type)) return state;
@@ -251,6 +327,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   }
 
   switch (action.type) {
+    case 'undo':
+      return undoLast(state);
+
     case 'loadRun':
       return createGameState(action.run, state.meta, action.mode, state.achievements);
 

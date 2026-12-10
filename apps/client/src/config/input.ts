@@ -8,4 +8,6 @@ export const INPUT_CONFIG = {
   dragThresholdPx: 10,
   /** マウスホイールで置く向きを回す間隔（ミリ秒）。これより短い間のホイールは1回にまとめる */
   wheelRotateIntervalMs: 90,
+  /** 「元に戻す」（Ctrl+Z）で戻せる操作の数 */
+  undoLimit: 50,
 } as const;

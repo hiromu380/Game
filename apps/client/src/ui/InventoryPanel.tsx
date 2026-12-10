@@ -6,7 +6,8 @@ import { useI18n } from '../i18n';
 import { describePart } from './partText';
 import type { Selection } from '../state/gameReducer';
 import { PartIcon } from './PartIcon';
-import { KeyCap } from './KeyCap';
+import { KeyCap, KeyCapText } from './KeyCap';
+import { UiIcon } from './UiIcon';
 
 interface Props {
   /** 説明文に数値を差し込むためのルール */
@@ -20,6 +21,9 @@ interface Props {
   guidePartId?: PartId | null;
   onSelect: (partId: PartId) => void;
   onReturnAll: () => void;
+  /** 元に戻せる操作があるか */
+  canUndo: boolean;
+  onUndo: () => void;
 }
 
 export function InventoryPanel({
@@ -31,6 +35,8 @@ export function InventoryPanel({
   guidePartId = null,
   onSelect,
   onReturnAll,
+  canUndo,
+  onUndo,
 }: Props) {
   const { t } = useI18n();
   const items = PART_IDS.filter((id) => (inventory[id] ?? 0) > 0);
@@ -43,6 +49,16 @@ export function InventoryPanel({
           {t('inventory.title')}
           <KeyCap action="inventory" />
         </h2>
+        <button
+          className="button--small button--ghost panel__header-push"
+          disabled={disabled || !canUndo}
+          data-sfx="none"
+          onClick={onUndo}
+        >
+          <UiIcon name="back" size={14} />
+          {t('inventory.undo')}
+          <KeyCapText label="Ctrl+Z" />
+        </button>
         <button
           className="button--small button--ghost"
           disabled={disabled || !boardHasParts}
