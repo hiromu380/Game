@@ -3588,6 +3588,22 @@ a.button.button--primary {
   pointer-events: none;
   animation: day-curtain var(--curtain-ms, 2.3s) ease-in-out both;
 }
+.day-curtain__yesterday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  animation: day-curtain-text var(--curtain-ms, 2.3s) ease-out both;
+}
+.day-curtain__yesterday strong {
+  color: var(--met);
+  font-size: 1.3rem;
+  font-weight: 900;
+}
 .day-curtain__day {
   color: var(--accent);
   font-size: 4.5rem;
@@ -3630,6 +3646,7 @@ a.button.button--primary {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .day-curtain__yesterday,
   .day-curtain__day,
   .day-curtain__sub {
     animation: none;

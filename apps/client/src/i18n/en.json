@@ -93,6 +93,8 @@
   "hud.dayPeriod": "Day {day} · {period}",
   "dayCurtain.day": "Day {day}",
   "dayCurtain.morning": "6:00 AM — the factory opens",
+  "dayCurtain.survived": "Survived the night: {boss}!",
+  "dayCurtain.summary": "Day {day}: shipped {score}, longest chain {chain}",
   "hud.shiftProgress": "Shift {current} / {total}",
   "period.0": "Morning",
   "period.1": "Noon",

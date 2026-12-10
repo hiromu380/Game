@@ -93,6 +93,8 @@
   "hud.dayPeriod": "{day}日目・{period}",
   "dayCurtain.day": "{day}日目",
   "dayCurtain.morning": "朝 6:00 ― 工場、始業",
+  "dayCurtain.survived": "夜の「{boss}」を乗り切った！",
+  "dayCurtain.summary": "{day}日目の出荷 {score}・最大連鎖 {chain}",
   "hud.shiftProgress": "シフト {current} / {total}",
   "period.0": "朝",
   "period.1": "昼",

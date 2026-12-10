@@ -5,7 +5,14 @@
  * 操作は止めない（クリックは盤面に通る）。演出の強さ「弱」では出さず、OS の「動きを減らす」では動かさずに出して消す。
  * 長さは config/effects.ts の shiftBanner
  */
-import { getCurrentShift, getDayAndPeriod, type RunState } from '@chain-factory/sim';
+import {
+  getCurrentShift,
+  getDayAndPeriod,
+  SCORE_ZERO,
+  scoreAdd,
+  scoreFromString,
+  type RunState,
+} from '@chain-factory/sim';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BOSS_ICONS } from '../assets/manifest';
@@ -37,6 +44,7 @@ export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean })
   }, [key, enabled, duration]);
 
   if (!enabled || hidden || doneKey === key) return null;
+  const yesterday = dayStart ? summarizeDay(run, day - 1) : null;
   if (dayStart) {
     // 画面全体に重ねる（今日の出来事のダイアログより手前）。クリックは下に通す。
     // 盤面の入れ物はコンテナの基準（container-type）で全画面にならないので、body に描く
@@ -46,6 +54,22 @@ export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean })
         style={{ '--curtain-ms': `${duration}ms` } as React.CSSProperties}
         aria-live="polite"
       >
+        {yesterday && (
+          <span className="day-curtain__yesterday">
+            {yesterday.boss && (
+              <strong>
+                {t('dayCurtain.survived', { boss: t(`boss.${yesterday.boss}.name`) })}
+              </strong>
+            )}
+            <span>
+              {t('dayCurtain.summary', {
+                day,
+                score: formatScore(yesterday.score),
+                chain: yesterday.chain,
+              })}
+            </span>
+          </span>
+        )}
         <span className="day-curtain__day">{t('dayCurtain.day', { day: day + 1 })}</span>
         <span className="day-curtain__sub">{t('dayCurtain.morning')}</span>
       </div>,
@@ -98,4 +122,16 @@ export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean })
       </span>
     </div>
   );
+}
+
+/** その日（0 始まり）の成績: 出荷量の合計・最大連鎖数・夜のトラブル（なければ null） */
+function summarizeDay(run: RunState, day: number) {
+  const perDay = run.config.shiftsPerDay;
+  const shifts = run.history.filter((h) => Math.floor(h.shiftIndex / perDay) === day);
+  if (shifts.length === 0) return null;
+  return {
+    score: shifts.reduce((sum, h) => scoreAdd(sum, scoreFromString(h.score)), SCORE_ZERO),
+    chain: Math.max(...shifts.map((h) => h.chainCount)),
+    boss: shifts.find((h) => h.boss)?.boss ?? null,
+  };
 }

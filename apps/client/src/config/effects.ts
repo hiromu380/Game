@@ -158,7 +158,7 @@ export const EFFECTS_CONFIG = {
   bossAlertMs: 2800,
 
   /** 日が変わる朝の暗転（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
-  dayCurtainMs: 2300,
+  dayCurtainMs: 2800,
 
   /** 予算が増減したときに浮かぶ数字（ui/Hud.tsx）の長さ（ミリ秒） */
   budgetPopMs: 900,
