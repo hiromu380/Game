@@ -8,6 +8,7 @@
 import { BALANCE, type MetaProgress } from '@chain-factory/sim';
 import { MASCOT_ASSETS, PART_ASSETS, ROCKET_ASSETS, TITLE_ASSETS } from '../../assets/manifest';
 import { useSettings } from '../../settings/SettingsContext';
+import { LAYOUT } from '../../config/layout';
 
 /** ベルトに載せるパーツ（スイッチ以外を1つずつ。つなぎ目が見えないよう2周分並べる） */
 /** 工場の棟を置く位置（画面の横幅に対する %）。棟ごとに煙の出るタイミングをずらす */
@@ -47,8 +48,12 @@ export function TitleBackdrop({ meta }: { meta: MetaProgress | null }) {
     (id) => id !== 'switch',
   );
   const visibleParts = beltParts.length > 0 ? beltParts : (['conveyor'] as const);
+  // 1周はパーツの並びを何度か繰り返して作る（並びの途中で切らない）
+  const lapLength =
+    Math.ceil(Math.max(LAYOUT.titleBelt.minItems, visibleParts.length) / visibleParts.length) *
+    visibleParts.length;
   const beltLap = Array.from(
-    { length: Math.max(10, visibleParts.length) },
+    { length: lapLength },
     (_, index) => visibleParts[index % visibleParts.length]!,
   );
   return (
@@ -99,7 +104,10 @@ export function TitleBackdrop({ meta }: { meta: MetaProgress | null }) {
         height={72}
       />
       <div className="title-backdrop__belt">
-        <div className="title-backdrop__items">
+        <div
+          className="title-backdrop__items"
+          style={{ animationDuration: `${lapLength * LAYOUT.titleBelt.secondsPerItem}s` }}
+        >
           {[...beltLap, ...beltLap].map((id, i) => (
             <img key={i} src={PART_ASSETS[id].src} alt="" width={40} height={40} />
           ))}

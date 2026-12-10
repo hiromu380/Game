@@ -29,6 +29,11 @@ export const LAYOUT = {
    * それより大きな画面ではページ全体を拡大する（step 刻み・max まで）
    */
   uiScale: { baseWidth: 1920, baseHeight: 1080, max: 2, step: 0.05 },
+  /**
+   * タイトルのベルトコンベア（ui/title/TitleBackdrop.tsx）: 1周に並べるパーツの最少数と、1個分進む秒数。
+   * 1周の長さ（1個 68px）が画面の幅より短いと右側が空くので、拡大後の最も広い画面（21:9 で約 2700px）より長くする
+   */
+  titleBelt: { minItems: 42, secondsPerItem: 3 },
   /** ラン終了画面の「解放の目標」で最初から見せる数（近い順。残りはたたむ） */
   runEndGoalCount: 4,
 } as const;
