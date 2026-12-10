@@ -444,6 +444,80 @@ button:disabled {
   font-weight: 800;
   text-align: center;
 }
+/* 自己ベスト更新: 判子が押されるように出て、更新した記録を並べる */
+.run-end__records {
+  position: relative;
+  margin: 0 0 12px;
+  padding: 16px 16px 12px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: rgba(255, 193, 7, 0.08);
+  animation: records-in 0.4s ease-out 0.3s both;
+}
+.run-end__records-badge {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  padding: 3px 14px;
+  border: 2px solid var(--ink-outline);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--ink-outline);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--ink-outline);
+  translate: -50% 0;
+  rotate: -4deg;
+  animation: records-stamp 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) 0.55s both;
+}
+.run-end__records ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.run-end__records li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.run-end__records li > span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+.run-end__records li > strong {
+  color: var(--accent);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes records-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes records-stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+/* ロケットの打ち上げ場面の下にある間は、出てくる動きを止めておく（場面が明けてから見せる） */
+.run-end.is-covered,
+.run-end.is-covered * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .run-end__records,
+  .run-end__records-badge {
+    animation: none;
+  }
+}
 /* 次の目標（「もう一度」の手前に1つだけ） */
 .run-end__goal {
   display: flex;
@@ -478,9 +552,101 @@ button:disabled {
   display: block;
 }
 .run-end__history {
+  display: grid;
+  gap: 4px;
   list-style: none;
   padding: 0;
   margin: 0 0 20px;
+}
+/* 1行: 印・いつ・ノルマとの比べ（棒）・出荷量・ノルマ */
+.run-end__history > li {
+  display: grid;
+  grid-template-columns: 22px 92px 1fr minmax(84px, auto) minmax(70px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--plate);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.run-end__history > li.is-boss {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.run-end__history-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+.run-end__history > li.is-met .run-end__history-mark {
+  color: var(--met);
+}
+.run-end__history > li.is-missed .run-end__history-mark {
+  color: var(--missed);
+}
+.run-end__history-when {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+/* 棒: 真ん中の線がノルマ。超えた分は桁で伸びる */
+.run-end__history-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--shelf);
+}
+.run-end__history-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--muted);
+}
+.run-end__history-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--met);
+  transform-origin: left;
+  animation: history-bar 0.6s ease-out both;
+}
+.run-end__history > li.is-missed .run-end__history-bar > span {
+  background: var(--missed);
+}
+.run-end__history > li:nth-child(2) .run-end__history-bar > span {
+  animation-delay: 0.05s;
+}
+.run-end__history > li:nth-child(3) .run-end__history-bar > span {
+  animation-delay: 0.1s;
+}
+.run-end__history > li:nth-child(n + 4) .run-end__history-bar > span {
+  animation-delay: 0.15s;
+}
+@keyframes history-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.run-end__history-score {
+  font-weight: 800;
+  text-align: right;
+}
+.run-end__history-quota {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .run-end__history-bar > span {
+    animation: none;
+  }
 }
 
 /* ---- パネル見出し行（見出し + 小さなボタン） ---- */
@@ -2623,6 +2789,12 @@ a.button.button--primary {
   background-position: center;
   background-repeat: no-repeat;
   will-change: transform;
+}
+/* 達成印は時刻の札の右に並べる（すす汚れも同じ箱を基準に散らす） */
+.workshop__marks {
+  position: absolute;
+  inset: 0;
+  padding: 3px 0 0 118px;
 }
 .workshop__approval {
   position: relative;

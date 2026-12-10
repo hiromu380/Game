@@ -35,7 +35,8 @@ export function WorkshopBackdrop({ run, meta, playing, alert, outcome = null }: 
   const soot = Math.min(4, run.history.length);
   // ランをまたいで残る壁の記念プレート。最大6枚に抑えて遠景を埋めすぎない。
   const plaques = Math.min(6, meta.records.clears);
-  const event = activeEvent(run);
+  // 今日の出来事の札は組み立て中だけ（ラン終了画面では出さない）
+  const event = run.phase === 'building' ? activeEvent(run) : null;
 
   return (
     <div

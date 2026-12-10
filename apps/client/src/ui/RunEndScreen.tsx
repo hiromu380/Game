@@ -11,12 +11,17 @@ import {
   type RunState,
   type Unlock,
 } from '@chain-factory/sim';
+import { useEffect } from 'react';
+import { audio } from '../audio/AudioEngine';
+import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
 import type { PlayMode } from '../state/gameReducer';
+import type { NewRecord } from '../state/records';
 import { EDITION_CONFIG } from '../config/edition';
 import { AchievementList } from './AchievementList';
 import { boardSizeAt, describeCondition, MetaPanel, nearestGoal } from './MetaPanel';
 import { PartIcon } from './PartIcon';
+import { quotaBarPercent } from './quotaBar';
 import { RocketScene } from './RocketScene';
 import { DailyShare } from './share/DailyShare';
 import { RunShare } from './share/RunShare';
@@ -28,6 +33,10 @@ interface Props {
   meta: MetaProgress;
   /** このランで新しく解放されたもの */
   unlocks: Unlock[];
+  /** 上にロケットの打ち上げ場面が出ている（出てくる動き・音を場面が明けるまで待つ） */
+  covered?: boolean;
+  /** このランで更新した自己ベスト（通常ランのみ） */
+  newRecords: NewRecord[];
   achievements: AchievementProgress;
   mode: PlayMode;
   onRetry: () => void;
@@ -40,7 +49,17 @@ interface Props {
 }
 
 export function RunEndScreen(props: Props) {
-  const { run, meta, unlocks, mode, onRetry, onOvertime } = props;
+  const { run, meta, unlocks, newRecords, mode, onRetry, onOvertime, covered = false } = props;
+  // 自己ベストを更新したら、判子が押されるのに合わせて鳴らす（打ち上げ場面の下にある間は待つ）
+  const hasRecords = newRecords.length > 0;
+  useEffect(() => {
+    if (!hasRecords || covered) return;
+    const id = window.setTimeout(
+      () => audio.play('newRecord'),
+      EFFECTS_CONFIG.newRecordSoundDelayMs,
+    );
+    return () => window.clearTimeout(id);
+  }, [hasRecords, covered]);
   const { t, formatScore } = useI18n();
   const canOvertime = run.phase === 'cleared' && !run.overtime && run.config.overtimeAllowed;
   const total = run.history.reduce((sum, r) => scoreAdd(sum, scoreFromString(r.score)), SCORE_ZERO);
@@ -53,7 +72,7 @@ export function RunEndScreen(props: Props) {
   const goal = mode.kind === 'normal' && EDITION_CONFIG.metaProgression ? nearestGoal(meta) : null;
 
   return (
-    <div className="run-end">
+    <div className={`run-end ${covered ? 'is-covered' : ''}`}>
       {/* PC では左右2列: 左に結果ともう一度、右に共有・解放・実績 */}
       <div className="run-end__main">
         <RocketScene run={run} />
@@ -68,6 +87,19 @@ export function RunEndScreen(props: Props) {
                   ? t('runEnd.clearedTitle')
                   : t('runEnd.failedTitle')}
         </h1>
+        {newRecords.length > 0 && (
+          <div className="run-end__records" role="status">
+            <span className="run-end__records-badge">{t('runEnd.newRecord')}</span>
+            <ul>
+              {newRecords.map((r) => (
+                <li key={r.kind}>
+                  <span>{t(`runEnd.record.${r.kind}`)}</span>
+                  <strong>{r.kind === 'shiftScore' ? formatScore(r.value) : r.value}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <dl className="stats stats--large stats--tiles">
           <div className="stats__item stats__item--main">
             <dt>{t('runEnd.finalScore')}</dt>
@@ -84,17 +116,37 @@ export function RunEndScreen(props: Props) {
             </dd>
           </div>
         </dl>
-        <ul className="run-end__history">
-          {run.history.map((r) => (
-            <li key={r.shiftIndex} className={r.cleared ? 'is-met' : 'is-missed'}>
-              {t('runEnd.shiftRow', {
-                index: r.shiftIndex + 1,
-                score: formatScore(r.score),
-                quota: formatScore(String(r.quota)),
-              })}
-            </li>
-          ))}
-        </ul>
+        <ol className="run-end__history">
+          {run.history.map((r) => {
+            const perDay = run.config.shiftsPerDay;
+            return (
+              <li
+                key={r.shiftIndex}
+                className={`${r.cleared ? 'is-met' : 'is-missed'} ${r.boss ? 'is-boss' : ''}`}
+                aria-label={t('runEnd.shiftRow', {
+                  index: r.shiftIndex + 1,
+                  score: formatScore(r.score),
+                  quota: formatScore(String(r.quota)),
+                })}
+              >
+                <span className="run-end__history-mark" aria-hidden="true">
+                  {r.cleared ? '✓' : '✕'}
+                </span>
+                <span className="run-end__history-when">
+                  {t('hud.dayPeriod', {
+                    day: Math.floor(r.shiftIndex / perDay) + 1,
+                    period: t(`period.${r.shiftIndex % perDay}` as 'period.0'),
+                  })}
+                </span>
+                <span className="run-end__history-bar" aria-hidden="true">
+                  <span style={{ width: `${quotaBarPercent(r.score, r.quota)}%` }} />
+                </span>
+                <span className="run-end__history-score">{formatScore(r.score)}</span>
+                <span className="run-end__history-quota">/ {formatScore(String(r.quota))}</span>
+              </li>
+            );
+          })}
+        </ol>
         {shortBy && (
           <p className="run-end__short">{t('runEnd.shortBy', { amount: formatScore(shortBy) })}</p>
         )}

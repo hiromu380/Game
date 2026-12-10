@@ -610,12 +610,20 @@ export function App({ start, onTitle }: Props) {
     return (
       <div className="app app--result">
         {header}
-        <WorkshopBackdrop run={run} meta={state.meta} playing={false} alert={bossActive} />
+        <WorkshopBackdrop
+          run={run}
+          meta={state.meta}
+          playing={false}
+          alert={false}
+          outcome={getRocketProgress(run).launched ? 'met' : 'missed'}
+        />
         {launching && <LaunchSequence run={run} onDone={() => setLaunching(false)} />}
         <RunEndScreen
           run={run}
           meta={state.meta}
           unlocks={state.unlocks}
+          newRecords={state.newRecords}
+          covered={launching}
           achievements={state.achievements}
           mode={mode}
           onViewRanking={() => setDailyMenu('ranking')}

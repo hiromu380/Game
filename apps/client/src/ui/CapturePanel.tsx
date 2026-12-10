@@ -153,7 +153,11 @@ export function CapturePanel(props: Props) {
               const ok =
                 preset.board.width === props.board.width &&
                 preset.board.height === props.board.height;
-              if (ok) props.onLoadBoard(preset.board, preset.floor);
+              // 床の指定がない見本は、床を空にして読む（2日目以降の使用不可マスと重ならないように）
+              const floor =
+                preset.floor ??
+                Array.from({ length: preset.board.width * preset.board.height }, () => null);
+              if (ok) props.onLoadBoard(preset.board, floor);
               setMessage(t(ok ? 'capture.loaded' : 'capture.invalid'));
             }}
           >

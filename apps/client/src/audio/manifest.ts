@@ -68,6 +68,7 @@ export type SoundKey =
   | 'boltCheer'
   | 'countBeep'
   | 'launch'
+  | 'newRecord'
   /** 結果パネルが出てくる */
   | 'resultIn'
   /** シフトの始まりに予算（報酬・収入）が入った */
@@ -192,6 +193,19 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
   launch: {
     kind: 'synth',
     recipe: { wave: 'noise', volume: 0.4, notes: [{ freq: 0.6, at: 0, duration: 2.6 }] },
+  },
+  /** 自己ベスト更新の判子: 高い音の3連打 */
+  newRecord: {
+    kind: 'synth',
+    recipe: {
+      wave: 'square',
+      volume: 0.18,
+      notes: [
+        { freq: 1319, at: 0, duration: 0.07 },
+        { freq: 1568, at: 0.08, duration: 0.07 },
+        { freq: 2093, at: 0.16, duration: 0.22 },
+      ],
+    },
   },
   /** 結果パネルが下から出てくる「シュッ」 */
   resultIn: {

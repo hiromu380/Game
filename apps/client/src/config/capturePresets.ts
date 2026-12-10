@@ -11,7 +11,7 @@ export type CapturePresetKey = 'small' | 'medium' | 'large' | 'huge' | 'floor';
 
 export interface CapturePreset {
   board: Board;
-  /** 床（省略時は今のランの床のまま） */
+  /** 床（省略時は床なしで読む。ui/CapturePanel.tsx） */
   floor?: FloorLayer;
 }
 

@@ -36,6 +36,7 @@ import {
 } from '@chain-factory/sim';
 import { achievementsAfterCommit, achievementsAfterRanking } from './achievements';
 import type { TrialRecord } from './commitCheck';
+import { findNewRecords, type NewRecord } from './records';
 
 /** 選択状態: 手持ちのパーツ（配置待ち） or 盤面のマス */
 export type Selection =
@@ -86,6 +87,8 @@ export interface GameState {
   meta: MetaProgress;
   /** 直前に終わったランで新しく解放されたもの（結果画面で表示） */
   unlocks: Unlock[];
+  /** このランで更新した自己ベスト（ラン終了画面に出す。セーブしない） */
+  newRecords: NewRecord[];
   /** 実績（解除済み・デイリーの参加日数。ランをまたいで残る） */
   achievements: AchievementProgress;
   /**
@@ -159,6 +162,7 @@ export function createGameState(
     lastTrial: null,
     meta,
     unlocks: [],
+    newRecords: [],
     achievements,
     feedback: null,
   };
@@ -212,6 +216,8 @@ function beginCommit(state: GameState, seed?: number): GameState {
     ...state,
     meta: recorded.meta,
     unlocks: recorded.unlocks,
+    newRecords:
+      recorded.meta === state.meta ? [] : findNewRecords(state.meta.records, committed.state),
     achievements,
     pendingOps: [],
     awaitingServer: false,
@@ -288,6 +294,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         run: recorded.run,
         meta: recorded.meta,
         unlocks: recorded.unlocks,
+        newRecords: recorded.meta === state.meta ? [] : findNewRecords(state.meta.records, given),
         selection: null,
         error: null,
       };
