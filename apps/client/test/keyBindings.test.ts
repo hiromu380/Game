@@ -8,6 +8,7 @@ import {
   setKeyOverrides,
 } from '../src/input/keyBindings';
 import { keyCapLabel } from '../src/ui/KeyCap';
+import { keysHintItems } from '../src/ui/keysHint';
 
 describe('キー割り当ての上書き', () => {
   it('上書きがなければ既定のまま', () => {
@@ -36,5 +37,26 @@ describe('キー割り当ての上書き', () => {
     setKeyOverrides({});
     expect(actionOfKey('g')).toBeNull();
     expect(keyCapLabel('trial', 'keys')).toBe('T');
+  });
+});
+
+describe('操作の一覧（試運転・本番の下）', () => {
+  it('キーボードは今の割り当てで書く（元に戻すは Ctrl+Z）', () => {
+    const items = keysHintItems('keys', effectiveBindings({ trial: 'g' }));
+    const byId = Object.fromEntries(items.map((i) => [i.id, i.keys]));
+    expect(byId.move).toBe('↑↓←→');
+    expect(byId.trial).toBe('G');
+    expect(byId.panels).toBe('Q / E');
+    expect(byId.undo).toBe('Ctrl+Z');
+  });
+
+  it('コントローラーはボタンの名前で書く', () => {
+    const byId = Object.fromEntries(
+      keysHintItems('gamepad', effectiveBindings({})).map((i) => [i.id, i.keys]),
+    );
+    expect(byId.move).toBe('✚');
+    expect(byId.place).toBe('A');
+    expect(byId.panels).toBe('LB / RB');
+    expect(byId.undo).toBe('RT');
   });
 });

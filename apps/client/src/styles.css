@@ -1897,6 +1897,11 @@ a.button.button--primary {
 .app--fit .workshop {
   height: 112px;
 }
+.controls__key-item {
+  display: inline-block;
+  margin-right: 1em;
+  white-space: nowrap;
+}
 .app--fit .controls .panel__hint:not(.controls__keys) {
   display: none;
 }
