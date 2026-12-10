@@ -1182,7 +1182,7 @@ button:disabled {
   white-space: nowrap;
 }
 .daily {
-  max-height: calc(100vh - 32px);
+  max-height: calc(var(--vh, 1vh) * 100 - 32px);
   overflow-y: auto;
 }
 .daily .boss-notice {
@@ -1297,7 +1297,7 @@ button:disabled {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 100dvh;
+  min-height: calc(var(--vh, 1dvh) * 100);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1643,7 +1643,7 @@ a.button.button--primary {
   }
   /* 盤面は画面の高さが足りなければ縮める（下の操作ボタンまで1画面に収める） */
   .layout__board {
-    width: min(100%, calc(100dvh - 300px));
+    width: min(100%, calc(var(--vh, 1dvh) * 100 - 300px));
     min-width: 240px;
     margin: 0 auto;
   }
@@ -1675,7 +1675,7 @@ a.button.button--primary {
 /* ---- 狭い画面: アプリ全体を画面の高さに固定し、ショップ・手持ちだけを中でスクロールさせる ----
    （盤面が画面外に出ないので、商品を選んでからすぐ盤面をタップできる） */
 .app--compact {
-  height: 100dvh;
+  height: calc(var(--vh, 1dvh) * 100);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1731,7 +1731,7 @@ a.button.button--primary {
     font-size: 1.5rem;
   }
   .layout__board {
-    width: min(100%, calc(100dvh - 330px));
+    width: min(100%, calc(var(--vh, 1dvh) * 100 - 330px));
   }
 }
 /* 狭い画面では、飾りの遠景と予告の物語文を出さない（盤面・操作ボタン・手持ちを1画面に収めるため） */
@@ -1798,7 +1798,7 @@ a.button.button--primary {
    盤面の一辺 = 残りの高さ（上限 --board-max）、右の列だけスクロール */
 .app--fit {
   max-width: none;
-  height: 100dvh;
+  height: calc(var(--vh, 1dvh) * 100);
   display: flex;
   flex-direction: column;
   padding: 6px 12px 8px;
@@ -2191,7 +2191,7 @@ a.button.button--primary {
 .capture-ui--minimal .layout__board,
 .capture-ui--none .layout__board {
   /* 高さの低い画面では .layout の高さ（cqh）、それ以外は画面の高さに合わせる */
-  width: min(100%, 100cqh, calc(100dvh - 40px));
+  width: min(100%, 100cqh, calc(var(--vh, 1dvh) * 100 - 40px));
 }
 
 /* ---- 置いたパーツのドラッグ（ui/DragGhost.tsx） ---- */
@@ -2221,7 +2221,7 @@ a.button.button--primary {
 .catalog {
   width: min(820px, 100%);
   max-width: none;
-  max-height: 85dvh;
+  max-height: calc(var(--vh, 1dvh) * 85);
   overflow-y: auto;
 }
 /* 見出しと閉じるボタンはスクロールしても上に貼り付ける（パネルの余白の分だけ上にずらして隙間を作らない） */
@@ -2256,7 +2256,7 @@ a.button.button--primary {
 /* コレクション（タイトル画面から開く。ui/title/CollectionScreen.tsx） */
 .collection {
   width: min(640px, 100%);
-  max-height: 90dvh;
+  max-height: calc(var(--vh, 1dvh) * 90);
   display: flex;
   flex-direction: column;
 }
@@ -2676,7 +2676,7 @@ a.button.button--primary {
 }
 .how-to {
   width: min(560px, 100%);
-  max-height: 90dvh;
+  max-height: calc(var(--vh, 1dvh) * 90);
   overflow-y: auto;
 }
 .how-to__page {
@@ -3542,7 +3542,7 @@ a.button.button--primary {
 }
 .share-preview {
   width: min(720px, 100%);
-  max-height: 90dvh;
+  max-height: calc(var(--vh, 1dvh) * 90);
   overflow-y: auto;
 }
 

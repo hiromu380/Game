@@ -24,4 +24,9 @@ export const LAYOUT = {
    * （1920×1080 で約1.6倍、2560×1440 で約2.2倍に拡大される。合わせないと文字や輪郭がぼやける）
    */
   boardMaxResolution: 3,
+  /**
+   * 大きな画面での拡大（boot/uiScale.ts）。PC 版は baseWidth×baseHeight を基準に作り、
+   * それより大きな画面ではページ全体を拡大する（step 刻み・max まで）
+   */
+  uiScale: { baseWidth: 1920, baseHeight: 1080, max: 2, step: 0.05 },
 } as const;
