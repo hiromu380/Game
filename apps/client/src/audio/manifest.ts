@@ -450,7 +450,8 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
 };
 
 /** BGM のキー */
-export type BgmKey = 'building' | 'result';
+/** building: 組み立て中 / boss: 夜（ボス）シフトの組み立て中 / result: ラン終了 */
+export type BgmKey = 'building' | 'boss' | 'result';
 
 /** BGM の定義: 音声ファイルか、合成のループ（audio/loop.ts の楽譜） */
 export type BgmAsset =
@@ -531,6 +532,54 @@ export const BGM_ASSETS: Record<BgmKey, BgmAsset | null> = {
           steps: melody,
           length: 1.8,
           filter: { type: 'lowpass', freq: 1800 },
+        },
+      ],
+    },
+  },
+  // 夜（ボス）シフト: 同じ和音を速く・低く。キックを詰め、分散和音は16分で刻んで急かす
+  boss: {
+    kind: 'loop',
+    recipe: {
+      bpm: 116,
+      root: 103.83, // G#2（半音下げて、ふだんの曲と違う響きにする）
+      volume: 0.24,
+      tracks: [
+        {
+          wave: 'sine',
+          volume: 0.34,
+          steps: bar('x...x...x...x.x.', 0),
+          length: 2,
+          slideRatio: 0.3,
+        },
+        {
+          wave: 'noise',
+          volume: 0.045,
+          steps: bar('x.x.x.x.x.x.x.x.', 0),
+          length: 0.3,
+          filter: { type: 'highpass', freq: 7000 },
+        },
+        {
+          wave: 'square',
+          volume: 0.02,
+          steps: bar('...x.......x..x.', 30),
+          length: 0.25,
+          filter: { type: 'highpass', freq: 900 },
+        },
+        {
+          wave: 'sawtooth',
+          volume: 0.12,
+          steps: bassLine('x.x.x.x.x.x.x.x.'),
+          length: 1.2,
+          filter: { type: 'lowpass', freq: 500 },
+        },
+        {
+          wave: 'triangle',
+          volume: 0.05,
+          steps: CHORDS.flatMap((chord) =>
+            [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1].map((i) => chord[i]! - 12),
+          ),
+          length: 0.8,
+          filter: { type: 'lowpass', freq: 1600 },
         },
       ],
     },

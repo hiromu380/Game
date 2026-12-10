@@ -275,8 +275,9 @@ export function App({ start, onTitle }: Props) {
     audio.play(next === 'failed' ? 'runFailed' : next === 'cleared' ? 'runCleared' : 'quotaMet');
   }, [playback]);
 
-  // BGM: 組み立て中とラン終了で切り替える。連鎖の再生中は小さくして、効果音の音階を聞かせる
-  const bgm = run.phase === 'building' ? 'building' : 'result';
+  // BGM: 組み立て中（夜のボスシフトは別の曲）とラン終了で切り替える。連鎖の再生中は小さくして、効果音の音階を聞かせる
+  const bgm =
+    run.phase !== 'building' ? 'result' : findBossToShow(run)?.isNow ? 'boss' : 'building';
   useEffect(() => {
     audio.playBgm(bgm);
     return () => audio.playBgm(null);
