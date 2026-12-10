@@ -4983,6 +4983,7 @@ a.button.button--primary {
   background: var(--plate);
   color: var(--muted);
   font-size: 0.85rem;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 /* 再生中は隠す（場所は空けたまま。ボタンの位置がずれないように） */
@@ -4992,6 +4993,8 @@ a.button.button--primary {
 .forecast__score {
   color: var(--text);
   font-size: 1.05rem;
+  /* 未試運転の1行と同じ高さに収める（試運転のあとに下の段がずれないように） */
+  line-height: 1;
 }
 .forecast__verdict {
   margin-left: auto;
