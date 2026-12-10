@@ -5,7 +5,7 @@
  * キーは「画面.要素」の形で意味がわかる名前にする。
  * 文中の {name} は t() の params で置き換える。
  */
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import type { Score } from '@chain-factory/sim';
 import { useSettings } from '../settings/SettingsContext';
 import { formatCompactNumber, formatScoreNumber } from './numberFormat';
@@ -51,6 +51,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const { settings, updateSettings } = useSettings();
   const lang = settings.lang;
   const setLang = useCallback((next: Lang) => updateSettings({ lang: next }), [updateSettings]);
+
+  // ページの言語も合わせる（読み上げの発音と、日本語の文節単位の改行 styles.css が lang を見る）
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const value = useMemo<I18nContextValue>(
     () => ({
