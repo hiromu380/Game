@@ -125,7 +125,7 @@ export function RunEndScreen(props: Props) {
           <div className="stats__item">
             <dt>{t('runEnd.shiftsCleared')}</dt>
             <dd>
-              {clearedCount} / {reachedShift(run)}
+              {clearedCount} / {run.config.shifts.length}
             </dd>
           </div>
         </dl>

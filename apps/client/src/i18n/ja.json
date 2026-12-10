@@ -55,7 +55,7 @@
   "runEnd.record.shiftScore": "1シフトの最高出荷量",
   "runEnd.record.chain": "最大連鎖数",
   "runEnd.record.reach": "到達シフト",
-  "runEnd.shiftsCleared": "達成シフト",
+  "runEnd.shiftsCleared": "クリアしたシフト",
   "runEnd.shiftRow": "シフト {index}: {score} / ノルマ {quota}",
   "runEnd.retry": "もう一度",
   "error.notBuilding": "今は操作できません",
