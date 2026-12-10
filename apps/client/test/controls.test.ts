@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAMEPAD_BUTTONS, KEY_BINDINGS } from '../src/config/controls';
 import { actionOfKey } from '../src/input/controls';
-import { nearestInDirection } from '../src/input/menuNavigation';
+import { nearestInDirection, startingItem } from '../src/input/menuNavigation';
 
 const rect = (x: number, y: number, w = 10, h = 10) =>
   ({ left: x, top: y, width: w, height: h }) as DOMRect;
@@ -51,5 +51,20 @@ describe('割り当ての重なり', () => {
     expect(new Set(keys).size).toBe(keys.length);
     const buttons = Object.values(GAMEPAD_BUTTONS).flat();
     expect(new Set(buttons).size).toBe(buttons.length);
+  });
+});
+
+describe('メニューで最初に選ぶボタン', () => {
+  const item = (name: string, primary = false) =>
+    ({ name, matches: () => primary }) as unknown as HTMLElement;
+
+  it('主なボタン（もう一度など）があればそれ、なければ先頭', () => {
+    const home = item('home');
+    const retry = item('retry', true);
+    expect(startingItem([home, item('daily'), retry])).toBe(retry);
+    expect(startingItem([home, item('daily')])).toBe(home);
+    expect(startingItem([])).toBeUndefined();
+    // ダイアログの中は先頭から（設定などを上から順に見られるように）
+    expect(startingItem([home, retry], false)).toBe(home);
   });
 });

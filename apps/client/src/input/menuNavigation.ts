@@ -3,7 +3,8 @@
  *
  * ゲーム画面の盤面の操作が受け取らなかった操作は、ここで「画面のボタンを順に選ぶ」操作にする。
  * - 対象: いちばん手前のダイアログ（.modal）があればその中、なければ画面全体のボタン・入力欄
- * - 上下左右: 画面上でその方向にある、いちばん近いボタンへフォーカスを移す（フォーカスがなければ最初のボタン）
+ * - 上下左右: 画面上でその方向にある、いちばん近いボタンへフォーカスを移す
+ *   （フォーカスがなければ最初のボタン。ダイアログでない画面では、主なボタン（data-menu-default・button--primary）を先に選ぶ）
  * - 決定: フォーカスのあるボタンを押す
  * - 取り消し: ダイアログの「閉じる」ボタン（data-close）を押す
  */
@@ -23,6 +24,14 @@ export function focusables(scope: ParentNode): HTMLElement[] {
     const rect = el.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0;
   });
+}
+
+/** 主なボタンの目印（「もう一度」「次へ」など。決定を2回押せば、いちばんよく使う操作になる） */
+const DEFAULT_ITEM = '[data-menu-default], .button--primary';
+
+/** フォーカスがないときに最初に選ぶ要素 */
+export function startingItem(items: HTMLElement[], preferMain = true): HTMLElement | undefined {
+  return (preferMain ? items.find((el) => el.matches(DEFAULT_ITEM)) : undefined) ?? items[0];
 }
 
 const DIRECTION: Partial<Record<ControlAction, [number, number]>> = {
@@ -70,7 +79,7 @@ export function handleMenuAction(action: ControlAction, doc: Document = document
   const dir = DIRECTION[action];
   if (dir) {
     if (!current) {
-      items[0]!.focus();
+      startingItem(items, scope === doc)?.focus();
       return true;
     }
     const next = nearestInDirection(
@@ -83,7 +92,7 @@ export function handleMenuAction(action: ControlAction, doc: Document = document
   }
   if (action === 'confirm') {
     if (!current) {
-      items[0]!.focus();
+      startingItem(items, scope === doc)?.focus();
       return true;
     }
     current.click();
