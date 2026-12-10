@@ -1870,7 +1870,8 @@ a.button.button--primary {
    アプリとして画面いっぱいを使い、ページ全体を画面の高さに収める:
    盤面の一辺 = 残りの高さ（上限 --board-max）、右の列だけスクロール */
 .app--fit {
-  max-width: none;
+  /* 横に長い画面（21:9 など）では 16:9 の幅にとどめて中央に置く（右の列が間延びしないように。両脇は工場の壁） */
+  max-width: calc(var(--vh, 1dvh) * 100 * 16 / 9);
   height: calc(var(--vh, 1dvh) * 100);
   display: flex;
   flex-direction: column;
