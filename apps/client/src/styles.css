@@ -1060,6 +1060,9 @@ button:disabled {
 }
 .modal__body {
   width: min(420px, 100%);
+  /* 低い画面（1280×720 など）でも上下が切れないよう、画面に収めて中をスクロールさせる */
+  max-height: calc(var(--vh, 1dvh) * 100 - 32px);
+  overflow-y: auto;
 }
 .settings__row {
   display: flex;
