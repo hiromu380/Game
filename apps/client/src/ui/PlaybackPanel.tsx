@@ -99,7 +99,7 @@ export function PlaybackPanel({
       <dl className="stats stats--tiles">
         <div className="stats__item stats__item--main">
           <dt>{t('playback.score')}</dt>
-          <dd className="stats__score">{formatScore(score)}</dd>
+          <dd className={`stats__score ${met ? '' : 'is-missed'}`}>{formatScore(score)}</dd>
           {playback.mode === 'trial' && playback.delta && (
             <dd className={`stats__delta stats__delta--${deltaClass(playback.delta.sign)}`}>
               {t(`playback.delta.${deltaClass(playback.delta.sign)}`, {
@@ -228,11 +228,21 @@ function BreakList({ result, run }: { result: SimResult; run: RunState }) {
   const { t } = useI18n();
   const summary = summarizeBreaks(result.events, run.board);
   const reasons = Object.keys(summary.counts) as VanishReason[];
-  if (reasons.length === 0 && !summary.haltReason) return null;
+  // 足りないパーツ（スイッチ・出荷口がない）は、信号の消え方より先に伝える（出荷量が 0 になるいちばんの理由）
+  const missing = (['switch', 'dock'] as const).filter(
+    (id) => !run.board.cells.some((c) => c?.id === id),
+  );
+  if (reasons.length === 0 && !summary.haltReason && missing.length === 0) return null;
   return (
     <div className="break-list">
       <div className="break-list__title">{t('break.title')}</div>
       <ul>
+        {missing.map((id) => (
+          <li key={id}>
+            <span className="break-chip break-chip--missing">{t('break.short.missing')}</span>
+            {t(`break.missing.${id}`)}
+          </li>
+        ))}
         {reasons.map((reason) => (
           <li key={reason}>
             <span className={`break-chip break-chip--${reason}`}>{t(`break.short.${reason}`)}</span>

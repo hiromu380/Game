@@ -490,6 +490,10 @@ button:disabled {
 .stats__score {
   color: var(--met);
 }
+/* ノルマに届かなかった出荷量は、届いたときの緑で出さない */
+.stats__score.is-missed {
+  color: var(--missed);
+}
 /* 札の形の数字（PC 以外では、これまでどおり「名前: 値」の2列に並べる） */
 .stats--tiles .stats__item {
   display: contents;
@@ -924,6 +928,10 @@ button:disabled {
 }
 .break-chip--inert {
   background: var(--vanish-inert);
+}
+/* 足りないパーツ（スイッチ・出荷口がない）は盤面に場所がないので、ノルマ未達と同じ色で目立たせる */
+.break-chip--missing {
+  background: var(--missed);
 }
 
 /* ---- デバッグ表示 ---- */
