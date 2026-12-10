@@ -55,6 +55,20 @@ export class AudioEngine {
   private ambienceOscillators: OscillatorNode[] = [];
   private ambienceGains: GainNode[] = [];
   private ambienceKey: string | null = null;
+  /** ウィンドウを最小化・タブを切り替えたので止めている */
+  private hidden = typeof document !== 'undefined' && document.hidden;
+
+  constructor() {
+    // ウィンドウを最小化したり、別のタブに切り替えたりしたら音をすべて止め、戻ったら続きから鳴らす
+    // （BGM・環境音は AudioContext の時計で先読みしているので、止めている間は先へ進まない）
+    if (typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', () => {
+      this.hidden = document.hidden;
+      if (!this.ctx) return;
+      if (this.hidden && this.ctx.state === 'running') void this.ctx.suspend();
+      else if (!this.hidden && this.ctx.state === 'suspended') void this.ctx.resume();
+    });
+  }
 
   /** AudioContext を用意する（初回だけ作る）。音が出せない環境では null */
   private ensureContext(): AudioContext | null {
@@ -90,7 +104,7 @@ export class AudioEngine {
    * @param semitones 音程を上げる半音の数（連鎖が続くほど高くする）
    */
   play(key: SoundKey, semitones = 0): void {
-    if (this.volumes.muted) return;
+    if (this.volumes.muted || this.hidden) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.seBus) return;
     if (ctx.state === 'suspended') void ctx.resume();
