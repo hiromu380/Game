@@ -19,6 +19,7 @@ import type { TraceSegment } from '../playback/trace';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { CELL_SIZE, cellCenter } from './layout';
 import { FX_COLORS, hex, VANISH_COLORS } from '../assets/palette';
+import { destroyTree } from './destroy';
 
 /** ピップを並べる最大数（これを超える上限は数字で表示）。向きの矢印と重ならない数にしている */
 const MAX_PIPS = 3;
@@ -95,7 +96,7 @@ export class StatusOverlay {
   /** 盤面・上限が変わったときに、ピップをすべて作り直す */
   private rebuildPips(): void {
     this.remaining = [...this.limits];
-    this.pipLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
+    this.pipLayer.removeChildren().forEach(destroyTree);
     this.pipViews.clear();
     if (!this.board) return;
     this.board.cells.forEach((part, index) => {
@@ -177,7 +178,7 @@ export class StatusOverlay {
 
   clearBreaks(): void {
     this.traceLayer.clear();
-    this.breakLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
+    this.breakLayer.removeChildren().forEach(destroyTree);
   }
 
   private indexOf(x: number, y: number): number {

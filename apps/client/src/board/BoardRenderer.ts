@@ -88,6 +88,7 @@ import {
   SignalView,
   SignalViewPool,
 } from './views';
+import { destroyTree } from './destroy';
 
 /** 盤面の表示状態（React 側から渡される） */
 export interface BoardViewState {
@@ -512,7 +513,7 @@ export class BoardRenderer {
       // 工場拡張で盤面が広がったらキャンバスも広げる（CSS で横幅に合わせて縮小表示される）
       const size = boardPixelSize(state.board.width, state.board.height);
       this.app.renderer.resize(size.width, size.height);
-      this.floorLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
+      this.floorLayer.removeChildren().forEach(destroyTree);
       this.floorLayer.addChild(
         createFloor(state.board.width, state.board.height, this.boardTextures),
       );
@@ -549,7 +550,7 @@ export class BoardRenderer {
     if (key === this.floorKey) return;
     this.floorKey = key;
 
-    this.blockLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
+    this.blockLayer.removeChildren().forEach(destroyTree);
     // 床タイル（盤面の下層。パーツより下に、控えめに描く）
     for (let cell = 0; cell < state.floor.length; cell++) {
       const floorCell = state.floor[cell];
@@ -582,7 +583,7 @@ export class BoardRenderer {
   private drawParts(state: BoardViewState, rebuildAll: boolean): void {
     const { board } = state;
     if (rebuildAll) {
-      this.partLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
+      this.partLayer.removeChildren().forEach(destroyTree);
       this.partViews.clear();
       this.partKeys.clear();
     }
@@ -618,7 +619,8 @@ export class BoardRenderer {
             rebadged.push({ x, y, up: badge.value > Number(prevBadge.slice(3)) });
           }
         }
-        this.partViews.get(index)?.destroy({ children: true });
+        const old = this.partViews.get(index);
+        if (old) destroyTree(old);
         this.partViews.delete(index);
         this.partKeys.delete(index);
         if (!part || key === undefined) continue;
@@ -848,7 +850,7 @@ export class BoardRenderer {
       const old = this.ghost?.view;
       if (old) {
         this.overlayLayer.removeChild(old);
-        old.destroy({ children: true });
+        destroyTree(old);
       }
       const view = createPartView({ id: partId, dir }, this.textures, badge);
       view.alpha = 0.55;

@@ -23,6 +23,7 @@ const FLOOR_COLORS: Record<FloorTileId, number> = {
 };
 import { easeOutCubic, type TweenManager } from '../tweens';
 import { ParticlePool } from './particlePool';
+import { destroyTree } from '../destroy';
 
 export interface EffectSettings {
   strength: EffectStrength;
@@ -110,10 +111,8 @@ export class EffectsLayer {
     this.counter.visible = false;
     this.particles.releaseAll();
     for (const glow of [...this.glowsInUse]) this.releaseGlow(glow);
-    this.boardLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
-    this.screenLayer.children
-      .filter((c) => c !== this.counter)
-      .forEach((c) => c.destroy({ children: true }));
+    this.boardLayer.removeChildren().forEach(destroyTree);
+    this.screenLayer.children.filter((c) => c !== this.counter).forEach(destroyTree);
   }
 
   /** この再生で今までに発動したパーツの数（効果音の音程に使う） */
@@ -421,7 +420,7 @@ export class EffectsLayer {
           t < 0.15 ? 0.6 + (t / 0.15) * 0.5 : 1.1 - 0.1 * Math.min(1, (t - 0.15) / 0.2),
         );
       },
-      onComplete: () => band.destroy({ children: true }),
+      onComplete: () => destroyTree(band),
     });
   }
 
@@ -763,7 +762,7 @@ export class EffectsLayer {
         band.x = x;
         mascot.rotation = Math.sin(t * Math.PI * 6) * 0.15;
       },
-      onComplete: () => band.destroy({ children: true }),
+      onComplete: () => destroyTree(band),
     });
   }
 }

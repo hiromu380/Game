@@ -19,6 +19,7 @@ import { BOARD_THEME, PART_ASSETS } from '../assets/manifest';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { BOARD_PADDING, CELL_SIZE } from './layout';
 import type { BoardTextures, PartTextures } from './textures';
+import { destroyTree } from './destroy';
 
 /** パーツ画像の表示サイズ（マスに対する割合） */
 export const PART_DISPLAY_SIZE = Math.round(CELL_SIZE * 0.78);
@@ -246,7 +247,7 @@ export class SignalViewPool {
   }
 
   destroy(): void {
-    for (const list of this.free) for (const view of list) view.destroy({ children: true });
+    for (const list of this.free) for (const view of list) destroyTree(view);
     for (const shape of this.shapes) {
       shape.glow.destroy();
       shape.core.destroy();
