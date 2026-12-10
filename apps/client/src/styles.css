@@ -3415,17 +3415,6 @@ a.button.button--primary {
   font-size: 0.9rem;
   font-weight: 700;
 }
-.shift-banner--boss {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 0 0 3px var(--missed),
-    0 18px 40px rgba(0, 0, 0, 0.6);
-}
-.shift-banner__boss {
-  color: var(--missed);
-  font-weight: 900;
-  letter-spacing: 0.08em;
-}
 @keyframes shift-banner {
   0% {
     opacity: 0;
@@ -4134,5 +4123,153 @@ a.button.button--primary {
 @keyframes part-landed {
   40% {
     scale: 1.08;
+  }
+}
+
+/* ---- 夜（ボス）シフトの警報（ui/ShiftBanner.tsx）: 画面を横切る帯。クリックは下に通す ---- */
+.boss-alert {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  /* 画面の縁を赤く沈める（点滅はさせない） */
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, transparent 40%, rgba(160, 20, 20, 0.35));
+  animation: boss-alert-fade var(--alert-ms, 2.8s) ease-in-out both;
+}
+@keyframes boss-alert-fade {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.boss-alert__band {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  padding: 26px max(24px, calc(50% - 540px));
+  background: rgba(16, 18, 24, 0.96);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  animation: boss-alert-band var(--alert-ms, 2.8s) cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+/* 上下の縁: 赤と黒の警告の縞 */
+.boss-alert__band::before,
+.boss-alert__band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--primary) 0 16px,
+    var(--hazard-black) 16px 32px
+  );
+}
+.boss-alert__band::before {
+  top: -10px;
+}
+.boss-alert__band::after {
+  bottom: -10px;
+}
+@keyframes boss-alert-band {
+  0% {
+    transform: translateX(-100%);
+  }
+  12%,
+  84% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(60%);
+    opacity: 0;
+  }
+}
+.boss-alert__icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  /* 警告灯: 赤い光がゆっくり2回ふくらむ（1秒に3回より遅い） */
+  animation: boss-alert-lamp 1.1s ease-in-out 0.3s 2;
+}
+@keyframes boss-alert-lamp {
+  50% {
+    box-shadow:
+      0 0 0 10px rgba(229, 57, 53, 0.35),
+      0 0 36px 14px rgba(229, 57, 53, 0.45);
+  }
+}
+.boss-alert--calm .boss-alert__icon {
+  animation: none;
+  box-shadow: 0 0 0 6px rgba(229, 57, 53, 0.3);
+}
+.boss-alert__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.boss-alert__label {
+  color: var(--missed);
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+}
+.boss-alert__name {
+  color: var(--white);
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-shadow: 4px 5px 0 var(--ink-outline);
+}
+.boss-alert__story {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.boss-alert__rule {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 340px;
+  padding: 12px 16px;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  background: rgba(229, 57, 53, 0.12);
+  color: var(--text);
+  font-weight: 800;
+  text-align: right;
+}
+.boss-alert__quota {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 1.6rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.boss-alert__quota > small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .boss-alert__band {
+    animation: none;
+  }
+  .boss-alert__icon {
+    animation: none;
   }
 }

@@ -91,6 +91,7 @@
   "period.1": "昼",
   "period.2": "夜",
   "boss.now": "ボスシフト",
+  "bossAlert.label": "夜間トラブル発生！",
   "boss.upcoming": "夜シフトの予告",
   "boss.lowOil.name": "油切れ",
   "boss.lowOil.desc": "コンベアの発動回数 {delta}",

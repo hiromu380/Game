@@ -8,9 +8,11 @@
 import { getCurrentShift, getDayAndPeriod, type RunState } from '@chain-factory/sim';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { BOSS_ICONS } from '../assets/manifest';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
 import { useSettings } from '../settings/SettingsContext';
+import { describeBoss } from './BossNotice';
 
 export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean }) {
   const { t, formatScore } = useI18n();
@@ -22,7 +24,12 @@ export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean })
   const { day, period } = getDayAndPeriod(run);
   // 2日目以降の朝は、画面全体を暗転させてから明ける（日の区切りをはっきり見せる）
   const dayStart = period === 0 && day > 0;
-  const duration = dayStart ? EFFECTS_CONFIG.dayCurtainMs : EFFECTS_CONFIG.shiftBanner.durationMs;
+  const boss = run.config.bossPlan[run.shiftIndex];
+  const duration = dayStart
+    ? EFFECTS_CONFIG.dayCurtainMs
+    : boss
+      ? EFFECTS_CONFIG.bossAlertMs
+      : EFFECTS_CONFIG.shiftBanner.durationMs;
   useEffect(() => {
     if (!enabled) return;
     const timer = window.setTimeout(() => setDoneKey(key), duration);
@@ -45,10 +52,38 @@ export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean })
       document.body,
     );
   }
-  const boss = run.config.bossPlan[run.shiftIndex];
+  if (boss) {
+    // 夜（ボス）シフト: 画面を横切る警報の帯で、今夜のトラブルと変わるルールを大きく知らせる。クリックは下に通す
+    return createPortal(
+      <div
+        className={`boss-alert ${settings.reduceFlashes ? 'boss-alert--calm' : ''}`}
+        style={{ '--alert-ms': `${duration}ms` } as React.CSSProperties}
+        aria-live="assertive"
+      >
+        <div className="boss-alert__band">
+          <img className="boss-alert__icon" src={BOSS_ICONS[boss.id]} alt="" />
+          <div className="boss-alert__text">
+            <span className="boss-alert__label">{t('bossAlert.label')}</span>
+            <strong className="boss-alert__name">{t(`boss.${boss.id}.name`)}</strong>
+            <span className="boss-alert__story">
+              {t(`boss.${boss.id}.sender`)}: {t(`boss.${boss.id}.story`)}
+            </span>
+          </div>
+          <div className="boss-alert__rule">
+            <span>{describeBoss(t, run, boss)}</span>
+            <span className="boss-alert__quota">
+              <small>{t('hud.quota')}</small>
+              {formatScore(String(getCurrentShift(run).quota))}
+            </span>
+          </div>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
   return (
     <div
-      className={`shift-banner ${boss ? 'shift-banner--boss' : ''}`}
+      className="shift-banner"
       style={{ '--banner-ms': `${EFFECTS_CONFIG.shiftBanner.durationMs}ms` } as React.CSSProperties}
       aria-live="polite"
     >
@@ -61,7 +96,6 @@ export function ShiftBanner({ run, hidden }: { run: RunState; hidden: boolean })
         <small>{t('hud.quota')}</small>
         {formatScore(String(getCurrentShift(run).quota))}
       </span>
-      {boss && <span className="shift-banner__boss">{t(`boss.${boss.id}.name`)}</span>}
     </div>
   );
 }

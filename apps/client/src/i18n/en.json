@@ -91,6 +91,7 @@
   "period.1": "Noon",
   "period.2": "Night",
   "boss.now": "Boss shift",
+  "bossAlert.label": "Night shift trouble!",
   "boss.upcoming": "Night shift preview",
   "boss.lowOil.name": "Low Oil",
   "boss.lowOil.desc": "Conveyor activations {delta}",

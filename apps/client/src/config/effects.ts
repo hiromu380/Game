@@ -154,6 +154,9 @@ export const EFFECTS_CONFIG = {
   /** ラン終了画面で「自己ベスト更新！」の判子が押される音の時刻（styles.css の records-stamp の遅れに合わせる） */
   newRecordSoundDelayMs: 600,
 
+  /** 夜（ボス）シフトの開始を知らせる警報の帯（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
+  bossAlertMs: 2800,
+
   /** 日が変わる朝の暗転（ui/ShiftBanner.tsx）の長さ（ミリ秒） */
   dayCurtainMs: 2300,
 
