@@ -3,6 +3,7 @@
  * 効果量は RunConfig の dayEvents から埋め込む（balance/events.ts を変えれば文言も追従する）
  */
 import { activeEvent, type DayEventId, type RunState } from '@chain-factory/sim';
+import { EVENT_ICONS } from '../assets/manifest';
 import { useI18n, type TranslateFn } from '../i18n';
 
 /** イベントの説明文 */
@@ -41,10 +42,13 @@ export function DayEventDialog({ run, onChoose }: Props) {
               onClick={() => onChoose(index)}
               autoFocus={index === 0}
             >
-              <span className="day-event__sender">{t(`event.${id}.sender`)}</span>
-              <strong>{t(`event.${id}.name`)}</strong>
-              <span className="day-event__story">{t(`event.${id}.story`)}</span>
-              <span>{describeEvent(t, run, id)}</span>
+              <img className="day-event__icon" src={EVENT_ICONS[id]} alt="" />
+              <span className="day-event__text">
+                <span className="day-event__sender">{t(`event.${id}.sender`)}</span>
+                <strong className="day-event__name">{t(`event.${id}.name`)}</strong>
+                <span className="day-event__story">{t(`event.${id}.story`)}</span>
+                <span className="day-event__effect">{describeEvent(t, run, id)}</span>
+              </span>
             </button>
           ))}
         </div>
@@ -61,6 +65,7 @@ export function DayEventNotice({ run }: { run: RunState }) {
   const sample = run.dayEvent?.samplePart;
   return (
     <div className="boss-notice day-event-notice">
+      <img className="boss-notice__icon" src={EVENT_ICONS[id]} alt="" />
       <span className="boss-notice__label">{t('event.today')}</span>
       <strong>
         {t(`event.${id}.sender`)} / {t(`event.${id}.name`)}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 今日の出来事: rollUpSleeves（art/ のスクリプトで生成。手で編集しない） -->
+  <circle cx="32" cy="32" r="28" fill="#343943" stroke="#1b1f27" stroke-width="3"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#ffd54f" stroke-width="2.5"/>
+  <rect x="16" y="16" width="16" height="32" rx="2" fill="#546e7a" stroke="#1b1f27" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="19" y="34" width="10" height="11" fill="#69f0ae"/>
+  <path d="M14 30 H34" fill="none" stroke="#ff5252" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42 16 V40 M36 34 l6 7 l6 -7" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

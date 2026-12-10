@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 今日の出来事: floorRepair（art/ のスクリプトで生成。手で編集しない） -->
+  <circle cx="32" cy="32" r="28" fill="#343943" stroke="#1b1f27" stroke-width="3"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#a5d6a7" stroke-width="2.5"/>
+  <rect x="14" y="34" width="36" height="14" rx="2" fill="#546e7a" stroke="#1b1f27" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20 34 l6 14 M30 34 l6 14 M40 34 l6 14" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22 30 L40 14" fill="none" stroke="#cfd8dc" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22 30 L40 14" fill="none" stroke="#1b1f27" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38 9 a6 6 0 1 0 8 8 l-3 -3 l-2 0 l0 -2 Z" fill="#cfd8dc" stroke="#1b1f27" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

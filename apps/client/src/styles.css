@@ -2532,7 +2532,7 @@ a.button.button--primary {
 
 /* ---- 今日の出来事（ui/DayEventDialog.tsx） ---- */
 .day-event {
-  width: min(520px, 100%);
+  width: min(580px, 100%);
 }
 .day-event__choices {
   display: flex;
@@ -2542,30 +2542,62 @@ a.button.button--primary {
 }
 .day-event__choice {
   display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 12px;
+  text-align: left;
+  border: 1px solid var(--panel-border);
+  border-left: 4px solid var(--accent);
+  background: var(--shelf);
+  transition:
+    transform 0.12s ease-out,
+    background-color 0.12s,
+    box-shadow 0.12s;
+}
+.day-event__choice:hover,
+.day-event__choice:focus-visible {
+  transform: translateX(4px);
+  background: var(--shelf-hover);
+  box-shadow: -4px 0 0 var(--accent);
+}
+.day-event__icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  transition: transform 0.18s ease-out;
+}
+.day-event__choice:hover .day-event__icon,
+.day-event__choice:focus-visible .day-event__icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+.day-event__text {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 10px 14px;
-  text-align: left;
+  min-width: 0;
 }
-.day-event__choice strong {
+.day-event__name {
   color: var(--accent);
-  font-size: 1.05rem;
+  font-size: 1.1rem;
 }
-.day-event__choice span {
-  font-size: 0.85rem;
+.day-event__sender {
   color: var(--muted);
-}
-.day-event__choice .day-event__sender {
-  color: var(--text);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
-.day-event__choice .day-event__story {
-  margin: 2px 0 5px;
+.day-event__story {
+  margin: 1px 0 4px;
   color: var(--text);
-  font-style: italic;
+  font-size: 0.82rem;
+}
+.day-event__effect {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--plate);
+  color: var(--met);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 .day-event-notice {
   border-style: solid;

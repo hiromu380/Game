@@ -5,8 +5,14 @@
  * - UI: 暗いボタンの上に置くので、線は文字色（UI_COLORS.text）。アクセントに黄・赤を少しだけ使う
  *   24px で意味がわかるよう、線の数を減らす（docs/art-style.md「読みやすさの基準」）
  */
-import type { BossModifierId } from '@chain-factory/sim';
-import { INK, MATERIAL_COLORS as M, UI_COLORS as U } from '../src/assets/palette';
+import type { BossModifierId, DayEventId } from '@chain-factory/sim';
+import {
+  BOARD_COLORS as B,
+  FAMILY_COLORS as F,
+  INK,
+  MATERIAL_COLORS as M,
+  UI_COLORS as U,
+} from '../src/assets/palette';
 import { circle, el, line, outlined, path, polygon, rect, svg } from './svg';
 
 const O = INK.outline;
@@ -52,6 +58,120 @@ const BOSS: Record<BossModifierId, string[]> = {
     path('M18 28 L12 22 M46 28 L52 22', line(O, 3)),
     path('M27 39 h10', line(U.missed, 3.5)),
   ],
+};
+
+// ---- 今日の出来事 ----
+
+/** 出来事の土台（暗い丸い札。種類で縁の色を変える: 予算・お店＝金、パーツ＝紫、床＝緑） */
+const tag = (rim: string) => [
+  circle(32, 32, 28, { fill: U.shelf, stroke: O, 'stroke-width': 3 }),
+  circle(32, 32, 24, { fill: 'none', stroke: rim, 'stroke-width': 2.5 }),
+];
+const RIM_MONEY = M.coin;
+const RIM_PART = F.branch.light;
+const RIM_FLOOR = F.placement.light;
+
+/** 硬貨（中心 x, y） */
+const coin = (x: number, y: number, r = 7) => [
+  circle(x, y, r, { fill: M.coin, stroke: O, 'stroke-width': 2 }),
+  path(`M${x - r * 0.4} ${y} h${r * 0.8}`, line(O, 1.8)),
+];
+
+const EVENT: Record<DayEventId, { rim: string; body: string[] }> = {
+  // 差し入れ: リボンのついた箱
+  supplies: {
+    rim: RIM_MONEY,
+    body: [
+      rect(18, 28, 28, 20, outlined(M.cardboard, 2.5), 2),
+      rect(16, 22, 32, 8, outlined(M.cardboard, 2.5), 2),
+      path('M32 22 V48', line(U.primary, 4)),
+      path('M32 22 q-9 -9 -11 -2 q0 4 11 2 q9 -9 11 -2 q0 4 -11 2', line(U.primary, 2.5)),
+    ],
+  },
+  // 試供品: 小箱と星
+  sample: {
+    rim: RIM_PART,
+    body: [
+      path('M17 30 L32 24 L47 30 V44 L32 50 L17 44 Z', outlined(M.cardboard, 2.5)),
+      path('M17 30 L32 36 L47 30 M32 36 V50', line(O, 2)),
+      polygon('32,9 35,17 43,17 37,22 39,30 32,25 25,30 27,22 21,17 29,17', {
+        fill: U.accent,
+        stroke: O,
+        'stroke-width': 1.5,
+      }),
+    ],
+  },
+  // 特売日: 値札と「%」
+  sale: {
+    rim: RIM_MONEY,
+    body: [
+      path('M16 26 L28 14 H48 V34 L36 46 Z', outlined(U.primary, 2.5)),
+      circle(42, 20, 2.5, { fill: U.shelf, stroke: O, 'stroke-width': 1.5 }),
+      path('M26 36 L38 24', line(INK.white, 2.5)),
+      circle(27, 26, 2.5, { fill: 'none', stroke: INK.white, 'stroke-width': 2 }),
+      circle(37, 34, 2.5, { fill: 'none', stroke: INK.white, 'stroke-width': 2 }),
+    ],
+  },
+  // 在庫整理: 箱から硬貨が戻る
+  clearance: {
+    rim: RIM_MONEY,
+    body: [
+      path('M14 36 L26 31 L38 36 V48 L26 53 L14 48 Z', outlined(M.cardboard, 2.5)),
+      path('M14 36 L26 41 L38 36 M26 41 V53', line(O, 1.8)),
+      ...coin(42, 22),
+      path('M28 28 q2 -10 8 -12', line(INK.white, 2.5)),
+      polygon('35,12 40,16 34,19', { fill: INK.white }),
+    ],
+  },
+  // 残業手当: 月と硬貨
+  overtimePay: {
+    rim: RIM_MONEY,
+    body: [
+      path('M30 14 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22 Z', outlined(F.hazard.light, 2.5)),
+      ...coin(42, 42, 8),
+    ],
+  },
+  // 腕まくり: ノルマのメーターが下がる
+  rollUpSleeves: {
+    rim: RIM_MONEY,
+    body: [
+      rect(16, 16, 16, 32, outlined(INK.steelDark, 2.5), 2),
+      rect(19, 34, 10, 11, { fill: U.met }),
+      path('M14 30 H34', line(U.missed, 2.5)),
+      path('M42 16 V40 M36 34 l6 7 l6 -7', line(INK.white, 3)),
+    ],
+  },
+  // 床の張り替え: 中央に×2の床
+  floorCenter: {
+    rim: RIM_FLOOR,
+    body: [
+      rect(15, 15, 34, 34, { fill: INK.steelDark, stroke: O, 'stroke-width': 2.5 }, 3),
+      path('M26.3 15 V49 M37.7 15 V49 M15 26.3 H49 M15 37.7 H49', line(O, 1.5)),
+      rect(26.3, 26.3, 11.4, 11.4, { fill: B.floorDouble, stroke: O, 'stroke-width': 2 }),
+      path('M29 29 l6 6 M35 29 l-6 6', line(O, 2)),
+    ],
+  },
+  // 床の修理: スパナと床
+  floorRepair: {
+    rim: RIM_FLOOR,
+    body: [
+      rect(14, 34, 36, 14, outlined(INK.steelDark, 2.5), 2),
+      path('M20 34 l6 14 M30 34 l6 14 M40 34 l6 14', line(U['hazard-black'], 2)),
+      path('M22 30 L40 14', line(INK.steelLight, 5)),
+      path('M22 30 L40 14', line(O, 1.5)),
+      path('M38 9 a6 6 0 1 0 8 8 l-3 -3 l-2 0 l0 -2 Z', outlined(INK.steelLight, 2)),
+    ],
+  },
+  // 床材の差し入れ: 「+」の床が2枚
+  floorAdds: {
+    rim: RIM_FLOOR,
+    body: [
+      rect(13, 28, 20, 20, { fill: B.floorAdd, stroke: O, 'stroke-width': 2.5 }, 3),
+      path('M23 32 V44 M17 38 H29', line(INK.white, 3)),
+      rect(31, 16, 20, 20, { fill: B.floorAdd, stroke: O, 'stroke-width': 2.5 }, 3),
+      path('M41 20 V32 M35 26 H47', line(INK.white, 3)),
+    ],
+  },
 };
 
 // ---- UI ----
@@ -147,6 +267,9 @@ export function iconFiles(): Record<string, string> {
   const files: Record<string, string> = {};
   for (const [id, body] of Object.entries(BOSS)) {
     files[`src/assets/boss/${id}.svg`] = svg(`ボス: ${id}`, [...sign(), ...body]);
+  }
+  for (const [id, { rim, body }] of Object.entries(EVENT)) {
+    files[`src/assets/events/${id}.svg`] = svg(`今日の出来事: ${id}`, [...tag(rim), ...body]);
   }
   for (const [name, body] of Object.entries(UI)) {
     files[`src/assets/ui/${name}.svg`] = svg(`UI アイコン: ${name}`, body, '0 0 24 24');

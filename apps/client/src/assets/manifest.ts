@@ -5,7 +5,13 @@
  * parts/ 以下のファイルを置き換える（または src の import 先を変える）だけでよい。
  * 現在は仮素材として SVG のピクトグラムを使っている（art/ のスクリプトで生成したものを含む）。
  */
-import { PART_IDS, type AchievementId, type BossModifierId, type PartId } from '@chain-factory/sim';
+import {
+  PART_IDS,
+  type AchievementId,
+  type BossModifierId,
+  type DayEventId,
+  type PartId,
+} from '@chain-factory/sim';
 import logoDarkSrc from './logo/logo-dark-bg.svg';
 import logoLightSrc from './logo/logo-light-bg.svg';
 import boltFailSrc from './mascot/bolt-fail.svg';
@@ -138,6 +144,11 @@ export const BOARD_ASSETS = {
 
 /** ボスのアイコン（art/icons.ts で生成） */
 export const BOSS_ICONS = bossFiles as Record<BossModifierId, string>;
+
+/** 今日の出来事のアイコン（64×64。art/icons.ts で生成） */
+export const EVENT_ICONS = byName(
+  import.meta.glob<string>('./events/*.svg', { eager: true, import: 'default' }),
+) as Record<DayEventId, string>;
 
 /** UI アイコン（24×24。art/icons.ts で生成） */
 export const UI_ICON_NAMES = [

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 今日の出来事: clearance（art/ のスクリプトで生成。手で編集しない） -->
+  <circle cx="32" cy="32" r="28" fill="#343943" stroke="#1b1f27" stroke-width="3"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#ffd54f" stroke-width="2.5"/>
+  <path d="M14 36 L26 31 L38 36 V48 L26 53 L14 48 Z" fill="#c8a165" stroke="#1b1f27" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 36 L26 41 L38 36 M26 41 V53" fill="none" stroke="#1b1f27" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="42" cy="22" r="7" fill="#ffd54f" stroke="#1b1f27" stroke-width="2"/>
+  <path d="M39.2 22 h5.6000000000000005" fill="none" stroke="#1b1f27" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28 28 q2 -10 8 -12" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="35,12 40,16 34,19" fill="#ffffff"/>
+</svg>

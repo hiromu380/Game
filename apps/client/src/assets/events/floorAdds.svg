@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 今日の出来事: floorAdds（art/ のスクリプトで生成。手で編集しない） -->
+  <circle cx="32" cy="32" r="28" fill="#343943" stroke="#1b1f27" stroke-width="3"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#a5d6a7" stroke-width="2.5"/>
+  <rect x="13" y="28" width="20" height="20" rx="3" fill="#43a047" stroke="#1b1f27" stroke-width="2.5"/>
+  <path d="M23 32 V44 M17 38 H29" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="31" y="16" width="20" height="20" rx="3" fill="#43a047" stroke="#1b1f27" stroke-width="2.5"/>
+  <path d="M41 20 V32 M35 26 H47" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
