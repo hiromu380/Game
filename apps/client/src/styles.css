@@ -720,6 +720,24 @@ button:disabled {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.boss-notice__rule {
+  flex-basis: 100%;
+  padding-left: 38px;
+  font-size: 0.85rem;
+}
+/* ルールの中身（いちばん大事な情報）は色つきの札にする */
+.boss-notice__effect {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: rgba(255, 193, 7, 0.14);
+  color: var(--accent);
+  font-weight: 700;
+}
+.boss-notice--now .boss-notice__effect {
+  background: rgba(255, 82, 82, 0.16);
+  color: var(--missed);
+}
 .boss-notice__story {
   flex-basis: 100%;
   padding-left: 38px;
@@ -1503,7 +1521,8 @@ a.button.button--primary {
     padding: 4px 10px;
     gap: 2px 8px;
   }
-  .boss-notice__desc {
+  .boss-notice__desc,
+  .boss-notice__rule {
     font-size: 0.75rem;
   }
   .layout {
@@ -1909,6 +1928,12 @@ a.button.button--primary {
   box-shadow:
     0 0 0 3px var(--selected),
     inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* 高さの低い画面: ルールの札は名前と同じ行に置く（物語文は出さない） */
+.app--short .boss-notice__rule {
+  flex-basis: auto;
+  padding-left: 0;
 }
 
 /* ---- 横長で高さが低い画面（Steam Deck 1280×800 など。config/layout.ts の shortQuery） ----

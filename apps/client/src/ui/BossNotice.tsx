@@ -53,8 +53,10 @@ export function BossNotice({ run }: { run: RunState }) {
           <strong>
             {t(`boss.${special.id}.sender`)} / {t(`boss.${special.id}.name`)}
           </strong>
+          <span className="boss-notice__rule">
+            <span className="boss-notice__effect">{describeBoss(t, run, special)}</span>
+          </span>
           <span className="boss-notice__story">{t(`boss.${special.id}.story`)}</span>
-          <span className="boss-notice__desc">{describeBoss(t, run, special)}</span>
         </div>
       )}
       {boss && (
@@ -66,8 +68,10 @@ export function BossNotice({ run }: { run: RunState }) {
           <strong>
             {t(`boss.${boss.entry.id}.sender`)} / {t(`boss.${boss.entry.id}.name`)}
           </strong>
+          <span className="boss-notice__rule">
+            <span className="boss-notice__effect">{describeBoss(t, run, boss.entry)}</span>
+          </span>
           <span className="boss-notice__story">{t(`boss.${boss.entry.id}.story`)}</span>
-          <span className="boss-notice__desc">{describeBoss(t, run, boss.entry)}</span>
         </div>
       )}
     </>
