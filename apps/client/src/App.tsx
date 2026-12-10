@@ -54,6 +54,7 @@ import { BossNotice, findBossToShow } from './ui/BossNotice';
 import { CommitConfirm } from './ui/CommitConfirm';
 import { commitWarnings } from './state/commitCheck';
 import { SellZone } from './ui/SellZone';
+import { ShiftBanner } from './ui/ShiftBanner';
 import { ShipFlights } from './ui/ShipFlights';
 import { DayEventDialog, DayEventNotice } from './ui/DayEventDialog';
 import { RocketGoal } from './ui/RocketProgress';
@@ -520,6 +521,7 @@ export function App({ start, onTitle }: Props) {
       guideReroll={guideStep === 'buyGear' && gearAvailability(run) === 'reroll'}
       onBuy={(offerIndex) => dispatch({ type: 'buy', offerIndex })}
       onReroll={() => dispatch({ type: 'reroll' })}
+      stockKey={`${run.seed}:${run.shiftIndex}:${run.rerollCount}`}
     />
   );
   const inventoryPanel = (
@@ -684,6 +686,7 @@ export function App({ start, onTitle }: Props) {
             onShip={onShip}
             onPlaybackFinish={onPlaybackFinish}
           />
+          {!playing && <ShiftBanner run={run} />}
           {playback && <PlaybackPanel playback={playback} run={run} onClose={closePlayback} />}
           {error && <div className="toast">{t(`error.${error}`)}</div>}
           {state.awaitingServer && <div className="toast">{t('daily.committing')}</div>}

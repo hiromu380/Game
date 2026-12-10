@@ -2,6 +2,8 @@
  * 画面上部の情報表示（シフト・予算・ノルマ・出荷量・ロケットの進み具合）
  */
 import { getCurrentShift, getDayAndPeriod, getShiftCount, type RunState } from '@chain-factory/sim';
+import { useEffect, useRef, useState } from 'react';
+import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
 import { useLiveScore } from '../state/liveScore';
 import { RocketProgress } from './RocketProgress';
@@ -22,6 +24,8 @@ export function Hud({ run }: Props) {
   const ratio = liveScore === null ? 0 : Math.min(1, Number(liveScore) / Math.max(1, quota));
   const met = liveScore !== null && ratio >= 1;
   const { day, period } = getDayAndPeriod(run);
+  // 予算が増減したら、その差を数字の上に浮かべる（買った・売った・収入が入った手応え）
+  const budgetPop = useBudgetPop(run.budget);
 
   return (
     <div className="hud control-console">
@@ -39,7 +43,18 @@ export function Hud({ run }: Props) {
             : t('hud.shiftProgress', { current: run.shiftIndex + 1, total: getShiftCount(run) })}
         </span>
       </div>
-      <div className="hud__item">
+      <div className="hud__item hud__budget">
+        {budgetPop && (
+          <span
+            key={budgetPop.id}
+            className={`hud__budget-pop ${budgetPop.delta > 0 ? 'is-up' : 'is-down'}`}
+            style={{ '--pop-ms': `${EFFECTS_CONFIG.budgetPopMs}ms` } as React.CSSProperties}
+            aria-hidden="true"
+          >
+            {budgetPop.delta > 0 ? '+' : '−'}
+            {t('shop.price', { price: Math.abs(budgetPop.delta) })}
+          </span>
+        )}
         <span className="hud__label">{t('hud.budget')}</span>
         <span className="hud__value">{t('shop.price', { price: run.budget })}</span>
       </div>
@@ -62,4 +77,19 @@ export function Hud({ run }: Props) {
       <RocketProgress run={run} />
     </div>
   );
+}
+
+/** 予算の増減を見張り、変わったら差を返す（一定時間で消える）。最初の表示では出さない */
+function useBudgetPop(budget: number): { id: number; delta: number } | null {
+  const previous = useRef(budget);
+  const [pop, setPop] = useState<{ id: number; delta: number } | null>(null);
+  useEffect(() => {
+    const delta = budget - previous.current;
+    previous.current = budget;
+    if (delta === 0) return;
+    setPop((p) => ({ id: (p?.id ?? 0) + 1, delta }));
+    const timer = window.setTimeout(() => setPop(null), EFFECTS_CONFIG.budgetPopMs);
+    return () => window.clearTimeout(timer);
+  }, [budget]);
+  return pop;
 }

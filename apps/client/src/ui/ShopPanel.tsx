@@ -4,6 +4,7 @@
 import type { EconomyConfig, PartId, RuleSet, ShopOffer } from '@chain-factory/sim';
 import { useState } from 'react';
 import type { PriceTrend } from '../online/market';
+import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
 import { describePart } from './partText';
 import { PartCatalog } from './PartCatalog';
@@ -28,6 +29,8 @@ interface Props {
   guideReroll?: boolean;
   onBuy: (offerIndex: number) => void;
   onReroll: () => void;
+  /** 品ぞろえの識別（変わったら並び直す。シフトとリロールの回数） */
+  stockKey: string;
 }
 
 export function ShopPanel(props: Props) {
@@ -56,11 +59,16 @@ export function ShopPanel(props: Props) {
           {rerollCost === null ? t('shop.rerollDisabled') : t('shop.reroll', { cost: rerollCost })}
         </button>
       </div>
-      <ul className="item-list">
+      {/* 品ぞろえが変わったら（リロール・新しいシフト）、並び直す演出のために作り直す */}
+      <ul
+        className="item-list item-list--stock"
+        key={props.stockKey}
+        style={{ '--stagger-ms': `${EFFECTS_CONFIG.shopStaggerMs}ms` } as React.CSSProperties}
+      >
         {offers.map((offer, index) => {
           const affordable = budget >= offer.price;
           return (
-            <li key={index}>
+            <li key={index} style={{ '--i': index } as React.CSSProperties}>
               <button
                 title={`${t(`part.${offer.partId}.name`)}: ${describePart(t, offer.partId, rules)}`}
                 className={`item-button ${index === guidedIndex ? 'is-guided' : ''}`}

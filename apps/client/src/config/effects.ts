@@ -111,6 +111,15 @@ export const EFFECTS_CONFIG = {
     idlePipAlpha: 0.45,
   },
 
+  /** シフトの始まりの見出し（ui/ShiftBanner.tsx）の表示の長さ（ミリ秒） */
+  shiftBanner: { durationMs: 1700 },
+
+  /** 予算が増減したときに浮かぶ数字（ui/Hud.tsx）の長さ（ミリ秒） */
+  budgetPopMs: 900,
+
+  /** ショップの品物が入れ替わるとき、1つずつ並べる間隔（ミリ秒） */
+  shopStaggerMs: 45,
+
   /** 待機中の動き（board/ambient.ts）: 作業灯の光の中を漂うほこりと、パーツの小さな動き */
   ambient: {
     /** ほこりの粒の数・いちばん明るいときの不透明度・漂う速さ（px/秒） */
