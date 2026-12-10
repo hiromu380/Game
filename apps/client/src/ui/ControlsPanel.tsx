@@ -40,7 +40,7 @@ export function ControlsPanel({
   const { t, formatScore } = useI18n();
   return (
     <section className="panel controls">
-      <div className="button-row">
+      <div className="button-row" data-sfx="none">
         <button
           className={`button--secondary ${guide === 'trial' ? 'is-guided' : ''}`}
           disabled={playing}

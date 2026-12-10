@@ -73,7 +73,11 @@ export type SoundKey =
   /** 結果パネルが出てくる */
   | 'resultIn'
   /** シフトの始まりに予算（報酬・収入）が入った */
-  | 'coinUp';
+  | 'coinUp'
+  /** ボタンにマウスが乗った（ごく小さく） */
+  | 'uiHover'
+  /** メニューのボタンを押した（ゲームの操作のボタンは、それぞれの音を鳴らす） */
+  | 'uiClick';
 
 export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
   // ---- 組み立て操作 ----
@@ -239,6 +243,18 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
         { freq: 1568, at: 0, duration: 0.05 },
         { freq: 2093, at: 0.06, duration: 0.12 },
       ],
+    },
+  },
+  uiHover: {
+    kind: 'synth',
+    recipe: { wave: 'triangle', volume: 0.05, notes: [{ freq: 1320, at: 0, duration: 0.025 }] },
+  },
+  uiClick: {
+    kind: 'synth',
+    recipe: {
+      wave: 'triangle',
+      volume: 0.14,
+      notes: [{ freq: 520, at: 0, duration: 0.04, slideTo: 820 }],
     },
   },
   bossAlert: {

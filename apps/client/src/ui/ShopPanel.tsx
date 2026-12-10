@@ -56,6 +56,7 @@ export function ShopPanel(props: Props) {
           {t('catalog.open')}
         </button>
         <button
+          data-sfx="none"
           className={`button--small ${props.guideReroll ? 'is-guided' : ''}`}
           disabled={disabled || rerollCost === null || budget < rerollCost}
           onClick={onReroll}
@@ -66,6 +67,7 @@ export function ShopPanel(props: Props) {
       </div>
       {/* 品ぞろえが変わったら（リロール・新しいシフト）、並び直す演出のために作り直す */}
       <ul
+        data-sfx="none"
         className="item-list item-list--stock"
         key={props.stockKey}
         style={{ '--stagger-ms': `${EFFECTS_CONFIG.shopStaggerMs}ms` } as React.CSSProperties}

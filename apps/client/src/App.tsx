@@ -75,6 +75,7 @@ import { InventoryPanel } from './ui/InventoryPanel';
 import { PlaybackPanel } from './ui/PlaybackPanel';
 import { LaunchSequence } from './ui/LaunchSequence';
 import { PartTipLayer } from './ui/PartTip';
+import { installUiSounds } from './audio/uiSounds';
 import { RunEndScreen } from './ui/RunEndScreen';
 import { SelectionPanel } from './ui/SelectionPanel';
 import { CapturePanel, type CaptureUi } from './ui/CapturePanel';
@@ -284,6 +285,9 @@ export function App({ start, onTitle }: Props) {
   useEffect(() => {
     if (showingUnlocks) audio.play('unlock');
   }, [showingUnlocks]);
+
+  // メニューのボタンの音（ホバー・クリック）
+  useEffect(() => installUiSounds(), []);
 
   // 画面を離れるときに、出荷量の途中経過を消す（次に開いたときに前の値が残らないように）
   useEffect(() => () => setLiveScore(null), []);

@@ -46,6 +46,7 @@ export function InventoryPanel({
         <button
           className="button--small button--ghost"
           disabled={disabled || !boardHasParts}
+          data-sfx="none"
           onClick={onReturnAll}
         >
           {t('inventory.returnAll')}

@@ -81,6 +81,14 @@ export class AudioEngine {
     else void this.playFile(ctx, this.seBus, asset.src, asset.volume, rate, false);
   }
 
+  /**
+   * 音を出せる状態のときだけ鳴らす（ホバーなど、ユーザー操作の前にも起きる音用。
+   * 一度もクリックしていないと音声を始められないので、そのときは何もしない）
+   */
+  playIfReady(key: SoundKey): void {
+    if (this.ctx?.state === 'running') this.play(key);
+  }
+
   /** BGM を流す（曲が設定されていなければ何もしない） */
   playBgm(key: BgmKey | null): void {
     this.bgmSource?.stop();
