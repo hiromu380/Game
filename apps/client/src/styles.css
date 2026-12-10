@@ -1073,22 +1073,61 @@ button:disabled {
   color: var(--muted);
   max-width: 28em;
 }
-.title__factory-record {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  border: 1px solid var(--panel-border);
-  border-left: 4px solid var(--accent);
-  border-radius: 4px;
-  background: rgba(20, 24, 32, 0.82);
-  color: var(--muted);
-  font-size: 0.72rem;
+.title-records {
+  width: min(320px, 100%);
+  padding: 10px 14px 12px;
+  border: 2px solid var(--ink-outline);
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(20, 24, 32, 0.88);
+  box-shadow: 0 5px 0 var(--ink-outline);
+  text-align: left;
   transform: rotate(-1deg);
 }
-.title__factory-record strong {
+.title-records__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--panel-border);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.title-records__head strong {
   color: var(--accent);
   font-variant-numeric: tabular-nums;
+}
+.title-records dl {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.title-records dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title-records dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.title-records dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* PC: メニューの左の空きに掛ける（ロゴ・メニューの並びは動かさない） */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .title-records {
+    position: absolute;
+    top: 50%;
+    right: calc(50% + 200px);
+    width: 300px;
+    transform: translateY(-10%) rotate(-2deg);
+  }
 }
 .title__actions {
   display: flex;

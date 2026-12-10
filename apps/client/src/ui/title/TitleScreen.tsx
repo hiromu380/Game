@@ -47,17 +47,7 @@ export function TitleScreen({
       <h1 className="title__name">{t('app.title')}</h1>
       {EDITION === 'demo' && <span className="mode-badge">{t('title.demoBadge')}</span>}
       <p className="title__tagline">{t('title.tagline')}</p>
-      {meta && meta.records.runsPlayed > 0 && (
-        <div className="title__factory-record">
-          <span>{t('world.factoryId')}</span>
-          <strong>
-            {t('title.factoryRecord', {
-              runs: meta.records.runsPlayed,
-              clears: meta.records.clears,
-            })}
-          </strong>
-        </div>
-      )}
+      {meta && meta.records.runsPlayed > 0 && <TitleRecords meta={meta} />}
 
       <div className="title__actions">
         <button className="button--primary" disabled={waiting} onClick={onPlay}>
@@ -89,5 +79,33 @@ export function TitleScreen({
         </div>
       )}
     </main>
+  );
+}
+
+/** 工場の記録板: これまでのランの記録（端末内の自己ベスト）。PC ではメニューの左の空きに掛ける */
+function TitleRecords({ meta }: { meta: MetaProgress }) {
+  const { t, formatScore } = useI18n();
+  const r = meta.records;
+  const rows: [string, string][] = [
+    [t('title.records.bestShift'), t('title.records.shift', { shift: r.bestShiftReached + 1 })],
+    [t('title.records.bestChain'), String(r.bestChain)],
+    [t('title.records.bestShiftScore'), formatScore(r.bestShiftScore)],
+    [t('title.records.totalShipped'), formatScore(r.totalShipped)],
+  ];
+  return (
+    <section className="title-records" aria-label={t('title.records.heading')}>
+      <header className="title-records__head">
+        <span>{t('world.factoryId')}</span>
+        <strong>{t('title.factoryRecord', { runs: r.runsPlayed, clears: r.clears })}</strong>
+      </header>
+      <dl>
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
