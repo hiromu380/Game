@@ -41,6 +41,8 @@ interface Props {
   achievements: AchievementProgress;
   mode: PlayMode;
   onRetry: () => void;
+  /** このランでいちばん連鎖した本番をもう一度見る */
+  onReplay: () => void;
   /** 延長戦へ進む（全シフトクリア後のみ） */
   onOvertime: () => void;
   /** デイリー・練習: ランキングを開く */
@@ -71,6 +73,16 @@ export function RunEndScreen(props: Props) {
     missed && !missed.cleared ? (BigInt(missed.quota) - BigInt(missed.score)).toString() : null;
   // 次の目標は「もう一度」の手前に1つだけ吊るす（一覧は下にある）
   const goal = mode.kind === 'normal' && EDITION_CONFIG.metaProgression ? nearestGoal(meta) : null;
+
+  // いちばんの本番をもう一度見る（連鎖のあった本番があるときだけ）
+  const best = run.bestReplay;
+  const replayButton =
+    best && best.chainCount > 0 ? (
+      <button className="button--ghost" onClick={props.onReplay}>
+        <UiIcon name="trial" />
+        {t('runEnd.replayBest', { count: best.chainCount })}
+      </button>
+    ) : null;
 
   return (
     <div className={`run-end ${covered ? 'is-covered' : ''}`}>
@@ -185,6 +197,7 @@ export function RunEndScreen(props: Props) {
             <button className={canOvertime ? '' : 'button--primary'} onClick={onRetry}>
               {t('runEnd.retry')}
             </button>
+            {replayButton}
           </div>
         ) : (
           <div className="button-row run-end__actions">
@@ -196,6 +209,7 @@ export function RunEndScreen(props: Props) {
               <button onClick={onRetry}>{t('runEnd.practiceAgain')}</button>
             )}
             <button onClick={props.onBackToNormal}>{t('mode.backToNormal')}</button>
+            {replayButton}
           </div>
         )}
         {canOvertime && (

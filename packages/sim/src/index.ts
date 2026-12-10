@@ -83,6 +83,7 @@ export {
   getDayAndPeriod,
   getShiftCount,
   isDayStart,
+  pickBestReplay,
   runTrial,
   startOvertime,
 } from './run/shift';

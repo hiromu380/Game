@@ -3,10 +3,10 @@
  *
  * RunState はそのまま JSON 化して保存できる形にしている（Score は文字列で保持）。
  */
-import type { FloorTileId } from '../floor/types';
+import type { FloorLayer, FloorTileId } from '../floor/types';
 import type { BossModifierId, DayEventId } from '../balance';
 import type { RunConfig } from '../config/runConfig';
-import type { Board, PartId, SimResult, SimStats } from '../types';
+import type { Board, PartId, RuleSet, SimResult, SimStats } from '../types';
 
 /** ショップの商品1つ */
 export interface ShopOffer {
@@ -63,6 +63,24 @@ export interface RunState {
   dayEvent?: DayEventState | null;
   /** このシフトのボーナス床（シフト開始時に湧く。そのシフトのみ有効。導入前のセーブには無い） */
   bonusFloor?: BonusFloorState | null;
+  /** このランでいちばん連鎖した本番（ラン終了画面でもう一度見せる。導入前のセーブには無い） */
+  bestReplay?: ShiftReplay | null;
+}
+
+/**
+ * 本番1回を再現するための入力一式（simulate にそのまま渡せば同じ結果になる）
+ * 連鎖数が多い本番を残す（同じ連鎖数なら出荷量の多いほう）
+ */
+export interface ShiftReplay {
+  shiftIndex: number;
+  board: Board;
+  floor: FloorLayer;
+  seed: number;
+  rules: RuleSet;
+  quota: number;
+  chainCount: number;
+  /** 出荷量（scoreToString した文字列） */
+  score: string;
 }
 
 /** 日ごとのイベントの状態 */

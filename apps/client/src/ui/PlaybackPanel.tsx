@@ -47,7 +47,7 @@ export function PlaybackPanel({ playback, run, paused = false, onClose }: Props)
   }
 
   const { score, stats } = playback.result;
-  const quota = getCurrentShift(run).quota;
+  const quota = playback.mode === 'replay' ? playback.replay.quota : getCurrentShift(run).quota;
   const met = scoreCompare(score, scoreOf(quota)) >= 0;
   const times = quotaMultiple(score, quota);
 
@@ -55,13 +55,21 @@ export function PlaybackPanel({ playback, run, paused = false, onClose }: Props)
   const closeLabel =
     playback.mode === 'trial'
       ? t('playback.close')
-      : playback.nextRun.phase === 'building'
-        ? t('playback.nextShift')
-        : t('playback.toResult');
+      : playback.mode === 'replay'
+        ? t('replay.back')
+        : playback.nextRun.phase === 'building'
+          ? t('playback.nextShift')
+          : t('playback.toResult');
 
   return (
     <div className="playback-panel">
-      <h2>{playback.mode === 'trial' ? t('playback.trialTitle') : t('playback.commitTitle')}</h2>
+      <h2>
+        {playback.mode === 'trial'
+          ? t('playback.trialTitle')
+          : playback.mode === 'replay'
+            ? t('replay.title')
+            : t('playback.commitTitle')}
+      </h2>
       {/* 判定の横にボルトの顔: 達成なら喜び、本番で届かなければしょんぼり、試運転で届かなければ驚き */}
       <div className="playback-panel__verdict-row">
         <img

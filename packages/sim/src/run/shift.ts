@@ -8,7 +8,7 @@ import { isBlockedCell } from '../floor/layer';
 import { generateStage } from '../floor/stage';
 import { createPrng } from '../core/prng';
 import { getPart, setPart } from '../core/board';
-import { scoreCompare, scoreOf, scoreToString } from '../core/score';
+import { scoreCompare, scoreFromString, scoreOf, scoreToString } from '../core/score';
 import { simulate } from '../simulate/simulate';
 import type { RuleSet, SimResult } from '../types';
 import { applyEventEconomy, applyEventShift, drawDayEvent, isEventPending } from './events';
@@ -16,7 +16,7 @@ import { drawBonusFloor, getCurrentFloor } from './floor';
 import { addInventory } from './inventory';
 import { commitSeed, overtimeSeed, shopSeed, stageSeed, trialSeed } from './seeds';
 import { generateShop } from './shop';
-import type { CommitResult, RunError, RunState, ShiftOutcome } from './types';
+import type { CommitResult, RunError, RunState, ShiftOutcome, ShiftReplay } from './types';
 
 /** 現在のシフトの設定（ノルマ・予算・報酬・種類。今日のイベント込み） */
 export function getCurrentShift(state: RunState): ShiftSpec {
@@ -82,14 +82,21 @@ export function commitShift(
     seed = commitSeed(state.seed, state.shiftIndex);
   }
 
-  const result = simulate({
-    board: state.board,
-    floor: getCurrentFloor(state),
-    seed,
-    rules: getCurrentRules(state),
-  });
+  const floor = getCurrentFloor(state);
+  const rules = getCurrentRules(state);
+  const result = simulate({ board: state.board, floor, seed, rules });
   const spec = getCurrentShift(state);
   const cleared = scoreCompare(result.score, scoreOf(spec.quota)) >= 0;
+  const bestReplay = pickBestReplay(state.bestReplay ?? null, {
+    shiftIndex: state.shiftIndex,
+    board: state.board,
+    floor,
+    seed,
+    rules,
+    quota: spec.quota,
+    chainCount: result.stats.chainCount,
+    score: scoreToString(result.score),
+  });
   const outcome: ShiftOutcome = {
     cleared,
     quota: spec.quota,
@@ -110,22 +117,32 @@ export function commitShift(
     },
   ];
 
-  if (!cleared) return { state: { ...state, phase: 'failed', history }, result, outcome };
+  if (!cleared) {
+    return { state: { ...state, phase: 'failed', history, bestReplay }, result, outcome };
+  }
 
   const nextIndex = state.shiftIndex + 1;
   const carried = state.budget + spec.clearReward + result.income;
   if (nextIndex >= getShiftCount(state)) {
     // 延長戦中は次のシフトを作って続ける。本編なら全シフトクリアで終了
     if (state.overtime) {
-      const extended = appendOvertimeDay({ ...state, history }, nextIndex);
+      const extended = appendOvertimeDay({ ...state, history, bestReplay }, nextIndex);
       return { state: enterShift(extended, nextIndex, carried), result, outcome };
     }
     // 延長戦に入ったときのために、繰り越す予算を残しておく
-    return { state: { ...state, phase: 'cleared', history, budget: carried }, result, outcome };
+    return {
+      state: { ...state, phase: 'cleared', history, bestReplay, budget: carried },
+      result,
+      outcome,
+    };
   }
 
   // 残予算 + 報酬 + 収入 を持ち越して次のシフトへ
-  return { state: enterShift({ ...state, history }, nextIndex, carried), result, outcome };
+  return {
+    state: enterShift({ ...state, history, bestReplay }, nextIndex, carried),
+    result,
+    outcome,
+  };
 }
 
 /**
@@ -264,4 +281,11 @@ function appendOvertimeDay(state: RunState, shiftIndex: number): RunState {
     );
   }
   return { ...state, config: { ...state.config, shifts, bossPlan, stages } };
+}
+
+/** いちばんの本番を選ぶ（連鎖数が多いほう。同じなら出荷量の多いほう。並んだら前のまま） */
+export function pickBestReplay(best: ShiftReplay | null, next: ShiftReplay): ShiftReplay {
+  if (!best) return next;
+  if (next.chainCount !== best.chainCount) return next.chainCount > best.chainCount ? next : best;
+  return scoreCompare(scoreFromString(next.score), scoreFromString(best.score)) > 0 ? next : best;
 }

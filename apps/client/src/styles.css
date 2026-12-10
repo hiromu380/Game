@@ -5082,3 +5082,21 @@ a.button.button--primary {
     animation: none;
   }
 }
+
+/* ---- いちばんの連鎖のリプレイ（右の列: ui/ReplayInfo.tsx） ---- */
+.replay-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.replay-info__shift {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.replay-info .stats {
+  justify-content: start;
+  margin: 4px 0;
+}

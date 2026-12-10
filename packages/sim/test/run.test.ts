@@ -13,6 +13,7 @@ import {
   getDayAndPeriod,
   getRefund,
   getRerollCost,
+  pickBestReplay,
   placePart,
   rerollShop,
   returnPart,
@@ -20,6 +21,7 @@ import {
   runTrial,
   seeds,
   sellPart,
+  simulate,
   type RunActionResult,
   type RunState,
 } from '../src';
@@ -309,5 +311,42 @@ describe('日ごとの片付け', () => {
     run = commit(placeSwitchAndDock(run)).state;
     run = commit(placeSwitchAndDock(run)).state;
     expect(run.board.cells.filter(Boolean)).toHaveLength(2);
+  });
+});
+
+describe('いちばんの本番の記録（ラン終了画面のリプレイ用）', () => {
+  it('本番の入力一式を残し、simulate に渡すと同じ結果になる', () => {
+    const { state, result } = commit(minimalRun(3, withBalance({ shifts: easyShifts(3, 99) })));
+    const replay = state.bestReplay!;
+    expect(replay.shiftIndex).toBe(0);
+    expect(replay.chainCount).toBe(result.stats.chainCount);
+    const again = simulate({
+      board: replay.board,
+      floor: replay.floor,
+      seed: replay.seed,
+      rules: replay.rules,
+    });
+    expect(again).toEqual(result);
+    // JSON にしても同じ（セーブに残せる）
+    expect(JSON.parse(JSON.stringify(replay))).toEqual(replay);
+  });
+
+  it('連鎖数の多いほう、同じなら出荷量の多いほうを残す', () => {
+    const base = {
+      shiftIndex: 0,
+      board: createRun(1).board,
+      floor: [],
+      seed: 1,
+      rules: createRun(1).config.rules,
+      quota: 1,
+    };
+    const a = { ...base, chainCount: 5, score: '100' };
+    const b = { ...base, shiftIndex: 1, chainCount: 7, score: '10' };
+    const c = { ...base, shiftIndex: 2, chainCount: 7, score: '50' };
+    expect(pickBestReplay(null, a)).toBe(a);
+    expect(pickBestReplay(a, b)).toBe(b);
+    expect(pickBestReplay(b, a)).toBe(b);
+    expect(pickBestReplay(b, c)).toBe(c);
+    expect(pickBestReplay(c, { ...c, shiftIndex: 3 })).toBe(c);
   });
 });

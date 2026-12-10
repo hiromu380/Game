@@ -9,6 +9,7 @@
  */
 import type { OnlineErrorCode } from '../online/api';
 import {
+  simulate,
   abandonRun,
   BALANCE,
   applyOp,
@@ -31,6 +32,7 @@ import {
   type RunOp,
   type RunState,
   type ShiftOutcome,
+  type ShiftReplay,
   type SimResult,
   type Unlock,
   scoreToString,
@@ -61,7 +63,9 @@ export type Playback =
       /** 確定後のラン（再生が終わって閉じたら run に反映する） */
       nextRun: RunState;
       outcome: ShiftOutcome;
-    };
+    }
+  /** ラン終了画面から: このランでいちばん連鎖した本番をもう一度見る（ランは変わらない） */
+  | { mode: 'replay'; result: SimResult; finished: boolean; replay: ShiftReplay };
 
 /**
  * 遊び方
@@ -175,7 +179,9 @@ export type GameAction =
   /** 直前の盤面の操作を元に戻す（Ctrl+Z） */
   | { type: 'undo' }
   /** 元に戻した操作をやり直す（Ctrl+Y・Ctrl+Shift+Z） */
-  | { type: 'redo' };
+  | { type: 'redo' }
+  /** ラン終了画面: いちばんの本番をもう一度見る */
+  | { type: 'replayBest' };
 
 export function createGameState(
   run: RunState,
@@ -623,6 +629,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
     case 'captureCommit':
       return state.run.phase === 'building' ? beginCommit(state, action.seed) : state;
+
+    case 'replayBest': {
+      const replay = state.run.bestReplay;
+      if (state.run.phase === 'building' || !replay) return state;
+      const { board, floor, seed, rules } = replay;
+      const result = simulate({ board, floor, seed, rules });
+      return { ...state, playback: { mode: 'replay', result, finished: false, replay } };
+    }
 
     case 'closePlayback': {
       const pb = state.playback;

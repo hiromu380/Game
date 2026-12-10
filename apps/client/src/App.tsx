@@ -83,6 +83,7 @@ import { LaunchSequence } from './ui/LaunchSequence';
 import { PartTipLayer } from './ui/PartTip';
 import { AchievementToast, useAchievementToasts } from './ui/AchievementToasts';
 import { installUiSounds } from './audio/uiSounds';
+import { ReplayInfo } from './ui/ReplayInfo';
 import { RunEndScreen } from './ui/RunEndScreen';
 import { SelectionPanel } from './ui/SelectionPanel';
 import { CapturePanel, type CaptureUi } from './ui/CapturePanel';
@@ -333,23 +334,39 @@ export function App({ start, onTitle }: Props) {
   useEffect(() => () => setLiveScore(null), []);
 
   // 盤面に渡す表示状態（選択中のマス・配置しようとしているパーツ）
+  // ラン終了画面から、いちばんの本番をもう一度見ているとき（盤面・床・ルールはその本番のもの）
+  const replay = playback?.mode === 'replay' ? playback.replay : null;
   const boardView = useMemo<BoardViewState>(
-    () => ({
-      board: run.board,
-      rules: getCurrentRules(run),
-      floor: getCurrentFloor(run),
-      // 夜シフトの補修工事で使えなくなるマスを、朝・昼のうちから予告表示する
-      upcomingBlocked: (() => {
-        const boss = findBossToShow(run);
-        return boss && !boss.isNow ? boss.entry.blockedCells : [];
-      })(),
-      highlight: selection?.kind === 'cell' ? { x: selection.x, y: selection.y } : null,
-      placing:
-        selection?.kind === 'inventory' ? { partId: selection.partId, dir: selection.dir } : null,
-      shiftKey: `${run.seed}:${run.shiftIndex}`,
-      guideCell: guideStep ? tutorialCell(guideStep) : null,
-    }),
-    [run, selection, guideStep],
+    () =>
+      replay
+        ? {
+            board: replay.board,
+            rules: replay.rules,
+            floor: replay.floor,
+            upcomingBlocked: [],
+            highlight: null,
+            placing: null,
+            shiftKey: `replay:${run.seed}:${replay.shiftIndex}`,
+            guideCell: null,
+          }
+        : {
+            board: run.board,
+            rules: getCurrentRules(run),
+            floor: getCurrentFloor(run),
+            // 夜シフトの補修工事で使えなくなるマスを、朝・昼のうちから予告表示する
+            upcomingBlocked: (() => {
+              const boss = findBossToShow(run);
+              return boss && !boss.isNow ? boss.entry.blockedCells : [];
+            })(),
+            highlight: selection?.kind === 'cell' ? { x: selection.x, y: selection.y } : null,
+            placing:
+              selection?.kind === 'inventory'
+                ? { partId: selection.partId, dir: selection.dir }
+                : null,
+            shiftKey: `${run.seed}:${run.shiftIndex}`,
+            guideCell: guideStep ? tutorialCell(guideStep) : null,
+          },
+    [run, selection, guideStep, replay],
   );
 
   // 盤面に出す文言（言語が変わったら作り直す）
@@ -768,6 +785,10 @@ export function App({ start, onTitle }: Props) {
           onViewRanking={() => setDailyMenu('ranking')}
           onBackToNormal={backToNormal}
           onRetry={newRun}
+          onReplay={() => {
+            setLiveScore(null);
+            dispatch({ type: 'replayBest' });
+          }}
           onOvertime={() => {
             setLiveScore(null);
             dispatch({ type: 'startOvertime' });
@@ -862,7 +883,7 @@ export function App({ start, onTitle }: Props) {
             effectSettings={effectSettings}
             playbackResult={playback?.result ?? null}
             playbackMode={playback?.mode === 'trial' ? 'trial' : 'commit'}
-            quota={getCurrentShift(run).quota}
+            quota={replay ? replay.quota : getCurrentShift(run).quota}
             peakFirst={CAPTURE && capturePeakFirst}
             speed={speed}
             paused={playbackPaused}
@@ -891,58 +912,68 @@ export function App({ start, onTitle }: Props) {
           {state.awaitingServer && <div className="toast">{t('daily.committing')}</div>}
         </div>
         <aside className="layout__side">
-          {fit && <div className="layout__info">{runInfo}</div>}
-          <ControlsPanel
-            playing={playing}
-            compact={compact}
-            inputMode={inputMode}
-            speed={speed}
-            onTrial={() => startPlayback('startTrial')}
-            onCommit={() => requestCommit()}
-            onSpeedChange={setSpeed}
-            forecast={tutorialOn ? null : trialForecast(run, state.lastTrial)}
-            guide={
-              guideStep === 'trial' || guideStep === 'trialAgain'
-                ? 'trial'
-                : guideStep === 'commit'
-                  ? 'commit'
-                  : null
-            }
-          />
-          {/* タブ表示では選択中のパーツの操作をタブの上に出す（何も選んでいなければ出さない） */}
-          {tabbed && selectionPanel}
-          {tabbed && (
-            <div className="tabs" role="tablist">
-              {/* 手持ちを盤面に近い側（左）に置く（ドラッグで戻すときの距離を短くする） */}
-              {(['inventory', 'shop'] as const).map((key) => (
-                <button
-                  key={key}
-                  role="tab"
-                  aria-selected={tab === key}
-                  className={`tabs__tab ${tab === key ? 'is-active' : ''} ${
-                    tab !== key &&
-                    guideStep &&
-                    (key === 'shop') === (guideStep === 'buyGear') &&
-                    tutorialPart(guideStep)
-                      ? 'is-guided'
-                      : ''
-                  }`}
-                  data-drop={key === 'inventory' ? 'inventory' : undefined}
-                  onClick={() => setTab(key)}
-                >
-                  {t(key === 'shop' ? 'shop.title' : 'inventory.title')}
-                </button>
-              ))}
-            </div>
+          {replay ? (
+            <ReplayInfo
+              replay={replay}
+              shiftsPerDay={run.config.shiftsPerDay}
+              onClose={closePlayback}
+            />
+          ) : (
+            <>
+              {fit && <div className="layout__info">{runInfo}</div>}
+              <ControlsPanel
+                playing={playing}
+                compact={compact}
+                inputMode={inputMode}
+                speed={speed}
+                onTrial={() => startPlayback('startTrial')}
+                onCommit={() => requestCommit()}
+                onSpeedChange={setSpeed}
+                forecast={tutorialOn ? null : trialForecast(run, state.lastTrial)}
+                guide={
+                  guideStep === 'trial' || guideStep === 'trialAgain'
+                    ? 'trial'
+                    : guideStep === 'commit'
+                      ? 'commit'
+                      : null
+                }
+              />
+              {/* タブ表示では選択中のパーツの操作をタブの上に出す（何も選んでいなければ出さない） */}
+              {tabbed && selectionPanel}
+              {tabbed && (
+                <div className="tabs" role="tablist">
+                  {/* 手持ちを盤面に近い側（左）に置く（ドラッグで戻すときの距離を短くする） */}
+                  {(['inventory', 'shop'] as const).map((key) => (
+                    <button
+                      key={key}
+                      role="tab"
+                      aria-selected={tab === key}
+                      className={`tabs__tab ${tab === key ? 'is-active' : ''} ${
+                        tab !== key &&
+                        guideStep &&
+                        (key === 'shop') === (guideStep === 'buyGear') &&
+                        tutorialPart(guideStep)
+                          ? 'is-guided'
+                          : ''
+                      }`}
+                      data-drop={key === 'inventory' ? 'inventory' : undefined}
+                      onClick={() => setTab(key)}
+                    >
+                      {t(key === 'shop' ? 'shop.title' : 'inventory.title')}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {(!tabbed || tab === 'inventory') && inventoryPanel}
+              {(!tabbed || tab === 'shop') && shopPanel}
+              {/* PC 版: 右下に工場の掲示板（今日の予定・ロケット・次の解放） */}
+              {fit && <FactoryBoard run={run} meta={state.meta} mode={mode} />}
+              {debugOpen && <DebugPanel run={run} result={state.lastResult} />}
+              {!tabbed && selectionPanel}
+              {/* 売却エリア（盤面のパーツをドラッグして売る）。右の列の下端に固定し、スクロールしても見える */}
+              <SellZone dragging={dragging !== null} refund={sellRefund} />
+            </>
           )}
-          {(!tabbed || tab === 'inventory') && inventoryPanel}
-          {(!tabbed || tab === 'shop') && shopPanel}
-          {/* PC 版: 右下に工場の掲示板（今日の予定・ロケット・次の解放） */}
-          {fit && <FactoryBoard run={run} meta={state.meta} mode={mode} />}
-          {debugOpen && <DebugPanel run={run} result={state.lastResult} />}
-          {!tabbed && selectionPanel}
-          {/* 売却エリア（盤面のパーツをドラッグして売る）。右の列の下端に固定し、スクロールしても見える */}
-          <SellZone dragging={dragging !== null} refund={sellRefund} />
         </aside>
       </main>
     </div>

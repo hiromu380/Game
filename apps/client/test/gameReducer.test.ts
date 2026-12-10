@@ -466,3 +466,44 @@ describe('元に戻す（Ctrl+Z）', () => {
     expect(apply(state, { type: 'undo' })).toBe(state);
   });
 });
+
+describe('ラン終了画面: いちばんの連鎖をもう一度見る', () => {
+  const finished = () => {
+    // スイッチ → 出荷口を置いて本番（1シフト目で終わらせるため、そのあと諦める）
+    let state = apply(
+      createGameState(createRun(1), createInitialMeta()),
+      { type: 'selectInventory', partId: 'switch' },
+      { type: 'clickCell', x: 0, y: 0 },
+      { type: 'selectInventory', partId: 'dock' },
+      { type: 'clickCell', x: 1, y: 0 },
+      { type: 'startCommit' },
+      { type: 'playbackFinished' },
+      { type: 'closePlayback' },
+    );
+    if (state.run.phase === 'building') state = apply(state, { type: 'giveUp' });
+    return state;
+  };
+
+  it('残した本番を同じ結果で再生し、閉じてもランは変わらない', () => {
+    const state = finished();
+    expect(state.run.phase).not.toBe('building');
+    const best = state.run.bestReplay!;
+    expect(best.shiftIndex).toBe(0);
+
+    const replaying = apply(state, { type: 'replayBest' });
+    expect(replaying.playback?.mode).toBe('replay');
+    expect(replaying.playback?.result.stats.chainCount).toBe(best.chainCount);
+    expect(getPersistedRun(replaying)).toBe(state.run);
+
+    const closed = apply(replaying, { type: 'playbackFinished' }, { type: 'closePlayback' });
+    expect(closed.playback).toBeNull();
+    expect(closed.run).toBe(state.run);
+  });
+
+  it('組み立て中・記録がないときは何もしない', () => {
+    const building = createGameState(createRun(1), createInitialMeta());
+    expect(apply(building, { type: 'replayBest' })).toBe(building);
+    const gaveUp = apply(building, { type: 'giveUp' });
+    expect(apply(gaveUp, { type: 'replayBest' })).toBe(gaveUp);
+  });
+});
