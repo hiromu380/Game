@@ -3557,6 +3557,16 @@ a.button.button--primary {
   .run-end .stats--tiles .stats__item--main {
     flex-basis: 100%;
   }
+  /* 「もう一度」などは、ページを下まで見なくても押せるよう、画面の下に留める（左の列の中で） */
+  .run-end__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0;
+    padding: 28px 0 18px;
+    /* 下に留まっている間は、後ろの内容を板の色でぼかして隠す */
+    background: linear-gradient(to bottom, transparent, var(--plate) 45%);
+  }
 }
 
 /* =============================================================================
