@@ -14,6 +14,7 @@ import { contentSecurityPolicy, isAllowedExternalUrl, isAppUrl } from '../src/ma
 import { startSteam } from '../src/main/steam/steamworksAdapter';
 import { unavailableSteam, type SteamAdapter } from '../src/main/steam/types';
 import { FileStore } from '../src/main/storage/fileStore';
+import { isFullscreenShortcut, readWindowState, writeWindowState } from '../src/main/windowState';
 
 const tempDir = () => mkdtemp(join(tmpdir(), 'cf-desktop-'));
 
@@ -256,5 +257,55 @@ describe('Steam アダプター（ライブラリはモック）', () => {
     expect(
       startSteam({ appId: 480, sdkPath: '', restartThroughSteam: true, loadLibrary: load }).kind,
     ).toBe('restarting');
+  });
+});
+
+describe('全画面', () => {
+  it('F11・Alt+Enter だけを切り替えキーにする', () => {
+    const key = (
+      k: string,
+      mods: Partial<{ alt: boolean; control: boolean; meta: boolean }> = {},
+    ) =>
+      isFullscreenShortcut({
+        type: 'keyDown',
+        key: k,
+        alt: false,
+        control: false,
+        meta: false,
+        ...mods,
+      });
+    expect(key('F11')).toBe(true);
+    expect(key('Enter', { alt: true })).toBe(true);
+    expect(key('Enter')).toBe(false);
+    expect(key('Enter', { alt: true, control: true })).toBe(false);
+    expect(
+      isFullscreenShortcut({ type: 'keyUp', key: 'F11', alt: false, control: false, meta: false }),
+    ).toBe(false);
+  });
+
+  it('ウィンドウの状態を保存して読み直せる（なければ・壊れていればウィンドウ表示）', async () => {
+    const dir = await tempDir();
+    expect(await readWindowState(dir)).toEqual({ fullscreen: false });
+    await writeWindowState(dir, { fullscreen: true });
+    expect(await readWindowState(dir)).toEqual({ fullscreen: true });
+    expect(await readdir(join(dir, 'local'))).toEqual(['window.json']);
+  });
+
+  it('IPC: 真偽値のときだけ切り替え、切り替えたあとの状態を返す', async () => {
+    let full = false;
+    const win = { isFullScreen: () => full, setFullScreen: (on: boolean) => (full = on) };
+    const store = { readAll: async () => ({}), write: async () => {} };
+    const handlers = createHandlers({
+      store,
+      steam: unavailableSteam,
+      openExternal: vi.fn(),
+      gameWindow: () => win,
+    });
+    expect(await handlers[IPC_CHANNELS.setFullscreen]!(true)).toBe(true);
+    expect(await handlers[IPC_CHANNELS.setFullscreen]!('no')).toBe(true);
+    expect(await handlers[IPC_CHANNELS.getFullscreen]!()).toBe(true);
+    expect(await handlers[IPC_CHANNELS.setFullscreen]!(false)).toBe(false);
+    const noWindow = createHandlers({ store, steam: unavailableSteam, openExternal: vi.fn() });
+    expect(await noWindow[IPC_CHANNELS.setFullscreen]!(true)).toBe(false);
   });
 });

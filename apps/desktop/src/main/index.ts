@@ -8,7 +8,7 @@
  *   4. IPC を登録してウィンドウを開く
  */
 import { ACHIEVEMENT_IDS } from '@chain-factory/sim';
-import { app, ipcMain, protocol, shell } from 'electron';
+import { app, ipcMain, protocol, shell, type BrowserWindow } from 'electron';
 import { join } from 'node:path';
 import { APP_SCHEME, CONFIG } from './config';
 import { createHandlers, registerHandlers } from './ipc/handlers';
@@ -18,6 +18,7 @@ import { startSteam } from './steam/steamworksAdapter';
 import { unavailableSteam, type SteamAdapter } from './steam/types';
 import { FileStore } from './storage/fileStore';
 import { createGameWindow } from './window';
+import { readWindowState, writeWindowState } from './windowState';
 
 /** Steam のコールバックを処理する間隔（ミリ秒）。Web API チケットの受け取りなどに必要 */
 const STEAM_CALLBACK_INTERVAL_MS = 100;
@@ -37,6 +38,7 @@ const rendererDir = join(appRoot, 'renderer');
 const preloadPath = join(appRoot, 'dist', 'preload.cjs');
 
 let steam: SteamAdapter = unavailableSteam;
+let gameWindow: BrowserWindow | null = null;
 
 const started = startSteam({
   appId: CONFIG.steamAppId,
@@ -49,7 +51,7 @@ if (started.kind === 'restarting') {
   steam = started.steam;
   if (started.kind === 'unavailable') console.warn(`[steam] unavailable: ${started.reason}`);
 
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     const csp = contentSecurityPolicy(CONFIG.apiOrigin);
     protocol.handle(APP_SCHEME, (request) => serveAppFile(rendererDir, request, csp));
 
@@ -64,6 +66,7 @@ if (started.kind === 'restarting') {
         },
         steam,
         openExternal: (url) => shell.openExternal(url),
+        gameWindow: () => gameWindow,
         // 定義済みの実績だけを Steam へ送る（レンダラーが乗っ取られても任意の ID は解除できない）
         achievementIds: new Set(ACHIEVEMENT_IDS),
       }),
@@ -75,7 +78,13 @@ if (started.kind === 'restarting') {
       steam.shutdown();
     });
 
-    createGameWindow(preloadPath);
+    const userData = app.getPath('userData');
+    gameWindow = createGameWindow(preloadPath, await readWindowState(userData), (state) => {
+      writeWindowState(userData, state).catch((error: unknown) =>
+        console.warn('[window] failed to save state', error),
+      );
+    });
+    gameWindow.on('closed', () => (gameWindow = null));
   });
 
   app.on('window-all-closed', () => app.quit());

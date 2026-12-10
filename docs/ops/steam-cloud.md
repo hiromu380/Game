@@ -10,6 +10,7 @@
 | `%APPDATA%\Chain Factory\save\save.json`      | 進行中のラン・メタ進行・実績 | **する** |
 | `%APPDATA%\Chain Factory\save\settings.json`  | 言語・音量・演出の設定       | **する** |
 | `%APPDATA%\Chain Factory\local\identity.json` | オンラインの認証トークン     | しない   |
+| `%APPDATA%\Chain Factory\local\window.json`   | 全画面かどうか（PC ごと）    | しない   |
 
 体験版はフォルダ名が `Chain Factory Demo`（製品版と混ざらないように別にしている）。
 

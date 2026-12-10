@@ -633,5 +633,7 @@
   "family.economy.name": "経済",
   "family.economy.desc": "予算を生む",
   "family.basic.name": "基本",
-  "family.basic.desc": "信号を運ぶ・出荷する"
+  "family.basic.desc": "信号を運ぶ・出荷する",
+  "settings.fullscreen": "全画面表示",
+  "settings.fullscreenHint": "F11 か Alt+Enter でも切り替えられます"
 }

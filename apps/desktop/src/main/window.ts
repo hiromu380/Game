@@ -8,9 +8,16 @@
 import { BrowserWindow, shell } from 'electron';
 import { APP_ORIGIN, CONFIG } from './config';
 import { isAllowedExternalUrl, isAppUrl } from './security';
+import { isFullscreenShortcut, type WindowState } from './windowState';
 
-export function createGameWindow(preloadPath: string): BrowserWindow {
+export function createGameWindow(
+  preloadPath: string,
+  state: WindowState,
+  onStateChange: (state: WindowState) => void,
+): BrowserWindow {
   const win = new BrowserWindow({
+    // 前回が全画面なら全画面で開く（F11・Alt+Enter・設定画面で切り替え）
+    fullscreen: state.fullscreen,
     // Steam Deck（1280×800）でちょうど収まる大きさを既定にする
     width: 1280,
     height: 800,
@@ -29,6 +36,15 @@ export function createGameWindow(preloadPath: string): BrowserWindow {
     },
   });
   win.removeMenu();
+  // メニューを外すと F11 が効かなくなるので、自分で切り替える
+  win.webContents.on('before-input-event', (event, input) => {
+    if (!isFullscreenShortcut(input)) return;
+    event.preventDefault();
+    win.setFullScreen(!win.isFullScreen());
+  });
+  const save = () => onStateChange({ fullscreen: win.isFullScreen() });
+  win.on('enter-full-screen', save);
+  win.on('leave-full-screen', save);
   win.once('ready-to-show', () => win.show());
 
   win.webContents.on('will-navigate', (event, url) => {

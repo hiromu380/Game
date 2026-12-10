@@ -1,7 +1,9 @@
 /**
- * 設定画面（モーダル）: 言語・演出の強さ・画面の揺れ・音量
+ * 設定画面（モーダル）: 言語・全画面・演出の強さ・画面の揺れ・音量
  */
+import { useEffect, useState } from 'react';
 import type { EffectStrength } from '../config/effects';
+import { getPlatform } from '../platform';
 import { useI18n, type Lang } from '../i18n';
 import { useSettings } from './SettingsContext';
 
@@ -105,6 +107,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         </label>
         <p className="panel__hint">{t('settings.bgmHint')}</p>
 
+        <FullscreenRow />
+
         <div className="settings__row">
           <span>{t('settings.tutorial')}</span>
           <button
@@ -124,5 +128,39 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * 全画面の切り替え（ユーザー設定には保存しない。デスクトップ版はメインプロセスがウィンドウの状態として覚える）
+ * 状態はプラットフォームに問い合わせる（Web 版はブラウザの全画面の変化も追う）
+ */
+function FullscreenRow() {
+  const { t } = useI18n();
+  const platform = getPlatform();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const sync = () => void platform.getFullscreen().then((value) => alive && setOn(value));
+    sync();
+    document.addEventListener('fullscreenchange', sync);
+    return () => {
+      alive = false;
+      document.removeEventListener('fullscreenchange', sync);
+    };
+  }, [platform]);
+  if (!platform.canFullscreen()) return null;
+  return (
+    <>
+      <label className="settings__row">
+        <span>{t('settings.fullscreen')}</span>
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={(e) => void platform.setFullscreen(e.target.checked).then(setOn)}
+        />
+      </label>
+      {platform.kind === 'desktop' && <p className="panel__hint">{t('settings.fullscreenHint')}</p>}
+    </>
   );
 }

@@ -633,5 +633,7 @@
   "family.economy.name": "Economy",
   "family.economy.desc": "Earn budget",
   "family.basic.name": "Basics",
-  "family.basic.desc": "Carry and ship signals"
+  "family.basic.desc": "Carry and ship signals",
+  "settings.fullscreen": "Fullscreen",
+  "settings.fullscreenHint": "You can also press F11 or Alt+Enter"
 }

@@ -22,6 +22,22 @@ export interface Platform {
   showKeyboard(rect: ScreenRect): Promise<boolean>;
   /** 同じ PC の体験版のセーブ（デスクトップの製品版だけ。ほかは null） */
   readDemoSave(): Promise<string | null>;
+  /** 全画面にできるか（Web 版はブラウザが Fullscreen API に対応していれば） */
+  canFullscreen(): boolean;
+  getFullscreen(): Promise<boolean>;
+  /** 全画面にする・戻す。切り替えたあとの状態を返す */
+  setFullscreen(on: boolean): Promise<boolean>;
+}
+
+/** Web 版の全画面（ページ全体を Fullscreen API で全画面にする） */
+async function setWebFullscreen(on: boolean): Promise<boolean> {
+  try {
+    if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+    if (!on && document.fullscreenElement) await document.exitFullscreen();
+  } catch {
+    // ユーザー操作の外から呼ばれた・ブラウザが拒否した → 何もしない
+  }
+  return document.fullscreenElement !== null;
 }
 
 const webPlatform: Platform = {
@@ -38,6 +54,9 @@ const webPlatform: Platform = {
   },
   showKeyboard: async () => false,
   readDemoSave: async () => null,
+  canFullscreen: () => typeof document !== 'undefined' && document.fullscreenEnabled === true,
+  getFullscreen: async () => document.fullscreenElement !== null,
+  setFullscreen: setWebFullscreen,
 };
 
 function desktopPlatform(): Platform | null {
@@ -55,6 +74,9 @@ function desktopPlatform(): Platform | null {
     openExternal: (url) => bridge.openExternal(url),
     showKeyboard: (rect) => bridge.showKeyboard(rect),
     readDemoSave: () => (EDITION === 'demo' ? Promise.resolve(null) : bridge.readDemoSave()),
+    canFullscreen: () => true,
+    getFullscreen: () => bridge.getFullscreen(),
+    setFullscreen: (on) => bridge.setFullscreen(on),
   };
 }
 

@@ -198,6 +198,8 @@ docs/
 | `steam:openStore`         | なし                                             | `void`                                                             | オーバーレイ → 使えなければ既定のブラウザ                           |
 | `steam:showKeyboard`      | 入力欄の位置（整数4つ）                          | `boolean`                                                          | Steam Deck のときだけ                                               |
 | `shell:openExternal`      | `url`（許可リストのドメインのみ）                | `void`                                                             | X の投稿画面・ストア・規約ページ                                    |
+| `window:getFullscreen`    | なし                                             | `boolean`                                                          |                                                                     |
+| `window:setFullscreen`    | `on`（真偽値のみ）                               | `boolean`（切り替えたあとの状態）                                  | 設定画面から。F11・Alt+Enter はメインプロセスで直接切り替える       |
 
 - 保存のキーは `save` / `settings` / `identity` の3つ。`identity`（認証トークン）は Auto-Cloud の対象外のファイル名にする
 - クライアントの保存処理は同期的に読めるよう、起動時にすべて読み込んでメモリに持ち、書き込みだけを IPC で送る
