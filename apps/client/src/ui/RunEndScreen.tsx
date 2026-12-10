@@ -230,7 +230,7 @@ export function RunEndScreen(props: Props) {
           </section>
         )}
         {mode.kind === 'normal' && EDITION_CONFIG.metaProgression && (
-          <MetaPanel meta={meta} unlocks={unlocks} />
+          <MetaPanel meta={meta} unlocks={unlocks} collapse />
         )}
         {EDITION_CONFIG.achievements && <AchievementList progress={props.achievements} />}
         {mode.kind === 'normal' && <StoreLink />}

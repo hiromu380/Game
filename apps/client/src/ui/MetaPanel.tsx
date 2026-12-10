@@ -21,6 +21,8 @@ interface Props {
   meta: MetaProgress;
   /** 直前のランで新しく解放されたもの */
   unlocks: Unlock[];
+  /** 近い目標だけを見せ、残りをたたむ（ラン終了画面。コレクションではすべて見せる） */
+  collapse?: boolean;
 }
 
 /** 解放条件の文言（パーツ一覧でも使う） */
@@ -123,11 +125,11 @@ function goalRows(meta: MetaProgress): GoalInfo[] {
 /** 盤面の一辺の長さ（工場拡張の段階から） */
 export const boardSizeAt = (level: number) => BALANCE.board.width + level;
 
-export function MetaPanel({ meta, unlocks }: Props) {
+export function MetaPanel({ meta, unlocks, collapse = false }: Props) {
   const { t, formatScore } = useI18n();
   const goals = goalRows(meta);
   // 近い目標（未解放のうち達成度の高い順）だけを先に見せ、残りと解放済みはたたむ
-  const near = goals.filter((g) => !g.done).slice(0, LAYOUT.runEndGoalCount);
+  const near = collapse ? goals.filter((g) => !g.done).slice(0, LAYOUT.runEndGoalCount) : goals;
   const rest = goals.filter((g) => !near.includes(g));
   const renderGoal = (g: GoalInfo) => (
     <GoalRow
