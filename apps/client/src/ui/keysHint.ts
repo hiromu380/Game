@@ -15,6 +15,7 @@ export type KeysHintId =
   | 'sell'
   | 'deselect'
   | 'panels'
+  | 'reroll'
   | 'trial'
   | 'commit'
   | 'undo'
@@ -34,6 +35,7 @@ const ITEMS: { id: KeysHintId; actions: ControlAction[]; join: string }[] = [
   { id: 'sell', actions: [], join: '' },
   { id: 'deselect', actions: ['cancel'], join: '' },
   { id: 'panels', actions: ['shop', 'inventory'], join: ' / ' },
+  { id: 'reroll', actions: ['reroll'], join: '' },
   { id: 'trial', actions: ['trial'], join: '' },
   { id: 'commit', actions: ['commit'], join: '' },
   { id: 'undo', actions: ['undo'], join: '' },

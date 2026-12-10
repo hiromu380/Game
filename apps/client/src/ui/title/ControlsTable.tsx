@@ -17,6 +17,7 @@ type RowId =
   | 'move'
   | 'sell'
   | 'pick'
+  | 'reroll'
   | 'trial'
   | 'commit'
   | 'skip'
@@ -55,6 +56,7 @@ const ROWS: Row[] = [
     keys: [{ text: '1〜9' }, { action: 'shop' }, { action: 'inventory' }],
     pad: [{ action: 'shop' }, { action: 'inventory' }],
   },
+  { id: 'reroll', mouse: 'button', keys: [{ action: 'reroll' }], pad: [{ action: 'reroll' }] },
   { id: 'trial', mouse: 'button', keys: [{ action: 'trial' }], pad: [{ action: 'trial' }] },
   { id: 'commit', mouse: 'button', keys: [{ action: 'commit' }], pad: [{ action: 'commit' }] },
   { id: 'skip', mouse: null, keys: [{ action: 'confirm' }], pad: [{ action: 'confirm' }] },

@@ -31,11 +31,12 @@ describe('キー割り当ての上書き', () => {
   });
 
   it('今の割り当てを入れ替えると、入力とキー表示が新しい割り当てになる', () => {
-    setKeyOverrides({ trial: 'g' });
-    expect(actionOfKey('g')).toBe('trial');
-    expect(keyCapLabel('trial', 'keys')).toBe('G');
+    setKeyOverrides({ trial: 'k' });
+    expect(actionOfKey('k')).toBe('trial');
+    expect(keyCapLabel('trial', 'keys')).toBe('K');
     setKeyOverrides({});
-    expect(actionOfKey('g')).toBeNull();
+    expect(actionOfKey('k')).toBeNull();
+    expect(actionOfKey('g')).toBe('reroll');
     expect(keyCapLabel('trial', 'keys')).toBe('T');
   });
 });

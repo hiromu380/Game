@@ -3,7 +3,8 @@
  *
  * - キーは KeyboardEvent.key（小文字にして比べる）
  * - コントローラーは Gamepad API の標準配置（standard mapping）のボタン番号。
- *   Steam Deck・Xbox 系: 0=A 1=B 2=X 3=Y 4=LB 5=RB 8=Back 9=Start 12〜15=十字キー（上下左右）
+ *   Steam Deck・Xbox 系: 0=A 1=B 2=X 3=Y 4=LB 5=RB 8=Back 9=Start 10=左スティック押し込み
+ *   11=右スティック押し込み 12〜15=十字キー（上下左右）
  *   Steam Input が Deck の操作をこの配置で渡す（要確認: 実機）
  */
 
@@ -29,7 +30,9 @@ export type ControlAction =
   /** メニューへ（ヘッダーのボタン: 諦める・デイリー・設定。コントローラーの Back） */
   | 'menu'
   /** 盤面の操作を元に戻す（キーボードは Ctrl+Z で別に受ける: App.tsx） */
-  | 'undo';
+  | 'undo'
+  /** ショップの品ぞろえを引き直す（有料） */
+  | 'reroll';
 
 export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   up: ['arrowup', 'w'],
@@ -46,6 +49,7 @@ export const KEY_BINDINGS: Record<ControlAction, readonly string[]> = {
   inventory: ['e'],
   menu: ['m'],
   undo: [],
+  reroll: ['g'],
 };
 
 /** 設定でキーを変えられる操作（キー割り当ての画面に並べる順。元に戻すは Ctrl+Z で固定） */
@@ -62,6 +66,7 @@ export const REBINDABLE_ACTIONS: readonly ControlAction[] = [
   'commit',
   'shop',
   'inventory',
+  'reroll',
   'menu',
 ];
 
@@ -83,6 +88,7 @@ export const GAMEPAD_BUTTONS: Record<ControlAction, readonly number[]> = {
   inventory: [5],
   menu: [8],
   undo: [7],
+  reroll: [11],
 };
 
 /** コントローラーのボタンの表示名（ボタンの横に出すキー表示: ui/KeyCap.tsx） */
@@ -97,6 +103,8 @@ export const GAMEPAD_BUTTON_LABELS: Record<number, string> = {
   7: 'RT',
   8: 'Back',
   9: 'Start',
+  10: 'LS',
+  11: 'RS',
 };
 
 /** キーの表示名（1文字のキーは大文字にして出す） */

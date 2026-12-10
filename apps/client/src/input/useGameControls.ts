@@ -31,6 +31,8 @@ export interface GameControlOptions {
   onTrial: () => void;
   onCommit: () => void;
   onUndo: () => void;
+  /** ショップの品ぞろえを引き直す */
+  onReroll: () => void;
   onClosePlayback: () => void;
   /** 再生中の演出を飛ばす（決定ボタン） */
   onSkipPlayback: () => void;
@@ -186,6 +188,9 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
             return true;
           case 'undo':
             o.onUndo();
+            return true;
+          case 'reroll':
+            o.onReroll();
             return true;
           case 'shop':
           case 'inventory':

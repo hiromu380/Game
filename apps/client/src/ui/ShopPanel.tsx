@@ -66,6 +66,7 @@ export function ShopPanel(props: Props) {
         >
           <UiIcon name="reroll" size={16} />
           {rerollCost === null ? t('shop.rerollDisabled') : t('shop.reroll', { cost: rerollCost })}
+          <KeyCap action="reroll" />
         </button>
       </div>
       {/* 品ぞろえが変わったら（リロール・新しいシフト）、並び直す演出のために作り直す */}
