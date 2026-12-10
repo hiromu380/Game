@@ -1949,6 +1949,26 @@ a.button.button--primary {
   padding-left: 0;
 }
 
+/*
+ * 大きな画面（WQHD 2560×1440・4K を等倍で使うとき）: 文字やボタンが小さく、右の列の下が空くので、
+ * 盤面以外（ヘッダー・遠景・右の列）を拡大する。盤面は画面の高さに合わせて自分で大きくなる。
+ * zoom は位置の計算（getBoundingClientRect）にも反映される（Chrome 128 以降の標準の zoom）
+ */
+@media (orientation: landscape) and (min-width: 2200px) and (min-height: 1250px) {
+  .app--fit .app-header,
+  .app--fit .workshop,
+  .app--fit .layout__side {
+    zoom: 1.25;
+  }
+}
+@media (orientation: landscape) and (min-width: 3200px) and (min-height: 1800px) {
+  .app--fit .app-header,
+  .app--fit .workshop,
+  .app--fit .layout__side {
+    zoom: 1.6;
+  }
+}
+
 /* ---- 横長で高さが低い画面（Steam Deck 1280×800 など。config/layout.ts の shortQuery） ----
    上に加えて見出しなどを詰める（ショップ・手持ちはタブで切り替える） */
 .app--short .layout__side {
