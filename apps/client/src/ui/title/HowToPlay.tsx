@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { MASCOT_ASSETS, PART_ASSETS, ROCKET_ASSETS } from '../../assets/manifest';
 import { useI18n } from '../../i18n';
+import { ControlsTable } from './ControlsTable';
 
 const PAGES = [
   { key: 'goal', image: ROCKET_ASSETS.stages[ROCKET_ASSETS.stages.length - 1]! },
@@ -26,13 +27,22 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
         <div className="how-to__page">
           <img className="how-to__image" src={page.image} alt="" width={72} height={72} />
           <h3>{t(`howTo.${page.key}.title`)}</h3>
-          <ul className="how-to__body">
-            {t(`howTo.${page.key}.body`)
-              .split('\n')
-              .map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-          </ul>
+          {page.key === 'controls' ? (
+            <>
+              <div className="controls-table__scroll">
+                <ControlsTable />
+              </div>
+              <p className="how-to__note">{t('howTo.controls.note')}</p>
+            </>
+          ) : (
+            <ul className="how-to__body">
+              {t(`howTo.${page.key}.body`)
+                .split('\n')
+                .map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+            </ul>
+          )}
         </div>
         <div className="how-to__dots" aria-hidden="true">
           {PAGES.map((p, i) => (

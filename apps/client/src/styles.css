@@ -2528,6 +2528,64 @@ a.button.button--primary {
 .how-to .button-row > button {
   flex: 1;
 }
+/* 操作の表（ui/title/ControlsTable.tsx）: 狭い画面では横にスクロール */
+.controls-table__scroll {
+  overflow-x: auto;
+}
+.controls-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  text-align: left;
+}
+.controls-table th,
+.controls-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  vertical-align: middle;
+}
+.controls-table thead th,
+.controls-table td:nth-child(3),
+.controls-table td:nth-child(4) {
+  white-space: nowrap;
+}
+.controls-table thead th {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.controls-table tbody th {
+  white-space: nowrap;
+  font-weight: 700;
+}
+.controls-table td {
+  color: var(--muted);
+}
+.controls-table__key {
+  display: inline-block;
+  min-width: 1.8em;
+  margin: 1px 4px 1px 0;
+  padding: 0 6px;
+  border: 1px solid var(--text);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+.controls-table__key.is-pad {
+  border-radius: 999px;
+}
+.how-to__note {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: left;
+}
 
 /* ---- タイトル画面の背景（ui/title/TitleBackdrop.tsx） ---- */
 .title-backdrop {
@@ -3365,6 +3423,10 @@ a.button.button--primary {
   }
   .modal__body.panel.day-event {
     width: min(580px, 100%);
+  }
+  /* 遊び方は操作の表（4列）が入るので広げる */
+  .modal__body.panel.how-to {
+    width: min(760px, 100%);
   }
   .modal__body > .commit-confirm__head > .panel__title {
     font-size: 1.25rem;
