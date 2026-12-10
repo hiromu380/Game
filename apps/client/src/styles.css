@@ -2124,6 +2124,23 @@ a.button.button--primary {
 .app--short .workshop__bolt {
   width: 44px;
 }
+/* 少し低い PC の画面（1600×900 など）: 遠景を低くし、夜の予告の小話を省いて、ショップ・手持ちの棚を画面に収める */
+@media (orientation: landscape) and (max-height: 960px) {
+  .app--fit .workshop {
+    height: 84px;
+  }
+  .app--fit .workshop__gantry {
+    transform: scale(0.55);
+    transform-origin: bottom;
+  }
+  .app--fit .workshop__bolt {
+    width: 44px;
+  }
+  .app--fit .workshop__status,
+  .app--fit .boss-notice__story {
+    display: none;
+  }
+}
 .app--short .sell-zone:not(.is-active) {
   display: none;
 }
