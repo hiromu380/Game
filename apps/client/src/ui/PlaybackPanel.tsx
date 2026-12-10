@@ -15,6 +15,7 @@ import type { Playback } from '../state/gameReducer';
 import { summarizeBreaks } from '../playback/breaks';
 import { getRocketProgress, ROCKET_PARTS } from '../state/rocket';
 import { destinationName } from './RocketProgress';
+import { MASCOT_ASSETS } from '../assets/manifest';
 
 interface Props {
   playback: Playback;
@@ -43,8 +44,18 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
   return (
     <div className="playback-panel">
       <h2>{playback.mode === 'trial' ? t('playback.trialTitle') : t('playback.commitTitle')}</h2>
-      <div className={`playback-panel__verdict ${met ? 'is-met' : 'is-missed'}`}>
-        {met ? t('playback.quotaMet') : t('playback.quotaMissed')}
+      {/* 判定の横にボルトの顔: 達成なら喜び、本番で届かなければしょんぼり、試運転で届かなければ驚き */}
+      <div className="playback-panel__verdict-row">
+        <img
+          className="playback-panel__bolt"
+          src={MASCOT_ASSETS[met ? 'happy' : playback.mode === 'commit' ? 'fail' : 'surprised']}
+          alt=""
+          width={56}
+          height={56}
+        />
+        <div className={`playback-panel__verdict ${met ? 'is-met' : 'is-missed'}`}>
+          {met ? t('playback.quotaMet') : t('playback.quotaMissed')}
+        </div>
       </div>
       <RocketLine playback={playback} run={run} />
       {/* 1つの数字 = 1枚の札（PC では横に並べ、出荷量だけ大きく出す。dl の中の div は数字ごとのまとまり） */}

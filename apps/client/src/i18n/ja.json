@@ -27,6 +27,8 @@
   "playback.trialTitle": "試運転の結果",
   "playback.commitTitle": "シフト結果",
   "playback.playing": "稼働中…",
+  "playback.startCommit": "稼働開始！",
+  "playback.startTrial": "試運転",
   "playback.score": "出荷量",
   "playback.quota": "ノルマ",
   "playback.chain": "連鎖数",

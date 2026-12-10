@@ -320,25 +320,77 @@ export class EffectsLayer {
     this.addShake(EFFECTS_CONFIG.shake.perDigit * 3);
   }
 
-  /** ノルマを超えた瞬間: 画面の上を帯が走る */
+  /**
+   * 再生の始まりの掛け声（「稼働開始！」「試運転」）: 盤面の真ん中に大きく出て、すぐ消える。
+   * 溜めの間に出すので、連鎖の見せ場とは重ならない。演出の強さ「弱」では溜めごと出ない
+   */
+  callout(label: string, durationMs: number): void {
+    const { width, height } = this.getScreenSize();
+    const text = new Text({
+      text: label,
+      style: {
+        fill: BOARD_THEME.hazardYellow,
+        fontSize: 64,
+        fontWeight: '900',
+        letterSpacing: 4,
+        stroke: { color: 0x000000, width: 10 },
+      },
+    });
+    text.anchor.set(0.5);
+    text.position.set(width / 2, height / 2);
+    this.screenLayer.addChild(text);
+    // 溜めより少し長く見せる（読める長さ）
+    const duration = Math.max(durationMs * 1.6, 520);
+    this.tweens.add({
+      duration,
+      onUpdate: (t) => {
+        // 大きく飛び込んで止まり、上へ抜けて消える
+        const s = t < 0.2 ? 1.6 - 0.6 * easeOutCubic(t / 0.2) : 1;
+        text.scale.set(s);
+        text.alpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+        text.y = height / 2 - (t > 0.7 ? 30 * ((t - 0.7) / 0.3) : 0);
+      },
+      onComplete: () => text.destroy(),
+    });
+  }
+
+  /** ノルマを超えた瞬間: 画面の上を帯が走り、ボルトが喜んで飛び出す */
   quotaCross(): void {
     const { width } = this.getScreenSize();
     const band = new Container();
-    const h = 44;
-    band.addChild(new Graphics().rect(0, 0, width, h).fill({ color: 0x000000, alpha: 0.7 }));
+    const h = 60;
+    band.addChild(
+      new Graphics()
+        .rect(0, 0, width, h)
+        .fill({ color: 0x000000, alpha: 0.75 })
+        .rect(0, 0, width, 4)
+        .fill(BOARD_THEME.shipText)
+        .rect(0, h - 4, width, 4)
+        .fill(BOARD_THEME.shipText),
+    );
     const text = new Text({
       text: this.labels.quotaCross(),
-      style: { fill: BOARD_THEME.shipText, fontSize: 26, fontWeight: '900' },
+      style: { fill: BOARD_THEME.shipText, fontSize: 30, fontWeight: '900' },
     });
     text.anchor.set(0.5);
     text.position.set(width / 2, h / 2);
-    band.addChild(text);
+    const bolt = new Sprite(this.mascotTexture);
+    bolt.anchor.set(0.5, 0.65);
+    bolt.width = 84;
+    bolt.height = 84;
+    const boltX = width / 2 - text.width / 2 - 56;
+    bolt.position.set(boltX, h);
+    band.addChild(text, bolt);
     band.position.set(0, 140);
     this.screenLayer.addChild(band);
     this.tweens.add({
       duration: 1100,
       onUpdate: (t) => {
         band.alpha = t < 0.15 ? t / 0.15 : t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
+        // ボルトは下から跳ね上がって、小さく弾む
+        const jump = t < 0.25 ? easeOutCubic(t / 0.25) : 1;
+        bolt.y = h + 30 * (1 - jump) - 6 * Math.abs(Math.sin(t * Math.PI * 4)) * jump;
+        bolt.rotation = -0.12 + 0.12 * Math.sin(t * Math.PI * 6);
         text.scale.set(
           t < 0.15 ? 0.6 + (t / 0.15) * 0.5 : 1.1 - 0.1 * Math.min(1, (t - 0.15) / 0.2),
         );

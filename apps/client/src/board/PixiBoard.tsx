@@ -23,6 +23,8 @@ interface Props {
   playbackResult: SimResult | null;
   /** 再生中のシフトのノルマ（超えた瞬間を見せる） */
   quota: number | null;
+  /** 再生する結果が本番か試運転か（始まりの掛け声を変える） */
+  playbackMode?: 'trial' | 'commit';
   /** 撮影モードの「ピークから再生」（ピークの少し前まで早送りしてから再生する） */
   peakFirst?: boolean;
   speed: PlaybackSpeed;
@@ -75,6 +77,7 @@ export function PixiBoard(props: Props) {
       formatScore: (value) => labels().formatScore(value),
       formatCompact: (value) => labels().formatCompact(value),
       getQuotaCrossLabel: () => labels().getQuotaCrossLabel(),
+      getStartCallout: (mode) => labels().getStartCallout(mode),
       getFloorShort: (tile, params) => labels().getFloorShort(tile, params),
       getFloorDescription: (cell, params) => labels().getFloorDescription(cell, params),
       playSound: (key, semitones) => audio.play(key, semitones),
@@ -135,6 +138,7 @@ export function PixiBoard(props: Props) {
       },
       quotaRef.current,
       callbacksRef.current.peakFirst ?? false,
+      callbacksRef.current.playbackMode ?? 'commit',
     );
   }, [renderer, playbackResult]);
 

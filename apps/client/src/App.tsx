@@ -308,6 +308,8 @@ export function App({ start, onTitle }: Props) {
       formatChain: (count) => t('playback.chainCounter', { count }),
       getCutInTitle: () => t('playback.cutIn'),
       getQuotaCrossLabel: () => t('playback.quotaCross'),
+      getStartCallout: (mode) =>
+        t(mode === 'trial' ? 'playback.startTrial' : 'playback.startCommit'),
       getFloorShort: (tile, params) => t(`floor.${tile}.short`, floorAmounts(params)),
       getFloorDescription: (cell, params) =>
         t('floor.tooltip', {
@@ -675,6 +677,7 @@ export function App({ start, onTitle }: Props) {
             labels={boardLabels}
             effectSettings={effectSettings}
             playbackResult={playback?.result ?? null}
+            playbackMode={playback?.mode === 'trial' ? 'trial' : 'commit'}
             quota={getCurrentShift(run).quota}
             peakFirst={CAPTURE && capturePeakFirst}
             speed={speed}

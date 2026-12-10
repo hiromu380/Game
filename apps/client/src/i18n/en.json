@@ -27,6 +27,8 @@
   "playback.trialTitle": "Test run result",
   "playback.commitTitle": "Shift result",
   "playback.playing": "Running…",
+  "playback.startCommit": "Shift start!",
+  "playback.startTrial": "Test run",
   "playback.score": "Shipped",
   "playback.quota": "Quota",
   "playback.chain": "Chain",

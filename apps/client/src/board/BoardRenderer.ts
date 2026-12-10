@@ -26,7 +26,14 @@ import {
   type SimResult,
   type VanishReason,
 } from '@chain-factory/sim';
-import { Application, Container, Graphics, Text, type FederatedPointerEvent } from 'pixi.js';
+import {
+  Application,
+  Container,
+  Graphics,
+  Text,
+  type FederatedPointerEvent,
+  type Texture,
+} from 'pixi.js';
 // CSP で eval を禁止している（apps/client/public/_headers）ため、PixiJS に eval を使わない
 // シェーダー処理を読み込ませる。これがないと本番配信で盤面が描けない
 import 'pixi.js/unsafe-eval';
@@ -65,6 +72,7 @@ import { createKeyLight, createVignette } from './lighting';
 import { AmbientLife } from './ambient';
 import {
   loadBoardTextures,
+  loadMascotTexture,
   loadPartTextures,
   type BoardTextures,
   type PartTextures,
@@ -119,6 +127,8 @@ export interface BoardLabels {
   formatCompact: (value: Score) => string;
   /** ノルマを超えた瞬間の帯の文言 */
   getQuotaCrossLabel: () => string;
+  /** 再生の始まりの掛け声（本番: 稼働開始！ / 試運転） */
+  getStartCallout: (mode: 'trial' | 'commit') => string;
   /** 床タイルの短い表記（マスの左上・演出。例: ×2・+3） */
   getFloorShort: (tile: FloorTileId, params: FloorParams) => string;
   /** 床の説明（ホバー時。ボーナス床・出来事の床は期間も） */
@@ -241,11 +251,14 @@ export class BoardRenderer {
   private lastResult: SimResult | null = null;
   private callbacks: PlaybackCallbacks | null = null;
   private speed: PlaybackSpeed = 1;
+  /** 再生中の結果が本番か試運転か（掛け声を変える） */
+  private playMode: 'trial' | 'commit' = 'commit';
 
   private constructor(
     app: Application,
     textures: PartTextures,
     boardTextures: BoardTextures,
+    mascotTexture: Texture,
     options: BoardRendererOptions,
   ) {
     this.app = app;
@@ -262,7 +275,7 @@ export class BoardRenderer {
     this.tooltipLayer.addChild(this.tooltipBg, this.tooltipLabel);
     this.effects = new EffectsLayer(
       this.tweens,
-      textures.junkbot,
+      mascotTexture,
       {
         chain: options.formatChain,
         cutInTitle: options.getCutInTitle,
@@ -388,7 +401,7 @@ export class BoardRenderer {
   /** PixiJS の初期化と画像の読み込みは非同期のため、生成はこの関数で行う */
   static async create(parent: HTMLElement, options: BoardRendererOptions): Promise<BoardRenderer> {
     const app = new Application();
-    const [, textures, boardTextures] = await Promise.all([
+    const [, textures, boardTextures, mascot] = await Promise.all([
       app.init({
         width: INITIAL_BOARD_PIXEL_SIZE.width,
         height: INITIAL_BOARD_PIXEL_SIZE.height,
@@ -399,10 +412,11 @@ export class BoardRenderer {
       }),
       loadPartTextures(PART_DISPLAY_SIZE),
       loadBoardTextures(),
+      loadMascotTexture(96),
     ]);
     app.canvas.classList.add('board-canvas');
     parent.appendChild(app.canvas);
-    return new BoardRenderer(app, textures, boardTextures, options);
+    return new BoardRenderer(app, textures, boardTextures, mascot, options);
   }
 
   destroy(): void {
@@ -762,8 +776,10 @@ export class BoardRenderer {
     callbacks: PlaybackCallbacks,
     quota: number | null = null,
     peakFirst = false,
+    mode: 'trial' | 'commit' = 'commit',
   ): void {
     this.clearPlayback();
+    this.playMode = mode;
     this.status.resetPips();
     this.status.clearBreaks();
     this.lastResult = result;
@@ -910,6 +926,8 @@ export class BoardRenderer {
             switches.push({ x: i % board.width, y: Math.floor(i / board.width) });
         });
         this.effects.windup(switches, cue.durationMs / rate);
+        // 掛け声（本番は「稼働開始！」、試運転は「試運転」）
+        this.effects.callout(this.options.getStartCallout(this.playMode), cue.durationMs / rate);
         break;
       }
       case 'note':

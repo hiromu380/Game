@@ -7,7 +7,7 @@
  */
 import { PART_IDS, type PartId } from '@chain-factory/sim';
 import { CanvasSource, Texture } from 'pixi.js';
-import { BOARD_ASSETS, PART_ASSETS } from '../assets/manifest';
+import { BOARD_ASSETS, MASCOT_ASSETS, PART_ASSETS } from '../assets/manifest';
 import { BOARD_PADDING, CELL_SIZE } from './layout';
 
 export type PartTextures = Record<PartId, Texture>;
@@ -66,4 +66,9 @@ export async function loadPartTextures(displaySize: number): Promise<PartTexture
     PART_IDS.map(async (id) => [id, await rasterize(PART_ASSETS[id].src, pixelSize)] as const),
   );
   return Object.fromEntries(entries) as PartTextures;
+}
+
+/** 演出に出すボルトの顔（喜び）。表示上の大きさ size で読み込む */
+export async function loadMascotTexture(size: number): Promise<Texture> {
+  return rasterize(MASCOT_ASSETS.happy, size, density());
 }

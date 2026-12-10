@@ -3337,3 +3337,39 @@ a.button.button--primary {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 }
+
+/* 結果パネル: 下から弾んで出てくる。判定は少し遅れて大きく押し出す */
+.playback-panel:has(.playback-panel__verdict-row) {
+  animation: result-panel-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.playback-panel__verdict-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.playback-panel__verdict-row .playback-panel__verdict {
+  animation: verdict-pop 0.4s 0.12s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.playback-panel__bolt {
+  animation: verdict-pop 0.4s 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes result-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes verdict-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playback-panel:has(.playback-panel__verdict-row),
+  .playback-panel__verdict-row .playback-panel__verdict,
+  .playback-panel__bolt {
+    animation: none;
+  }
+}
