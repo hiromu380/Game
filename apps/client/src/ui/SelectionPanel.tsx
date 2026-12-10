@@ -9,7 +9,7 @@ import { useI18n } from '../i18n';
 import type { Selection } from '../state/gameReducer';
 import { describePart } from './partText';
 import { PartIcon } from './PartIcon';
-import { KeyCap } from './KeyCap';
+import { KeyCap, KeyCapText } from './KeyCap';
 import { UiIcon } from './UiIcon';
 
 interface Props {
@@ -75,6 +75,7 @@ export function SelectionPanel({
         <button className="button--ghost" disabled={disabled || !sellable} onClick={onSell}>
           {sellable && <UiIcon name="sell" />}
           {sellable ? t('selection.sell', { refund }) : t('selection.cannotSell')}
+          {sellable && <KeyCapText label="Del" />}
         </button>
       </div>
     </section>

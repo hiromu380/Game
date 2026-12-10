@@ -12,6 +12,7 @@ export type KeysHintId =
   | 'place'
   | 'rotate'
   | 'pickUp'
+  | 'sell'
   | 'deselect'
   | 'panels'
   | 'trial'
@@ -30,6 +31,7 @@ const ITEMS: { id: KeysHintId; actions: ControlAction[]; join: string }[] = [
   { id: 'place', actions: ['confirm'], join: '' },
   { id: 'rotate', actions: ['rotate'], join: '' },
   { id: 'pickUp', actions: ['pickUp'], join: '' },
+  { id: 'sell', actions: [], join: '' },
   { id: 'deselect', actions: ['cancel'], join: '' },
   { id: 'panels', actions: ['shop', 'inventory'], join: ' / ' },
   { id: 'trial', actions: ['trial'], join: '' },
@@ -39,9 +41,11 @@ const ITEMS: { id: KeysHintId; actions: ControlAction[]; join: string }[] = [
 ];
 
 export function keysHintItems(mode: 'keys' | 'gamepad', bindings: KeyBindings): KeysHintItem[] {
-  return ITEMS.flatMap(({ id, actions, join }) => {
+  return ITEMS.flatMap(({ id, actions, join }): KeysHintItem[] => {
     // 元に戻すはキーボードでは Ctrl+Z 固定（割り当ての表にない）
     if (id === 'undo' && mode === 'keys') return [{ id, keys: 'Ctrl+Z' }];
+    // 売るはキーボードだけ（Delete 固定。コントローラーは選択の欄の「売却」ボタン）
+    if (id === 'sell') return mode === 'keys' ? [{ id, keys: 'Del' }] : [];
     // コントローラーの方向は十字キー（ボタンの名前の表にない。操作説明の表と同じ記号）
     if (id === 'move' && mode === 'gamepad') return [{ id, keys: '✚' }];
     const labels = actions.map((a) => keyCapLabel(a, mode, bindings));

@@ -329,6 +329,21 @@ export function App({ start, onTitle }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Delete: 選んでいる盤面のパーツを売る（キーボードで売る手段。マウスは売却エリアへドラッグかボタン）。
+  // 組み立て中でパーツを選んでいるときだけ（選んでいなければ reducer が何もしない）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Delete' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      if (isDialogOpen()) return;
+      e.preventDefault();
+      dispatch({ type: 'sellSelected' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   // メニューのボタンの音（ホバー・クリック）
   useEffect(() => installUiSounds(), []);
 

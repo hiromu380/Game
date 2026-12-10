@@ -15,6 +15,7 @@ type RowId =
   | 'place'
   | 'rotate'
   | 'move'
+  | 'sell'
   | 'pick'
   | 'trial'
   | 'commit'
@@ -24,7 +25,14 @@ type RowId =
   | 'redo'
   | 'cancel';
 type MouseId =
-  'point' | 'click' | 'rightClick' | 'drag' | 'dragFromList' | 'button' | 'settingsButton';
+  | 'point'
+  | 'click'
+  | 'rightClick'
+  | 'drag'
+  | 'dragToSell'
+  | 'dragFromList'
+  | 'button'
+  | 'settingsButton';
 
 interface Row {
   /** 操作の名前（i18n の howTo.controls.row.*） */
@@ -40,6 +48,7 @@ const ROWS: Row[] = [
   { id: 'place', mouse: 'click', keys: [{ action: 'confirm' }], pad: [{ action: 'confirm' }] },
   { id: 'rotate', mouse: 'rightClick', keys: [{ action: 'rotate' }], pad: [{ action: 'rotate' }] },
   { id: 'move', mouse: 'drag', keys: [{ action: 'pickUp' }], pad: [{ action: 'pickUp' }] },
+  { id: 'sell', mouse: 'dragToSell', keys: [{ text: 'Del' }], pad: [] },
   {
     id: 'pick',
     mouse: 'dragFromList',

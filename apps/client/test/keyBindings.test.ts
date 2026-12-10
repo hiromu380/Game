@@ -48,6 +48,7 @@ describe('操作の一覧（試運転・本番の下）', () => {
     expect(byId.trial).toBe('G');
     expect(byId.panels).toBe('Q / E');
     expect(byId.undo).toBe('Ctrl+Z');
+    expect(byId.sell).toBe('Del');
   });
 
   it('コントローラーはボタンの名前で書く', () => {
@@ -58,5 +59,6 @@ describe('操作の一覧（試運転・本番の下）', () => {
     expect(byId.place).toBe('A');
     expect(byId.panels).toBe('LB / RB');
     expect(byId.undo).toBe('RT');
+    expect(byId.sell).toBeUndefined();
   });
 });
