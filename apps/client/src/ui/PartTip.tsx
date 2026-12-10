@@ -7,6 +7,7 @@
  * ドラッグを始めたら（pointerdown）消す。
  */
 import { BALANCE, PART_IDS, type PartId, type RuleSet } from '@chain-factory/sim';
+import { PART_FAMILY } from '../assets/partFamily';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { EFFECTS_CONFIG } from '../config/effects';
@@ -100,6 +101,7 @@ export function PartTipLayer({ rules }: { rules: RuleSet }) {
   if (!tip) return null;
   const { partId } = tip;
   const rarity = BALANCE.parts[partId].rarity;
+  const family = PART_FAMILY[partId];
   const activations = rules.maxActivations[partId];
   return createPortal(
     <div
@@ -113,6 +115,11 @@ export function PartTipLayer({ rules }: { rules: RuleSet }) {
         <div>
           <strong className="part-tip__name">{t(`part.${partId}.name`)}</strong>
           <div className="part-tip__tags">
+            {family !== 'hazard' && (
+              <span className={`family-chip family-chip--${family}`}>
+                {t(`family.${family}.name`)}
+              </span>
+            )}
             {rarity && (
               <span className={`catalog__rarity catalog__rarity--${rarity}`}>
                 {t(`rarity.${rarity}`)}

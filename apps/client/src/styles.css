@@ -4590,3 +4590,30 @@ a.button.button--primary {
 .panel__title .keycap {
   font-size: 0.62rem;
 }
+
+/* パーツの系統（シナジーの軸）の札（ui/PartTip.tsx） */
+.family-chip {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--secondary);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+.family-chip--multiplier {
+  color: var(--family-multiplier-light);
+}
+.family-chip--branch {
+  color: var(--family-branch-light);
+}
+.family-chip--retrigger {
+  color: var(--family-retrigger-light);
+}
+.family-chip--placement {
+  color: var(--family-placement-light);
+}
+.family-chip--economy {
+  color: var(--family-economy-light);
+}
+.family-chip--basic {
+  color: var(--family-basic-light);
+}
