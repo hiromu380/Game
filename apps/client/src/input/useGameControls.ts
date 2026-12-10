@@ -5,7 +5,7 @@
  *   Y = 試運転、Start = 本番
  * - L / R: ショップ・手持ちの一覧へ移る（タブ表示ならタブも切り替える）。一覧の中は上下で選び、決定で押す。
  *   手持ちのパーツを選んだら盤面へ戻る（そのまま置けるように）。B で盤面へ戻る
- * - 再生中: 決定で結果を閉じる（再生が終わっていれば）
+ * - 再生中: 決定で演出を飛ばす。再生が終わっていれば結果を閉じる
  * active が false（ダイアログが開いている・ラン終了画面）のときは何もしない（メニューの操作に任せる）
  */
 import { useEffect, useRef, useState } from 'react';
@@ -32,6 +32,8 @@ export interface GameControlOptions {
   onCommit: () => void;
   onUndo: () => void;
   onClosePlayback: () => void;
+  /** 再生中の演出を飛ばす（決定ボタン） */
+  onSkipPlayback: () => void;
   /** 一覧へ移るとき（タブ表示ならそのタブにする） */
   onShowPanel: (panel: Panel) => void;
 }
@@ -79,8 +81,9 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
         if (!o.active || menuScope() !== document) return false;
 
         if (o.playing) {
-          if (action === 'confirm' && o.playbackFinished) {
-            o.onClosePlayback();
+          if (action === 'confirm') {
+            if (o.playbackFinished) o.onClosePlayback();
+            else o.onSkipPlayback();
             return true;
           }
           // 再生中の操作は受け付けない（メニュー側にも渡さない）

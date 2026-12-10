@@ -40,11 +40,16 @@ interface Props {
   onCellDragEnd: BoardRendererOptions['onCellDragEnd'];
   onShip: (total: Score) => void;
   onPlaybackFinish: () => void;
-  /** 画面の座標からマスを求める関数を受け取る（一覧から盤面へのドラッグで、落とした先のマスを知るため） */
-  cellAtRef?: React.MutableRefObject<CellAtClient | null>;
+  /** 画面側から盤面を操作する窓口を受け取る（BoardApi） */
+  apiRef?: React.MutableRefObject<BoardApi | null>;
 }
 
-export type CellAtClient = (clientX: number, clientY: number) => { x: number; y: number } | null;
+export interface BoardApi {
+  /** 画面の座標にあるマス（一覧から盤面へのドラッグで、落とした先のマスを知るため） */
+  cellAtClient: (clientX: number, clientY: number) => { x: number; y: number } | null;
+  /** 再生中の演出を飛ばして結果を出す（速度の設定は変えない） */
+  skipPlayback: () => void;
+}
 
 export function PixiBoard(props: Props) {
   const { view, playbackResult, speed, effectSettings } = props;
@@ -99,8 +104,11 @@ export function PixiBoard(props: Props) {
       }
       created = r;
       setRenderer(r);
-      if (callbacksRef.current.cellAtRef) {
-        callbacksRef.current.cellAtRef.current = (x, y) => r.cellAtClient(x, y);
+      if (callbacksRef.current.apiRef) {
+        callbacksRef.current.apiRef.current = {
+          cellAtClient: (x, y) => r.cellAtClient(x, y),
+          skipPlayback: () => r.skip(),
+        };
       }
     });
 
@@ -108,7 +116,7 @@ export function PixiBoard(props: Props) {
       disposed = true;
       created?.destroy();
       setRenderer(null);
-      if (callbacksRef.current.cellAtRef) callbacksRef.current.cellAtRef.current = null;
+      if (callbacksRef.current.apiRef) callbacksRef.current.apiRef.current = null;
     };
   }, []);
 

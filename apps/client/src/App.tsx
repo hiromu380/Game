@@ -33,7 +33,7 @@ import {
 } from 'react';
 import { LOGO_ASSETS } from './assets/manifest';
 import type { BoardLabels, BoardViewState } from './board/BoardRenderer';
-import { PixiBoard, type CellAtClient } from './board/PixiBoard';
+import { PixiBoard, type BoardApi } from './board/PixiBoard';
 import { audio } from './audio/AudioEngine';
 import { INPUT_CONFIG } from './config/input';
 import { LAYOUT } from './config/layout';
@@ -443,13 +443,13 @@ export function App({ start, onTitle }: Props) {
 
   // 手持ち・ショップのパーツをマウスで盤面へドラッグ: 手持ちは置く、ショップは買って置く。
   // 盤面の外で離したら、手持ちは選んだまま（クリックで選んだのと同じ）、ショップは何もしない
-  const cellAtRef = useRef<CellAtClient | null>(null);
+  const boardApi = useRef<BoardApi | null>(null);
   const partDrag = usePartDrag({
     onStart: (source) => {
       if (source.kind === 'inventory') dispatch({ type: 'selectInventory', partId: source.partId });
     },
     onDrop: (source, client) => {
-      const cell = cellAtRef.current?.(client.x, client.y);
+      const cell = boardApi.current?.cellAtClient(client.x, client.y);
       if (!cell) return;
       if (source.kind === 'shop') dispatch({ type: 'buy', offerIndex: source.offerIndex });
       dispatch({ type: 'clickCell', x: cell.x, y: cell.y });
@@ -508,6 +508,7 @@ export function App({ start, onTitle }: Props) {
     onTrial: () => startPlayback('startTrial'),
     onCommit: () => requestCommit(),
     onClosePlayback: closePlayback,
+    onSkipPlayback: () => boardApi.current?.skipPlayback(),
     onShowPanel: setTab,
   });
   // 画面の上のキー操作（数字キー・Esc）を受け付けるか: ダイアログ・再生・打ち上げの演出中は受け付けない。
@@ -851,7 +852,7 @@ export function App({ start, onTitle }: Props) {
             onCellDragEnd={onCellDragEnd}
             onShip={onShip}
             onPlaybackFinish={onPlaybackFinish}
-            cellAtRef={cellAtRef}
+            apiRef={boardApi}
           />
           {/* 再生中は隠すだけ（外すと、試運転のあとに出直してしまう） */}
           <ShiftBanner run={run} hidden={playing} />

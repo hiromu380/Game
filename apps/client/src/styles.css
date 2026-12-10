@@ -357,6 +357,13 @@ button:disabled {
   font-size: 0.85rem;
   pointer-events: none;
 }
+.playback-banner__skip {
+  margin-left: 10px;
+  font-size: 0.75rem;
+}
+.playback-banner__skip .keycap {
+  margin: 0 4px 0 0;
+}
 .playback-panel {
   position: absolute;
   inset: auto 16px 16px 16px;

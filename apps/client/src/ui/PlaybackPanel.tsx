@@ -19,6 +19,8 @@ import { useEffect } from 'react';
 import { MASCOT_ASSETS } from '../assets/manifest';
 import { audio } from '../audio/AudioEngine';
 import { payslip } from '../state/payslip';
+import { KeyCap } from './KeyCap';
+import { useInputMode } from '../input/useInputMode';
 import { quotaMultiple } from '../playback/quotaMultiple';
 
 interface Props {
@@ -34,7 +36,12 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
     if (playback.finished) audio.play('resultIn');
   }, [playback.finished]);
   if (!playback.finished) {
-    return <div className="playback-banner">{t('playback.playing')}</div>;
+    return (
+      <div className="playback-banner">
+        {t('playback.playing')}
+        <PlaybackSkipHint />
+      </div>
+    );
   }
 
   const { score, stats } = playback.result;
@@ -105,6 +112,18 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
         {closeLabel}
       </button>
     </div>
+  );
+}
+
+/** 再生中の「決定でスキップ」の案内（キー・コントローラーのとき。マウスの PC では薄く出す: .keycap--pointer） */
+function PlaybackSkipHint() {
+  const { t } = useI18n();
+  const mode = useInputMode();
+  return (
+    <span className={`playback-banner__skip keycap--${mode}`}>
+      <KeyCap action="confirm" />
+      {t('playback.skipHint')}
+    </span>
   );
 }
 
