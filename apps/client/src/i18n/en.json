@@ -10,7 +10,7 @@
   "inventory.empty": "No parts in inventory",
   "inventory.returnAll": "Return all",
   "inventory.hint": "Pick a part, then click an empty cell to place it. Drag a placed part to move it, drag it here to return it to your inventory, or drag it to the sell area to sell it (long-press also works on phones)",
-  "inventory.placingDir": "Facing: {dir} (R, right-click or mouse wheel to rotate)",
+  "inventory.placingDir": "Facing: {dir} ({rotateKey}, right-click or mouse wheel to rotate)",
   "selection.title": "Selected part",
   "selection.rotate": "Rotate",
   "selection.none": "Click (tap) a part to select it. Tap again or right-click to rotate, long-press to move it back to inventory",

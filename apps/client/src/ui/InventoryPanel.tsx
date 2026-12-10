@@ -6,7 +6,8 @@ import { useI18n } from '../i18n';
 import { describePart } from './partText';
 import type { Selection } from '../state/gameReducer';
 import { PartIcon } from './PartIcon';
-import { KeyCap, KeyCapText } from './KeyCap';
+import { KeyCap, KeyCapText, keyCapLabel } from './KeyCap';
+import { useKeyBindings } from '../settings/useKeyBindings';
 import { UiIcon } from './UiIcon';
 import { INVENTORY_SLOT_KEYS } from '../config/controls';
 import type { PartDragBind } from './usePartDrag';
@@ -49,6 +50,7 @@ export function InventoryPanel({
   dragBind,
 }: Props) {
   const { t } = useI18n();
+  const bindings = useKeyBindings();
   const items = inventoryItems(inventory);
   const selectedId = selection?.kind === 'inventory' ? selection.partId : null;
 
@@ -108,7 +110,10 @@ export function InventoryPanel({
       )}
       <p className="panel__hint">
         {selection?.kind === 'inventory'
-          ? t('inventory.placingDir', { dir: t(`dir.${selection.dir}`) })
+          ? t('inventory.placingDir', {
+              dir: t(`dir.${selection.dir}`),
+              rotateKey: keyCapLabel('rotate', 'keys', bindings) ?? '',
+            })
           : t('inventory.hint')}
       </p>
     </section>
