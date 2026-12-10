@@ -185,6 +185,11 @@ export class BoardRenderer {
 
   /** 揺れ演出のために、盤面全体をこのコンテナに入れる */
   private readonly root = new Container();
+  /**
+   * 動かない下地（床・床タイル・作業灯の光）。1枚の絵に焼き付けて毎フレーム1回で描く
+   * （再生中に盤面全体を何枚も重ねて塗ると重い。中身を変えたら updateGround() で焼き直す）
+   */
+  private readonly groundLayer = new Container();
   private readonly floorLayer = new Container();
   /** 作業灯の光（床だけに当てる）と、周辺減光（パーツの上）。board/lighting.ts */
   private readonly keyLightLayer = new Container();
@@ -298,10 +303,10 @@ export class BoardRenderer {
       () => ({ width: this.app.screen.width, height: this.app.screen.height }),
     );
 
+    this.groundLayer.addChild(this.floorLayer, this.blockLayer, this.keyLightLayer);
+    this.groundLayer.cacheAsTexture({ resolution: app.renderer.resolution, antialias: true });
     this.root.addChild(
-      this.floorLayer,
-      this.blockLayer,
-      this.keyLightLayer,
+      this.groundLayer,
       this.partLayer,
       this.ambient.layer,
       this.vignetteLayer,
@@ -494,6 +499,7 @@ export class BoardRenderer {
       this.keyLightLayer.addChild(createKeyLight(size.width, size.height));
       this.vignetteLayer.addChild(createVignette(size.width, size.height));
       this.ambient.setSize(size.width, size.height);
+      this.groundLayer.updateCacheTexture();
     }
 
     this.drawFloorTiles(state);
@@ -540,6 +546,7 @@ export class BoardRenderer {
         ),
       );
     }
+    this.groundLayer.updateCacheTexture();
   }
 
   /**
