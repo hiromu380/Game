@@ -524,6 +524,8 @@ export class BoardRenderer {
       this.vignetteLayer.addChild(createVignette(size.width, size.height));
       this.ambient.setSize(size.width, size.height);
       this.groundLayer.updateCacheTexture();
+      // 表示の大きさが同じでも、マスの数が変わると拡大の倍率が変わる
+      this.syncResolution();
     }
 
     this.drawFloorTiles(state);
