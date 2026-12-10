@@ -699,5 +699,11 @@
   "settings.pausedPlayback": "連鎖を一時停止しています。閉じると続きから再生します",
   "playback.delta.up": "前の並びより +{amount}",
   "playback.delta.down": "前の並びより −{amount}",
-  "playback.delta.same": "前の並びと同じ"
+  "playback.delta.same": "前の並びと同じ",
+  "title.help.play": "3日間・9シフトの工場勤務。ノルマを越えるとロケットの部品が組み上がります",
+  "title.help.continue": "中断したランを、止めたシフトから続けます",
+  "title.help.daily": "全員同じ盤面・ショップで1日1回。世界ランキングで競います（オンライン）",
+  "title.help.howTo": "パーツのつなぎ方・ノルマ・キーとコントローラーの操作を、絵つきで説明します",
+  "title.help.collection": "実績・パーツ図鑑と、次に使えるようになるパーツを確認できます",
+  "title.help.settings": "音量・演出の強さ・言語・キー割り当てなどを変えます"
 }

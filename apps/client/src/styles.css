@@ -1329,6 +1329,9 @@ button:disabled {
 .title__actions > .button--ghost {
   background: var(--panel);
 }
+.title__help {
+  display: none;
+}
 .title__actions > .button--primary {
   font-size: 1.2rem;
   padding: 12px;
@@ -1354,6 +1357,21 @@ button:disabled {
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
       inset 0 -4px 0 rgba(0, 0, 0, 0.35),
       0 14px 30px rgba(0, 0, 0, 0.5);
+  }
+  /* 選んでいる項目の説明（操作盤の下の小さな表示窓） */
+  .title__help {
+    display: block;
+    /* 3行分の高さで固定（項目を切り替えても操作盤の大きさが変わらないように） */
+    box-sizing: content-box;
+    min-height: 4.5em;
+    margin: 4px 0 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    text-align: left;
   }
   .title__actions > button {
     border: 0;

@@ -699,5 +699,11 @@
   "settings.pausedPlayback": "The chain is paused. Close this to resume.",
   "playback.delta.up": "+{amount} vs. last layout",
   "playback.delta.down": "−{amount} vs. last layout",
-  "playback.delta.same": "Same as last layout"
+  "playback.delta.same": "Same as last layout",
+  "title.help.play": "Work a 3-day, 9-shift run. Every quota you beat adds a part to the rocket",
+  "title.help.continue": "Pick up your run from the shift where you left off",
+  "title.help.daily": "Everyone gets the same board and shop, one attempt per day, on a world leaderboard (online)",
+  "title.help.howTo": "Illustrated guide to linking parts, quotas, and keyboard / controller controls",
+  "title.help.collection": "Achievements, the part catalog, and which parts unlock next",
+  "title.help.settings": "Change volume, effect strength, language, key bindings and more"
 }

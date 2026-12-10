@@ -7,13 +7,16 @@
  * - 設定
  * ゲーム本体の読み込みが終わる前に押された場合は、進捗を見せながら待つ。
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { EDITION } from '../../config/edition';
 import { useI18n } from '../../i18n';
 import { LOGO_ASSETS } from '../../assets/manifest';
 import { TitleBackdrop } from './TitleBackdrop';
 import { audio } from '../../audio/AudioEngine';
 import type { MetaProgress } from '@chain-factory/sim';
+
+/** メニューの項目の説明（i18n の title.help.*） */
+type TitleHelp = 'play' | 'continue' | 'daily' | 'howTo' | 'collection' | 'settings';
 
 interface Props {
   /** ゲーム本体の読み込み進捗（0〜1） */
@@ -42,6 +45,11 @@ export function TitleScreen({
 }: Props) {
   const { t } = useI18n();
   const percent = Math.round(progress * 100);
+  const [help, setHelp] = useState<TitleHelp | null>(null);
+  const helpOn = (key: TitleHelp) => ({
+    onMouseEnter: () => setHelp(key),
+    onFocus: () => setHelp(key),
+  });
   // タイトルの BGM（Web 版は最初のクリックまで音を出せないので、クリックしたところから鳴り始める）
   useEffect(() => {
     audio.playBgm('title');
@@ -56,20 +64,31 @@ export function TitleScreen({
       <p className="title__tagline">{t('title.tagline')}</p>
       {meta && meta.records.runsPlayed > 0 && <TitleRecords meta={meta} />}
 
-      <div className="title__actions">
-        <button className="button--primary" disabled={waiting} onClick={onPlay}>
+      <div className="title__actions" onMouseLeave={() => setHelp(null)}>
+        <button
+          className="button--primary"
+          disabled={waiting}
+          onClick={onPlay}
+          {...helpOn(hasSavedRun ? 'continue' : 'play')}
+        >
           {hasSavedRun ? t('title.continue') : t('title.play')}
         </button>
-        <button onClick={onDaily}>{t('title.daily')}</button>
-        <button className="button--ghost" onClick={onHowTo}>
+        <button onClick={onDaily} {...helpOn('daily')}>
+          {t('title.daily')}
+        </button>
+        <button className="button--ghost" onClick={onHowTo} {...helpOn('howTo')}>
           {t('title.howTo')}
         </button>
-        <button className="button--ghost" onClick={onCollection}>
+        <button className="button--ghost" onClick={onCollection} {...helpOn('collection')}>
           {t('title.collection')}
         </button>
-        <button className="button--ghost" onClick={onSettings}>
+        <button className="button--ghost" onClick={onSettings} {...helpOn('settings')}>
           {t('settings.open')}
         </button>
+        {/* 選んでいる項目の説明（PC。マウスを乗せる・キーで選ぶと変わる。何も選んでいなければ最初の項目） */}
+        <p className="title__help" aria-live="polite">
+          {t(`title.help.${help ?? (hasSavedRun ? 'continue' : 'play')}`)}
+        </p>
       </div>
 
       {/* 読み込みの進捗（終わったら消える） */}
