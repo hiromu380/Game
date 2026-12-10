@@ -3149,6 +3149,8 @@ a.button.button--primary {
   left: 14px;
   padding: 3px 7px;
   border: 1px solid currentColor;
+  /* 札は空より暗い板（後ろの星が透けて文字に混ざらないように） */
+  background: #0d0f1a;
   color: rgba(255, 255, 255, 0.72);
   font: 700 0.62rem/1 monospace;
   letter-spacing: 0.08em;

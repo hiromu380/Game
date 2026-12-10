@@ -46,10 +46,11 @@ export function WorkshopBackdrop({ run, meta, periodOf, playing, alert, outcome 
       aria-hidden="true"
     >
       <div className="workshop__window">
+        {/* 星は時計の札より奥（札の文字に重ならないように） */}
+        <span className="workshop__stars" />
         <span className="workshop__sky-label">
           {t(`atmosphere.period.${period}` as 'atmosphere.period.0')}
         </span>
-        <span className="workshop__stars" />
         <img className="workshop__factory" src={TITLE_ASSETS.factory} alt="" />
       </div>
       <div className="workshop__gantry">
