@@ -13,6 +13,7 @@ import {
   getCurrentRules,
   getCurrentShift,
   getDayAndPeriod,
+  getPart,
   getRefund,
   getRerollCost,
   isEventPending,
@@ -747,6 +748,9 @@ export function App({ start, onTitle }: Props) {
       dragBind={partDrag.bind}
     />
   );
+  // 盤面のパーツを選んでいるか（PC 版は右下の掲示板の代わりに、選んだパーツの操作を出す）
+  const selectedOnBoard =
+    selection?.kind === 'cell' && getPart(run.board, selection.x, selection.y) !== null;
   const selectionPanel = (
     <SelectionPanel
       run={run}
@@ -997,10 +1001,16 @@ export function App({ start, onTitle }: Props) {
               )}
               {(!tabbed || tab === 'inventory') && inventoryPanel}
               {(!tabbed || tab === 'shop') && shopPanel}
-              {/* PC 版: 右下に工場の掲示板（今日の予定・ロケット・次の解放） */}
-              {fit && <FactoryBoard run={run} meta={state.meta} mode={mode} />}
+              {/* PC 版: 右下に工場の掲示板（今日の予定・ロケット・次の解放）。
+                  盤面のパーツを選んでいる間は、同じ場所に選んだパーツの操作を出す（画面の外に押し出さない） */}
+              {fit &&
+                (selectedOnBoard && !tabbed ? (
+                  selectionPanel
+                ) : (
+                  <FactoryBoard run={run} meta={state.meta} mode={mode} />
+                ))}
               {debugOpen && <DebugPanel run={run} result={state.lastResult} />}
-              {!tabbed && selectionPanel}
+              {!tabbed && !fit && selectionPanel}
               {/* 売却エリア（盤面のパーツをドラッグして売る）。右の列の下端に固定し、スクロールしても見える */}
               <SellZone dragging={dragging !== null} refund={sellRefund} />
             </>

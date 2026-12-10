@@ -49,7 +49,7 @@ export function SelectionPanel({
   const sellable = run.config.economy.prices[part.id] > 0;
 
   return (
-    <section className="panel" data-sfx="none">
+    <section className="panel selection" data-sfx="none">
       <h2 className="panel__title">{t('selection.title')}</h2>
       <div className="selection__part">
         <PartIcon partId={part.id} />

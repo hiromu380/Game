@@ -323,6 +323,29 @@ button:disabled {
 .selection__name {
   font-weight: bold;
 }
+/* PC 版（右下の掲示板の場所）: パーツの説明と操作ボタンを横に並べて、掲示板と同じくらいの高さに収める */
+.app--fit .selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.app--fit .selection > .panel__title {
+  flex-basis: 100%;
+  margin: 0;
+}
+.app--fit .selection .selection__part {
+  flex: 1 1 280px;
+  align-items: center;
+  margin: 0;
+}
+.app--fit .selection .button-row,
+.app--fit .selection .selection__danger {
+  margin: 0;
+}
+.app--fit .selection button {
+  white-space: nowrap;
+}
 
 /* ---- 操作 ---- */
 .controls .button--primary {
