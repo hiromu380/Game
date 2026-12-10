@@ -5,6 +5,7 @@
  * （src にファイルパス）へ書き換えるだけでよい。
  * 現在は仮SEとして、Web Audio API で合成する「レシピ」を使っている（外部素材は使わない）。
  */
+import { arpeggio, bar, type LoopRecipe } from './loop';
 
 /** 合成する音の1つの音符 */
 export interface SynthNote {
@@ -448,11 +449,114 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
   },
 };
 
-/** BGM のキー（仕組みのみ。曲はまだ入れていない） */
+/** BGM のキー */
 export type BgmKey = 'building' | 'result';
 
-/** BGM の定義。曲を入れるときは { kind: 'file', src, volume } を設定する */
-export const BGM_ASSETS: Record<BgmKey, SoundAsset | null> = {
-  building: null,
-  result: null,
+/** BGM の定義: 音声ファイルか、合成のループ（audio/loop.ts の楽譜） */
+export type BgmAsset =
+  { kind: 'file'; src: string; volume: number } | { kind: 'loop'; recipe: LoopRecipe };
+
+// ---- 仮の BGM（合成）: イ短調、Am → F → C → G の4小節をくり返す ----
+
+/** 4小節の和音（root からの半音。1オクターブ上で鳴らす分散和音用） */
+const CHORDS = [
+  [12, 15, 19, 24], // Am
+  [8, 12, 15, 20], // F
+  [15, 19, 22, 27], // C
+  [10, 14, 17, 22], // G
+] as const;
+/** 和音ごとのベースの音（2オクターブの範囲で低く） */
+const BASS_ROOTS = [-12, -16, -9, -14] as const;
+const ARP_ORDER = [0, 1, 2, 1, 3, 2, 1, 2] as const;
+const silence = (bars: number) => Array<null>(bars * 16).fill(null);
+
+const bassLine = (pattern: string) => BASS_ROOTS.flatMap((root) => bar(pattern, root));
+const arpLine = CHORDS.flatMap((chord) => arpeggio(chord, ARP_ORDER));
+/** 8小節のうち後ろの4小節だけ出てくる短いメロディー（ずっと鳴ると耳につくので） */
+const melody = [
+  ...silence(4),
+  ...[24, null, null, 27, null, null, 31, null, 29, null, 27, null, null, null, null, null],
+  ...[24, null, null, null, 20, null, null, null, 22, null, 24, null, null, null, null, null],
+  ...[27, null, null, 27, null, null, 31, null, 34, null, 31, null, 29, null, 27, null],
+  ...[26, null, null, null, null, null, 22, null, null, null, null, null, null, null, null, null],
+];
+
+export const BGM_ASSETS: Record<BgmKey, BgmAsset | null> = {
+  // 組み立て中: 工場のリズム（キック・ハイハット・金属音）に、ベースと分散和音
+  building: {
+    kind: 'loop',
+    recipe: {
+      bpm: 100,
+      root: 110,
+      volume: 0.24,
+      tracks: [
+        {
+          wave: 'sine',
+          volume: 0.32,
+          steps: bar('x.......x.....x.', 0),
+          length: 2,
+          slideRatio: 0.33,
+        },
+        {
+          wave: 'noise',
+          volume: 0.05,
+          steps: bar('..x...x...x...x.', 0),
+          length: 0.4,
+          filter: { type: 'highpass', freq: 6000 },
+        },
+        {
+          wave: 'square',
+          volume: 0.018,
+          steps: [...bar('.....x.......x..', 36), ...bar('.....x....x..x.x', 36)],
+          length: 0.25,
+          filter: { type: 'highpass', freq: 1200 },
+        },
+        {
+          wave: 'triangle',
+          volume: 0.22,
+          steps: bassLine('x..x..x.x...x.x.'),
+          length: 1.6,
+          filter: { type: 'lowpass', freq: 700 },
+        },
+        {
+          wave: 'triangle',
+          volume: 0.06,
+          steps: arpLine,
+          length: 1.5,
+          filter: { type: 'lowpass', freq: 2500 },
+        },
+        {
+          wave: 'square',
+          volume: 0.03,
+          steps: melody,
+          length: 1.8,
+          filter: { type: 'lowpass', freq: 1800 },
+        },
+      ],
+    },
+  },
+  // ラン終了: 打楽器を抜いて、ゆっくり
+  result: {
+    kind: 'loop',
+    recipe: {
+      bpm: 84,
+      root: 110,
+      volume: 0.28,
+      tracks: [
+        {
+          wave: 'triangle',
+          volume: 0.2,
+          steps: bassLine('x.......x.......'),
+          length: 6,
+          filter: { type: 'lowpass', freq: 600 },
+        },
+        {
+          wave: 'sine',
+          volume: 0.08,
+          steps: arpLine,
+          length: 2.5,
+        },
+      ],
+    },
+  },
 };

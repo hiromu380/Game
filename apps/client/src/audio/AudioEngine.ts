@@ -2,12 +2,14 @@
  * 音を鳴らす仕組み（Web Audio API）
  *
  * - 効果音: サウンドマニフェストのレシピから合成するか、ファイルを再生する
- * - BGM: 仕組みのみ（BGM_ASSETS に曲が設定されていれば、ループ再生する）
+ * - BGM: 音声ファイルのループか、合成のループ（audio/loop.ts の楽譜を少し先まで予約していく）。
+ *   連鎖の再生中は小さくする（duckBgm）
  * - 音量: マスター × 効果音 / BGM の2段。ミュートあり
  *
  * ブラウザは「ユーザーが操作するまで音を出せない」ため、AudioContext は最初に鳴らすときに作る。
  */
 import { BGM_ASSETS, SOUND_ASSETS, type BgmKey, type SoundKey, type SynthRecipe } from './manifest';
+import { loopNotes, stepSeconds, type LoopRecipe, type LoopTrack } from './loop';
 
 export interface VolumeSettings {
   masterVolume: number;
@@ -19,6 +21,24 @@ export interface VolumeSettings {
 /** 同じ効果音を短い間に何度も鳴らさない間隔（秒）。信号が多いときにうるさくならないように */
 const MIN_INTERVAL_SEC = 0.03;
 
+/** 合成の BGM: どれだけ先まで音を予約しておくか（秒）・予約し直す間隔（ミリ秒）・切り替えのフェード（秒） */
+const LOOP_LOOKAHEAD_SEC = 1.2;
+const LOOP_TICK_MS = 200;
+const BGM_FADE_SEC = 0.6;
+/** 連鎖の再生中の BGM の大きさ（ふだんを 1 として） */
+const BGM_DUCK_LEVEL = 0.3;
+
+interface ActiveLoop {
+  recipe: LoopRecipe;
+  /** この BGM の音量（フェード・小さくする用） */
+  gain: GainNode;
+  /** ステップ 0 の時刻（AudioContext の時計） */
+  startAt: number;
+  /** 次に予約するステップ */
+  nextStep: number;
+  timer: ReturnType<typeof setInterval>;
+}
+
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -28,6 +48,10 @@ export class AudioEngine {
   private lastPlayed = new Map<SoundKey, number>();
   private fileBuffers = new Map<string, Promise<AudioBuffer>>();
   private bgmSource: AudioBufferSourceNode | null = null;
+  private bgmKey: BgmKey | null = null;
+  private loop: ActiveLoop | null = null;
+  private ducked = false;
+  private loopNoise: AudioBuffer | null = null;
   private ambienceOscillators: OscillatorNode[] = [];
   private ambienceGains: GainNode[] = [];
   private ambienceKey: string | null = null;
@@ -89,16 +113,139 @@ export class AudioEngine {
     if (this.ctx?.state === 'running') this.play(key);
   }
 
-  /** BGM を流す（曲が設定されていなければ何もしない） */
+  /** BGM を流す（null で止める。同じ曲なら流し直さない） */
   playBgm(key: BgmKey | null): void {
+    if (key === this.bgmKey) return;
+    this.bgmKey = key;
     this.bgmSource?.stop();
     this.bgmSource = null;
+    this.stopLoop();
     const asset = key ? BGM_ASSETS[key] : null;
     const ctx = asset ? this.ensureContext() : null;
-    if (!asset || !ctx || !this.bgmBus || asset.kind !== 'file') return;
+    if (!asset || !ctx || !this.bgmBus) return;
+    if (asset.kind === 'loop') {
+      this.startLoop(ctx, asset.recipe);
+      return;
+    }
     void this.playFile(ctx, this.bgmBus, asset.src, asset.volume, 1, true).then((source) => {
       this.bgmSource = source;
     });
+  }
+
+  /** 連鎖の再生中は BGM を小さくする（効果音の音階を聞かせるため） */
+  duckBgm(ducked: boolean): void {
+    if (ducked === this.ducked) return;
+    this.ducked = ducked;
+    const loop = this.loop;
+    if (!loop || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    loop.gain.gain.cancelScheduledValues(now);
+    loop.gain.gain.setValueAtTime(loop.gain.gain.value, now);
+    loop.gain.gain.linearRampToValueAtTime(ducked ? BGM_DUCK_LEVEL : 1, now + 0.3);
+  }
+
+  private startLoop(ctx: AudioContext, recipe: LoopRecipe): void {
+    const gain = ctx.createGain();
+    const level = this.ducked ? BGM_DUCK_LEVEL : 1;
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(level, ctx.currentTime + BGM_FADE_SEC);
+    gain.connect(this.bgmBus!);
+    const loop: ActiveLoop = {
+      recipe,
+      gain,
+      startAt: ctx.currentTime + 0.1,
+      nextStep: 0,
+      timer: setInterval(() => this.scheduleLoop(ctx, loop), LOOP_TICK_MS),
+    };
+    this.loop = loop;
+    this.scheduleLoop(ctx, loop);
+  }
+
+  /** 少し先までの音を予約する（音声の時計が止まっている間＝まだ操作がない間は、先へ進まない） */
+  private scheduleLoop(ctx: AudioContext, loop: ActiveLoop): void {
+    if (this.loop !== loop) return;
+    const step = stepSeconds(loop.recipe);
+    // 遅れた（タブが裏にあった等）ときは、過ぎた分を飛ばして今から鳴らす
+    const now = ctx.currentTime;
+    const behind = Math.floor((now - loop.startAt) / step);
+    if (behind > loop.nextStep) loop.nextStep = behind + 1;
+    const until = Math.floor((now + LOOP_LOOKAHEAD_SEC - loop.startAt) / step);
+    if (until <= loop.nextStep) return;
+    for (const note of loopNotes(loop.recipe, loop.nextStep, until)) {
+      const track = loop.recipe.tracks[note.track]!;
+      const volume = track.volume * loop.recipe.volume;
+      this.playLoopNote(
+        ctx,
+        loop.gain,
+        track,
+        volume,
+        loop.startAt + note.at,
+        note.duration,
+        note.freq,
+      );
+    }
+    loop.nextStep = until;
+  }
+
+  private playLoopNote(
+    ctx: AudioContext,
+    out: AudioNode,
+    track: LoopTrack,
+    volume: number,
+    t0: number,
+    duration: number,
+    freq: number,
+  ): void {
+    const t1 = t0 + duration;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(volume, t0 + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+    let node: AudioNode = gain;
+    if (track.filter) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = track.filter.type;
+      filter.frequency.value = track.filter.freq;
+      filter.connect(gain);
+      node = filter;
+    }
+    gain.connect(out);
+    if (track.wave === 'noise') {
+      const source = ctx.createBufferSource();
+      source.buffer = this.loopNoiseBuffer(ctx);
+      source.connect(node);
+      source.start(t0, Math.random() * 0.5);
+      source.stop(t1 + 0.02);
+      return;
+    }
+    const osc = ctx.createOscillator();
+    osc.type = track.wave;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (track.slideRatio) osc.frequency.exponentialRampToValueAtTime(freq * track.slideRatio, t1);
+    osc.connect(node);
+    osc.start(t0);
+    osc.stop(t1 + 0.02);
+  }
+
+  /** ループのノイズ（ハイハット）は同じ1秒のノイズを、毎回ちがう位置から使う */
+  private loopNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    this.loopNoise ??= this.noiseBuffer(ctx, 1);
+    return this.loopNoise;
+  }
+
+  /** 合成の BGM を止める（予約済みの音ごと、短くフェードアウトして切り離す） */
+  private stopLoop(): void {
+    const loop = this.loop;
+    if (!loop) return;
+    this.loop = null;
+    clearInterval(loop.timer);
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    loop.gain.gain.cancelScheduledValues(now);
+    loop.gain.gain.setValueAtTime(loop.gain.gain.value, now);
+    loop.gain.gain.linearRampToValueAtTime(0, now + BGM_FADE_SEC);
+    setTimeout(() => loop.gain.disconnect(), (BGM_FADE_SEC + LOOP_LOOKAHEAD_SEC) * 1000 + 100);
   }
 
   /**

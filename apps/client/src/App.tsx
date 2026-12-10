@@ -274,11 +274,16 @@ export function App({ start, onTitle }: Props) {
     audio.play(next === 'failed' ? 'runFailed' : next === 'cleared' ? 'runCleared' : 'quotaMet');
   }, [playback]);
 
-  // BGM（曲はまだないので、今は何も流れない。曲を入れれば組み立て中・結果画面で切り替わる）
+  // BGM: 組み立て中とラン終了で切り替える。連鎖の再生中は小さくして、効果音の音階を聞かせる
   const bgm = run.phase === 'building' ? 'building' : 'result';
   useEffect(() => {
     audio.playBgm(bgm);
+    return () => audio.playBgm(null);
   }, [bgm]);
+  const chainPlaying = (playback !== null && !playback.finished) || state.awaitingServer;
+  useEffect(() => {
+    audio.duckBgm(chainPlaying);
+  }, [chainPlaying]);
 
   // 操作卓の奥で鳴る工場音。朝・昼・夜と、夜のトラブル発生中で音色を変える。
   const { period: ambiencePeriod } = getDayAndPeriod(run);
