@@ -81,14 +81,18 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         {VOLUMES.map((key) => (
           <label key={key} className="settings__row">
             <span>{t(`settings.${key}`)}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={settings[key]}
-              disabled={settings.muted}
-              onChange={(e) => updateSettings({ [key]: Number(e.target.value) })}
-            />
+            <span className="settings__volume">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={settings[key]}
+                disabled={settings.muted}
+                style={{ '--fill': `${settings[key]}%` } as React.CSSProperties}
+                onChange={(e) => updateSettings({ [key]: Number(e.target.value) })}
+              />
+              <output className="settings__volume-value">{settings[key]}</output>
+            </span>
           </label>
         ))}
         <label className="settings__row">
