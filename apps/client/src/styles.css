@@ -435,7 +435,8 @@ button:disabled {
   display: contents;
 }
 /* 「ノルマの ○ 倍」は札の形（PC）のときだけ、ノルマの札の下に出す */
-.stats__multiple {
+.stats__multiple,
+.stats__delta {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3558,6 +3559,20 @@ a.button.button--primary {
     font-weight: 800;
     text-align: center;
   }
+  /* 前の並びとの差（試運転）: 出荷量の札の下。増えたら緑、減ったら赤、同じなら灰 */
+  .stats--tiles .stats__delta {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .stats--tiles .stats__delta--up {
+    color: var(--met);
+  }
+  .stats--tiles .stats__delta--down {
+    color: var(--missed);
+  }
   .stats--tiles .stats__multiple {
     display: block;
     margin-top: 2px;
@@ -3578,7 +3593,7 @@ a.button.button--primary {
   .stats--tiles .stats__item--main {
     min-width: 200px;
   }
-  .stats--tiles .stats__item--main dd {
+  .stats--tiles .stats__item--main .stats__score {
     font-size: 2rem;
     line-height: 1.1;
   }

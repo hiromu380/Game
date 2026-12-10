@@ -687,5 +687,8 @@
   "control.undo": "Undo",
   "playback.paused": "Paused",
   "playback.pauseHint": "to pause",
-  "settings.pausedPlayback": "The chain is paused. Close this to resume."
+  "settings.pausedPlayback": "The chain is paused. Close this to resume.",
+  "playback.delta.up": "+{amount} vs. last layout",
+  "playback.delta.down": "−{amount} vs. last layout",
+  "playback.delta.same": "Same as last layout"
 }

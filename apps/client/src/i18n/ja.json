@@ -687,5 +687,8 @@
   "control.undo": "元に戻す",
   "playback.paused": "一時停止中",
   "playback.pauseHint": "で一時停止",
-  "settings.pausedPlayback": "連鎖を一時停止しています。閉じると続きから再生します"
+  "settings.pausedPlayback": "連鎖を一時停止しています。閉じると続きから再生します",
+  "playback.delta.up": "前の並びより +{amount}",
+  "playback.delta.down": "前の並びより −{amount}",
+  "playback.delta.same": "前の並びと同じ"
 }

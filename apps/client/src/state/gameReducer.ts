@@ -37,6 +37,7 @@ import {
 } from '@chain-factory/sim';
 import { achievementsAfterCommit, achievementsAfterRanking } from './achievements';
 import type { TrialRecord } from './commitCheck';
+import { trialDelta, type TrialDelta } from '../playback/trialDelta';
 import { findNewRecords, type NewRecord } from './records';
 import { INPUT_CONFIG } from '../config/input';
 
@@ -46,7 +47,13 @@ export type Selection =
 
 /** 再生中（または再生終了後に結果表示中）の演出 */
 export type Playback =
-  | { mode: 'trial'; result: SimResult; finished: boolean }
+  | {
+      mode: 'trial';
+      result: SimResult;
+      finished: boolean;
+      /** ひとつ前の試運転（並びを変える前）との差。比べられなければ null（playback/trialDelta.ts） */
+      delta: TrialDelta | null;
+    }
   | {
       mode: 'commit';
       result: SimResult;
@@ -527,7 +534,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         run: trial.state,
-        playback: { mode: 'trial', result: trial.result, finished: false },
+        playback: {
+          mode: 'trial',
+          result: trial.result,
+          finished: false,
+          delta: trialDelta(state.lastTrial, state.run, trial.result.score),
+        },
         lastResult: trial.result,
         lastTrial: nextTrialRecord(state.lastTrial, state.run, scoreToString(trial.result.score)),
         error: null,

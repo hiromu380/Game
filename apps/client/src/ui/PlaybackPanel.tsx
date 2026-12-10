@@ -81,6 +81,13 @@ export function PlaybackPanel({ playback, run, paused = false, onClose }: Props)
         <div className="stats__item stats__item--main">
           <dt>{t('playback.score')}</dt>
           <dd className="stats__score">{formatScore(score)}</dd>
+          {playback.mode === 'trial' && playback.delta && (
+            <dd className={`stats__delta stats__delta--${deltaClass(playback.delta.sign)}`}>
+              {t(`playback.delta.${deltaClass(playback.delta.sign)}`, {
+                amount: formatScore(playback.delta.amount),
+              })}
+            </dd>
+          )}
         </div>
         <div className="stats__item">
           <dt>{t('playback.quota')}</dt>
@@ -115,6 +122,10 @@ export function PlaybackPanel({ playback, run, paused = false, onClose }: Props)
       </button>
     </div>
   );
+}
+
+function deltaClass(sign: -1 | 0 | 1): 'up' | 'down' | 'same' {
+  return sign > 0 ? 'up' : sign < 0 ? 'down' : 'same';
 }
 
 /** 再生中の「決定でスキップ」の案内（キー・コントローラーのとき。マウスの PC では薄く出す: .keycap--pointer） */

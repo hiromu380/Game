@@ -25,6 +25,16 @@ export function scoreAdd(a: Score, b: Score): Score {
   return (a + b) as Score;
 }
 
+/** 差（a − b。負になりうる。試運転どうしの比較など、表示用） */
+export function scoreSub(a: Score, b: Score): Score {
+  return (a - b) as Score;
+}
+
+/** 絶対値 */
+export function scoreAbs(a: Score): Score {
+  return (a < 0n ? -a : a) as Score;
+}
+
 /** スコア × 整数倍率 */
 export function scoreMul(a: Score, factor: number): Score {
   return (a * BigInt(factor)) as Score;
