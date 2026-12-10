@@ -15,7 +15,9 @@ import type { Playback } from '../state/gameReducer';
 import { summarizeBreaks } from '../playback/breaks';
 import { getRocketProgress, ROCKET_PARTS } from '../state/rocket';
 import { destinationName } from './RocketProgress';
+import { useEffect } from 'react';
 import { MASCOT_ASSETS } from '../assets/manifest';
+import { audio } from '../audio/AudioEngine';
 
 interface Props {
   playback: Playback;
@@ -25,6 +27,10 @@ interface Props {
 
 export function PlaybackPanel({ playback, run, onClose }: Props) {
   const { t, formatScore } = useI18n();
+  // 結果パネルが出てくるときの音（試運転・本番とも。本番の判定の音は画面側で別に鳴る）
+  useEffect(() => {
+    if (playback.finished) audio.play('resultIn');
+  }, [playback.finished]);
   if (!playback.finished) {
     return <div className="playback-banner">{t('playback.playing')}</div>;
   }

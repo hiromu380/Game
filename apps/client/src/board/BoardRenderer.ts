@@ -928,6 +928,7 @@ export class BoardRenderer {
         this.effects.windup(switches, cue.durationMs / rate);
         // 掛け声（本番は「稼働開始！」、試運転は「試運転」）
         this.effects.callout(this.options.getStartCallout(this.playMode), cue.durationMs / rate);
+        this.options.playSound('callout', 0);
         break;
       }
       case 'note':
@@ -949,6 +950,7 @@ export class BoardRenderer {
         break;
       case 'quotaCross':
         this.options.playSound('quotaCross', 0);
+        this.options.playSound('boltCheer', 0);
         this.effects.quotaCross();
         this.options.onMoment?.('quotaCross');
         break;

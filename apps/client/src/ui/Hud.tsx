@@ -3,6 +3,7 @@
  */
 import { getCurrentShift, getDayAndPeriod, getShiftCount, type RunState } from '@chain-factory/sim';
 import { useEffect, useRef, useState } from 'react';
+import { audio } from '../audio/AudioEngine';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
 import { useLiveScore } from '../state/liveScore';
@@ -25,7 +26,7 @@ export function Hud({ run }: Props) {
   const met = liveScore !== null && ratio >= 1;
   const { day, period } = getDayAndPeriod(run);
   // 予算が増減したら、その差を数字の上に浮かべる（買った・売った・収入が入った手応え）
-  const budgetPop = useBudgetPop(run.budget);
+  const budgetPop = useBudgetPop(run.budget, run.shiftIndex);
 
   return (
     <div className="hud control-console">
@@ -80,16 +81,22 @@ export function Hud({ run }: Props) {
 }
 
 /** 予算の増減を見張り、変わったら差を返す（一定時間で消える）。最初の表示では出さない */
-function useBudgetPop(budget: number): { id: number; delta: number } | null {
-  const previous = useRef(budget);
+function useBudgetPop(budget: number, shiftIndex: number): { id: number; delta: number } | null {
+  const previous = useRef({ budget, shiftIndex });
   const [pop, setPop] = useState<{ id: number; delta: number } | null>(null);
   useEffect(() => {
-    const delta = budget - previous.current;
-    previous.current = budget;
+    const delta = budget - previous.current.budget;
+    const newShift = shiftIndex !== previous.current.shiftIndex;
+    previous.current = { budget, shiftIndex };
     if (delta === 0) return;
+    // シフトの始まりに報酬・収入が入ったら、始業のチャイムのあとに硬貨の音（買う・売るは操作の音が鳴る）
+    const coin = delta > 0 && newShift ? window.setTimeout(() => audio.play('coinUp'), 380) : 0;
     setPop((p) => ({ id: (p?.id ?? 0) + 1, delta }));
     const timer = window.setTimeout(() => setPop(null), EFFECTS_CONFIG.budgetPopMs);
-    return () => window.clearTimeout(timer);
-  }, [budget]);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(coin);
+    };
+  }, [budget, shiftIndex]);
   return pop;
 }

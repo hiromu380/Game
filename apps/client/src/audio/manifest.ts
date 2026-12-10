@@ -61,7 +61,15 @@ export type SoundKey =
   | 'runCleared'
   | 'unlock'
   | 'shiftStart'
-  | 'bossAlert';
+  | 'bossAlert'
+  /** 再生の始まりの掛け声（稼働開始！） */
+  | 'callout'
+  /** ノルマ突破でボルトが飛び出す声（短い鳴き声） */
+  | 'boltCheer'
+  /** 結果パネルが出てくる */
+  | 'resultIn'
+  /** シフトの始まりに予算（報酬・収入）が入った */
+  | 'coinUp';
 
 export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
   // ---- 組み立て操作 ----
@@ -143,6 +151,54 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
       notes: [
         { freq: 659, at: 0, duration: 0.16 },
         { freq: 784, at: 0.2, duration: 0.22 },
+      ],
+    },
+  },
+  // ---- 盛り上げ（再生の始まり・ノルマ突破・結果・予算） ----
+  /** 掛け声「稼働開始！」: 上がっていく3音＋伸ばす1音（工場の始業ベルのつもり） */
+  callout: {
+    kind: 'synth',
+    recipe: {
+      wave: 'square',
+      volume: 0.16,
+      notes: [
+        { freq: 523, at: 0, duration: 0.06 },
+        { freq: 659, at: 0.06, duration: 0.06 },
+        { freq: 784, at: 0.12, duration: 0.06 },
+        { freq: 1047, at: 0.18, duration: 0.2 },
+      ],
+    },
+  },
+  /** ボルトの喜ぶ声: 跳ね上がる電子音を2回 */
+  boltCheer: {
+    kind: 'synth',
+    recipe: {
+      wave: 'triangle',
+      volume: 0.22,
+      notes: [
+        { freq: 900, at: 0, duration: 0.08, slideTo: 1500 },
+        { freq: 1100, at: 0.11, duration: 0.1, slideTo: 1900 },
+      ],
+    },
+  },
+  /** 結果パネルが下から出てくる「シュッ」 */
+  resultIn: {
+    kind: 'synth',
+    recipe: {
+      wave: 'triangle',
+      volume: 0.14,
+      notes: [{ freq: 220, at: 0, duration: 0.12, slideTo: 660 }],
+    },
+  },
+  /** 予算が入った: 明るい硬貨の音を2つ */
+  coinUp: {
+    kind: 'synth',
+    recipe: {
+      wave: 'square',
+      volume: 0.14,
+      notes: [
+        { freq: 1568, at: 0, duration: 0.05 },
+        { freq: 2093, at: 0.06, duration: 0.12 },
       ],
     },
   },
