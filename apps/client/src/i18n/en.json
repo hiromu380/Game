@@ -43,6 +43,7 @@
   "playback.quotaMet": "Quota met!",
   "playback.quotaMissed": "Quota missed…",
   "playback.close": "Back to building",
+  "playback.retryTrial": "Run another trial",
   "playback.nextShift": "Next shift",
   "playback.toResult": "See results",
   "runEnd.clearedTitle": "Launch successful!",

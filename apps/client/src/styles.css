@@ -389,6 +389,13 @@ button:disabled {
   padding: 14px 18px;
   text-align: center;
 }
+.playback-panel__actions {
+  justify-content: center;
+}
+.playback-panel__actions > button {
+  flex: 0 1 auto;
+  min-width: 180px;
+}
 .playback-panel h2 {
   margin: 0 0 4px;
   font-size: 1rem;
@@ -3463,7 +3470,7 @@ a.button.button--primary {
 @media (min-width: 821px) {
   /* ---- 押し込めるキー（ダイアログ・結果のボタン） ---- */
   .modal__body .button-row > button,
-  .playback-panel > button,
+  .playback-panel__actions > button,
   .run-end__actions > button {
     border: 0;
     border-radius: 10px;
@@ -3478,11 +3485,12 @@ a.button.button--primary {
       box-shadow 0.06s;
   }
   .modal__body .button-row > button:not(:disabled):hover,
+  .playback-panel__actions > button:not(:disabled):hover,
   .run-end__actions > button:not(:disabled):hover {
     background: var(--shelf-hover);
   }
   .modal__body .button-row > .button--primary,
-  .playback-panel > .button--primary,
+  .playback-panel__actions > .button--primary,
   .run-end__actions > .button--primary {
     background: var(--primary);
     box-shadow:
@@ -3490,12 +3498,12 @@ a.button.button--primary {
       0 5px 0 var(--primary-shadow);
   }
   .modal__body .button-row > .button--primary:not(:disabled):hover,
-  .playback-panel > .button--primary:not(:disabled):hover,
+  .playback-panel__actions > .button--primary:not(:disabled):hover,
   .run-end__actions > .button--primary:not(:disabled):hover {
     background: var(--primary-hover);
   }
   .modal__body .button-row > button:not(:disabled):active,
-  .playback-panel > button:not(:disabled):active,
+  .playback-panel__actions > button:not(:disabled):active,
   .run-end__actions > button:not(:disabled):active {
     transform: translateY(3px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);

@@ -514,6 +514,11 @@ export function App({ start, onTitle }: Props) {
       setCommitConfirm(true);
     }
   };
+  /** 試運転の結果を閉じて、そのまま次の試運転を始める（T を続けて押す・結果パネルのボタン） */
+  const retryTrial = () => {
+    dispatch({ type: 'closePlayback' });
+    startPlayback('startTrial');
+  };
   const closePlayback = () => {
     setLiveScore(null);
     // 本編の最後のシフトをクリアした本番の結果を閉じたら、ラン終了画面の前にロケットを打ち上げる
@@ -550,6 +555,7 @@ export function App({ start, onTitle }: Props) {
     onTrial: () => startPlayback('startTrial'),
     onCommit: () => requestCommit(),
     onClosePlayback: closePlayback,
+    onRetryTrial: playback?.mode === 'trial' ? retryTrial : null,
     onSkipPlayback: () => boardApi.current?.skipPlayback(),
     onPausePlayback: () => setSettingsOpen(true),
     onShowPanel: setTab,
@@ -923,6 +929,7 @@ export function App({ start, onTitle }: Props) {
               run={run}
               paused={playbackPaused}
               onClose={closePlayback}
+              onRetryTrial={retryTrial}
             />
           )}
           {error && <div className="toast">{t(`error.${error}`)}</div>}

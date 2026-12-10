@@ -34,6 +34,8 @@ export interface GameControlOptions {
   /** ショップの品ぞろえを引き直す */
   onReroll: () => void;
   onClosePlayback: () => void;
+  /** 試運転の結果が出ているとき: 閉じて次の試運転を始める（試運転の結果でなければ null） */
+  onRetryTrial: (() => void) | null;
   /** 再生中の演出を飛ばす（決定ボタン） */
   onSkipPlayback: () => void;
   /** 再生を一時停止する（本番・メニューのボタン。設定を開いて止める） */
@@ -88,6 +90,10 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
           if (action === 'confirm') {
             if (o.playbackFinished) o.onClosePlayback();
             else o.onSkipPlayback();
+            return true;
+          }
+          if (action === 'trial' && o.playbackFinished && o.onRetryTrial) {
+            o.onRetryTrial();
             return true;
           }
           if ((action === 'commit' || action === 'menu') && !o.playbackFinished) {

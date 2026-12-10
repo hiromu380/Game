@@ -29,9 +29,11 @@ interface Props {
   /** 再生を一時停止しているか（設定を開いている間など） */
   paused?: boolean;
   onClose: () => void;
+  /** 試運転の結果から、そのまま次の試運転を始める */
+  onRetryTrial?: () => void;
 }
 
-export function PlaybackPanel({ playback, run, paused = false, onClose }: Props) {
+export function PlaybackPanel({ playback, run, paused = false, onClose, onRetryTrial }: Props) {
   const { t, formatScore } = useI18n();
   // 結果パネルが出てくるときの音（試運転・本番とも。本番の判定の音は画面側で別に鳴る）
   useEffect(() => {
@@ -125,9 +127,17 @@ export function PlaybackPanel({ playback, run, paused = false, onClose }: Props)
         <PayslipLine slip={payslip(run, playback.nextRun, playback.result.income)} />
       )}
       <BreakList result={playback.result} run={run} />
-      <button className="button--primary" onClick={onClose}>
-        {closeLabel}
-      </button>
+      <div className="button-row playback-panel__actions">
+        <button className="button--primary" onClick={onClose}>
+          {closeLabel}
+        </button>
+        {playback.mode === 'trial' && onRetryTrial && (
+          <button onClick={onRetryTrial}>
+            {t('playback.retryTrial')}
+            <KeyCap action="trial" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
