@@ -3592,7 +3592,7 @@ a.button.button--primary {
     width: min(820px, 100%);
   }
   .modal__body.panel.day-event {
-    width: min(580px, 100%);
+    width: min(640px, 100%);
   }
   /* 遊び方は操作の表（4列）が入るので広げる */
   .modal__body.panel.how-to {
