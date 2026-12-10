@@ -370,8 +370,6 @@
   "controls.keysHint.commit": "本番",
   "controls.keysHint.undo": "元に戻す",
   "controls.keysHint.menu": "メニュー",
-  "controls.keysHint.skip": "スキップ",
-  "controls.keysHint.pause": "一時停止",
   "commitConfirm.title": "スイッチを押しますか？",
   "commitConfirm.body": "本番の結果でこのシフトの出荷量が確定します。やり直しはできません",
   "commitConfirm.ok": "スイッチを押す",

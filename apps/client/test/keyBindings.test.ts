@@ -62,13 +62,4 @@ describe('操作の一覧（試運転・本番の下）', () => {
     expect(byId.undo).toBe('RT');
     expect(byId.sell).toBeUndefined();
   });
-
-  it('再生中はスキップと一時停止だけ、再生の終わりは出さない', () => {
-    const bindings = effectiveBindings({});
-    expect(keysHintItems('keys', bindings, 'playing').map((i) => [i.id, i.keys])).toEqual([
-      ['skip', 'Enter'],
-      ['pause', 'P'],
-    ]);
-    expect(keysHintItems('keys', bindings, 'finished')).toEqual([]);
-  });
 });

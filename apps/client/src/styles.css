@@ -331,6 +331,24 @@ button:disabled {
   gap: 6px;
   margin-top: 8px;
 }
+.speed .controls__keys {
+  /* 速度ボタンの右の空きに1行で。入りきらない項目は2行目に回って見えなくなる */
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 1em;
+  height: 1.5em;
+  line-height: 1.5em;
+  overflow: hidden;
+  margin: 0 0 0 12px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.speed .controls__key-item {
+  margin-right: 0;
+}
 .speed__label {
   font-size: 0.8rem;
   color: var(--muted);
@@ -1929,7 +1947,7 @@ a.button.button--primary {
   margin-right: 1em;
   white-space: nowrap;
 }
-.app--fit .controls .panel__hint:not(.controls__keys) {
+.app--fit .controls .panel__hint {
   display: none;
 }
 .app--fit [data-panel] .item-list {
@@ -2067,7 +2085,7 @@ a.button.button--primary {
 .app--short .workshop__status,
 .app--short .workshop__event-prop,
 .app--short .boss-notice__story,
-.app--short .controls .panel__hint:not(.controls__keys) {
+.app--short .controls .panel__hint {
   display: none;
 }
 .app--short .workshop__bolt {

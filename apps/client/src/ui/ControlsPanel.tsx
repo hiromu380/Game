@@ -1,7 +1,7 @@
 /**
  * スイッチ操作（試運転・本番）と再生速度の切り替え
  */
-import { keysHintItems, type KeysHintPhase } from './keysHint';
+import { keysHintItems } from './keysHint';
 import { useKeyBindings } from '../settings/useKeyBindings';
 import { useI18n } from '../i18n';
 import type { TrialForecast } from '../state/commitCheck';
@@ -12,8 +12,6 @@ import { UiIcon } from './UiIcon';
 
 interface Props {
   playing: boolean;
-  /** 再生が終わって結果を出しているところ */
-  playbackFinished?: boolean;
   /** 狭い画面用の短い表記 */
   compact?: boolean;
   /** 最後に使った入力の種類（キー・コントローラーなら操作の案内を出す） */
@@ -32,7 +30,6 @@ const SPEEDS: PlaybackSpeed[] = [1, 2, 'skip'];
 
 export function ControlsPanel({
   playing,
-  playbackFinished = false,
   compact = false,
   inputMode = 'pointer',
   speed,
@@ -96,16 +93,7 @@ export function ControlsPanel({
           )}
         </p>
       )}
-      <p className={`panel__hint ${inputMode === 'pointer' ? '' : 'controls__keys'}`}>
-        {inputMode === 'pointer' ? (
-          t('controls.commitHint')
-        ) : (
-          <KeysHint
-            mode={inputMode}
-            phase={!playing ? 'planning' : playbackFinished ? 'finished' : 'playing'}
-          />
-        )}
-      </p>
+      {inputMode === 'pointer' && <p className="panel__hint">{t('controls.commitHint')}</p>}
       <div className="speed">
         <span className="speed__label">{t('controls.speed')}</span>
         {SPEEDS.map((s) => (
@@ -117,18 +105,25 @@ export function ControlsPanel({
             {s === 'skip' ? t('controls.skip') : `${s}x`}
           </button>
         ))}
+        {/* キー・コントローラーの操作案内は速度の行の右に1行で（入りきらない分は後ろから隠す。行の高さを変えない）。
+            再生中は盤面の上の帯（スキップ・一時停止）と結果の欄のボタンに任せる */}
+        {inputMode !== 'pointer' && !playing && (
+          <p className="controls__keys">
+            <KeysHint mode={inputMode} />
+          </p>
+        )}
       </div>
     </section>
   );
 }
 
 /** キーボード・コントローラーの操作の一覧（今のキー割り当てで表記する） */
-function KeysHint({ mode, phase }: { mode: 'keys' | 'gamepad'; phase: KeysHintPhase }) {
+function KeysHint({ mode }: { mode: 'keys' | 'gamepad' }) {
   const { t } = useI18n();
   const bindings = useKeyBindings();
   return (
     <>
-      {keysHintItems(mode, bindings, phase).map((item) => (
+      {keysHintItems(mode, bindings).map((item) => (
         <span key={item.id} className="controls__key-item">
           {item.keys}: {t(`controls.keysHint.${item.id}`)}
         </span>
