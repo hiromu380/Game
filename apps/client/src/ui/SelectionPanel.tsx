@@ -9,6 +9,7 @@ import { useI18n } from '../i18n';
 import type { Selection } from '../state/gameReducer';
 import { describePart } from './partText';
 import { PartIcon } from './PartIcon';
+import { KeyCap } from './KeyCap';
 import { UiIcon } from './UiIcon';
 
 interface Props {
@@ -63,6 +64,7 @@ export function SelectionPanel({
         <button disabled={disabled} onClick={onRotate}>
           <UiIcon name="rotate" />
           {t('selection.rotate')}
+          <KeyCap action="rotate" />
         </button>
         <button disabled={disabled} onClick={onReturn}>
           <UiIcon name="return" />

@@ -4404,3 +4404,37 @@ a.button.button--primary {
 .forecast--none .forecast__verdict {
   color: var(--missed);
 }
+
+/* ---- ボタンの横のキー表示（ui/KeyCap.tsx） ---- */
+.keycap {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: middle;
+  opacity: 0.75;
+}
+.keycap--gamepad {
+  border-radius: 999px;
+}
+/* マウス操作中: マウスのある PC でだけ薄く出す（タッチの端末では出さない） */
+.keycap--pointer {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .keycap--pointer {
+    display: inline-block;
+    opacity: 0.4;
+  }
+}
+.panel__title .keycap {
+  font-size: 0.62rem;
+}

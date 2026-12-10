@@ -12,6 +12,7 @@ import { describePart } from './partText';
 import { PartCatalog } from './PartCatalog';
 import { PartIcon } from './PartIcon';
 import { UiIcon } from './UiIcon';
+import { KeyCap } from './KeyCap';
 
 interface Props {
   /** 説明文に数値を差し込むためのルール */
@@ -49,6 +50,7 @@ export function ShopPanel(props: Props) {
         <h2 className="panel__title">
           <small className="panel__eyebrow">{t('shop.vendor')}</small>
           {t('shop.title')}
+          <KeyCap action="shop" />
         </h2>
         <button className="button--small button--ghost" onClick={() => setCatalogOpen(true)}>
           {t('catalog.open')}

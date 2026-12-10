@@ -61,6 +61,32 @@ export const GAMEPAD_BUTTONS: Record<ControlAction, readonly number[]> = {
   menu: [8],
 };
 
+/** コントローラーのボタンの表示名（ボタンの横に出すキー表示: ui/KeyCap.tsx） */
+export const GAMEPAD_BUTTON_LABELS: Record<number, string> = {
+  0: 'A',
+  1: 'B',
+  2: 'X',
+  3: 'Y',
+  4: 'LB',
+  5: 'RB',
+  6: 'LT',
+  7: 'RT',
+  8: 'Back',
+  9: 'Start',
+};
+
+/** キーの表示名（1文字のキーは大文字にして出す） */
+export const KEY_LABELS: Record<string, string> = {
+  ' ': 'Space',
+  enter: 'Enter',
+  escape: 'Esc',
+  backspace: 'BS',
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+};
+
 export const GAMEPAD_CONFIG = {
   /** スティックをこの割合以上倒したら方向の入力にする */
   stickThreshold: 0.5,

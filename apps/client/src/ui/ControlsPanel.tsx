@@ -5,6 +5,7 @@ import { useI18n } from '../i18n';
 import type { TrialForecast } from '../state/commitCheck';
 import type { InputMode } from '../input/controls';
 import type { PlaybackSpeed } from '../playback/timeline';
+import { KeyCap } from './KeyCap';
 import { UiIcon } from './UiIcon';
 
 interface Props {
@@ -47,6 +48,7 @@ export function ControlsPanel({
         >
           <UiIcon name="trial" />
           {t('controls.trial')}
+          <KeyCap action="trial" />
         </button>
         <button
           className={`button--primary ${guide === 'commit' ? 'is-guided' : ''}`}
@@ -55,6 +57,7 @@ export function ControlsPanel({
         >
           <UiIcon name="commit-switch" size={22} />
           {compact ? t('controls.commitShort') : t('controls.commit')}
+          <KeyCap action="commit" />
         </button>
       </div>
       {forecast && (

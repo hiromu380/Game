@@ -1,0 +1,34 @@
+/**
+ * ボタンの横に出すキー表示（キーボード: T、コントローラー: Y など）
+ * 割り当ては config/controls.ts から引く。マウス操作中は、マウスのある PC（hover: hover）でだけ薄く出す（CSS）
+ */
+import {
+  GAMEPAD_BUTTON_LABELS,
+  GAMEPAD_BUTTONS,
+  KEY_BINDINGS,
+  KEY_LABELS,
+  type ControlAction,
+} from '../config/controls';
+import type { InputMode } from '../input/controls';
+import { useInputMode } from '../input/useInputMode';
+
+export function keyCapLabel(action: ControlAction, mode: InputMode): string | null {
+  if (mode === 'gamepad') {
+    const button = GAMEPAD_BUTTONS[action][0];
+    return button === undefined ? null : (GAMEPAD_BUTTON_LABELS[button] ?? null);
+  }
+  const key = KEY_BINDINGS[action][0];
+  if (key === undefined) return null;
+  return KEY_LABELS[key] ?? key.toUpperCase();
+}
+
+export function KeyCap({ action }: { action: ControlAction }) {
+  const mode = useInputMode();
+  const label = keyCapLabel(action, mode);
+  if (!label) return null;
+  return (
+    <kbd className={`keycap keycap--${mode}`} aria-hidden="true">
+      {label}
+    </kbd>
+  );
+}

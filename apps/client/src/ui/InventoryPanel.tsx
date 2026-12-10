@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 import { describePart } from './partText';
 import type { Selection } from '../state/gameReducer';
 import { PartIcon } from './PartIcon';
+import { KeyCap } from './KeyCap';
 
 interface Props {
   /** 説明文に数値を差し込むためのルール */
@@ -38,7 +39,10 @@ export function InventoryPanel({
   return (
     <section className="panel" data-panel="inventory">
       <div className="panel__header">
-        <h2 className="panel__title">{t('inventory.title')}</h2>
+        <h2 className="panel__title">
+          {t('inventory.title')}
+          <KeyCap action="inventory" />
+        </h2>
         <button
           className="button--small button--ghost"
           disabled={disabled || !boardHasParts}
