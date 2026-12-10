@@ -7,12 +7,17 @@ import { EVENT_ICONS } from '../assets/manifest';
 import { useEffect, useRef, useState } from 'react';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { useSettings } from '../settings/SettingsContext';
-import { useI18n, type TranslateFn } from '../i18n';
+import { useI18n, type ScoreFormatter, type TranslateFn } from '../i18n';
 import { INVENTORY_SLOT_KEYS } from '../config/controls';
 import { KeyCapText } from './KeyCap';
 
-/** イベントの説明文 */
-export function describeEvent(t: TranslateFn, run: RunState, id: DayEventId): string {
+/** イベントの説明文（ノルマの数は formatScore で表記する） */
+export function describeEvent(
+  t: TranslateFn,
+  formatScore: ScoreFormatter,
+  run: RunState,
+  id: DayEventId,
+): string {
   const e = run.config.dayEvents;
   if (!e) return '';
   return t(`event.${id}.desc`, {
@@ -21,6 +26,7 @@ export function describeEvent(t: TranslateFn, run: RunState, id: DayEventId): st
     percent: id === 'clearance' ? e.clearanceRefundPercent : e.rollUpSleevesQuotaPercent,
     multiplier: e.overtimePayPercent / 100,
     extra: overtimeExtra(run, e.overtimePayPercent),
+    ...morningQuota(run, e.rollUpSleevesQuotaPercent, formatScore),
     count: e.floorAddsCount,
     add: run.config.rules.floorParams?.addAmount,
   });
@@ -38,13 +44,25 @@ function overtimeExtra(run: RunState, percent: number): number {
     );
 }
 
+/** 腕まくりで今日の朝のノルマがいくつからいくつになるか（sim の applyEventShift と同じ計算） */
+function morningQuota(
+  run: RunState,
+  percent: number,
+  formatScore: ScoreFormatter,
+): { before: string; after: string } {
+  const perDay = run.config.shiftsPerDay;
+  const before = run.config.shifts[Math.floor(run.shiftIndex / perDay) * perDay]?.quota ?? 0;
+  const after = Math.max(1, Math.floor((before * percent) / 100));
+  return { before: formatScore(String(before)), after: formatScore(String(after)) };
+}
+
 interface Props {
   run: RunState;
   onChoose: (index: number) => void;
 }
 
 export function DayEventDialog({ run, onChoose }: Props) {
-  const { t } = useI18n();
+  const { t, formatScore } = useI18n();
   const event = run.dayEvent;
   const count = event?.choices.length ?? 0;
   // 日の暗転（ShiftBanner の幕）が明けかけるまでは選べない（幕の裏で、見ないまま選んでしまわないように）
@@ -98,7 +116,7 @@ export function DayEventDialog({ run, onChoose }: Props) {
                 <span className="day-event__sender">{t(`event.${id}.sender`)}</span>
                 <strong className="day-event__name">{t(`event.${id}.name`)}</strong>
                 <span className="day-event__story">{t(`event.${id}.story`)}</span>
-                <span className="day-event__effect">{describeEvent(t, run, id)}</span>
+                <span className="day-event__effect">{describeEvent(t, formatScore, run, id)}</span>
               </span>
             </button>
           ))}
@@ -110,7 +128,7 @@ export function DayEventDialog({ run, onChoose }: Props) {
 
 /** 選んだイベントの表示（その日のあいだ、盤面の上・右の列の先頭に出す） */
 export function DayEventNotice({ run }: { run: RunState }) {
-  const { t } = useI18n();
+  const { t, formatScore } = useI18n();
   const id = activeEvent(run);
   if (!id) return null;
   const sample = run.dayEvent?.samplePart;
@@ -125,7 +143,7 @@ export function DayEventNotice({ run }: { run: RunState }) {
         <span className="boss-notice__effect">
           {id === 'sample' && sample
             ? t('event.sampleGot', { part: t(`part.${sample}.name`) })
-            : describeEvent(t, run, id)}
+            : describeEvent(t, formatScore, run, id)}
         </span>
       </span>
       <span className="boss-notice__story">{t(`event.${id}.story`)}</span>

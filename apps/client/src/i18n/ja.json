@@ -487,7 +487,7 @@
   "event.overtimePay.name": "残業手当",
   "event.overtimePay.desc": "今日はノルマ達成の報酬が {multiplier} 倍（全部達成で +{extra} 円）",
   "event.rollUpSleeves.name": "腕まくり",
-  "event.rollUpSleeves.desc": "今日の朝シフトはノルマが {percent}%",
+  "event.rollUpSleeves.desc": "今日の朝シフトはノルマが {percent}%（{before} → {after}）",
   "event.floorCenter.name": "床の張り替え",
   "event.floorCenter.desc": "盤面の中央に×2床が現れる（今日のあいだ）",
   "event.floorRepair.name": "床の修理",

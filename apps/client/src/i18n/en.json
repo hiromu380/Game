@@ -487,7 +487,7 @@
   "event.overtimePay.name": "Overtime pay",
   "event.overtimePay.desc": "Quota rewards are ×{multiplier} today (+${extra} if you clear every shift)",
   "event.rollUpSleeves.name": "Roll up your sleeves",
-  "event.rollUpSleeves.desc": "This morning's quota is {percent}%",
+  "event.rollUpSleeves.desc": "This morning's quota is {percent}% ({before} → {after})",
   "event.floorCenter.name": "New Flooring",
   "event.floorCenter.desc": "A ×2 floor appears near the center of the board (today only)",
   "event.floorRepair.name": "Floor Repair",
