@@ -115,6 +115,8 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* 中の1行に並ぶボタンの幅で列が画面より広がらないように（狭い画面でページが横にずれていた） */
+  min-width: 0;
 }
 
 /* ---- 盤面 ---- */
@@ -1696,6 +1698,8 @@ a.button.button--primary {
 .app--compact .layout__side {
   flex: 1;
   min-height: 0;
+  /* 盤面の列の幅いっぱいに（中身の幅で広がって画面の右にはみ出さないように） */
+  align-self: stretch;
 }
 /* タブの中身（ショップ or 手持ち）が残りの高さを使い、はみ出した分は中でスクロール */
 .app--compact .tabs ~ .panel {
@@ -1724,6 +1728,24 @@ a.button.button--primary {
 .app--compact .speed {
   flex-shrink: 0;
   gap: 2px;
+}
+/* 本番の見込みは、ボタンと再生速度の行の下に1行で（同じ行に入るとボタンが潰れる） */
+.app--compact .controls {
+  flex-wrap: wrap;
+}
+.app--compact .forecast {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+.app--compact .forecast__score {
+  font-size: 0.9rem;
+}
+/* 「まだ試運転していません」は、狭い画面では出さない（盤面に使える高さを優先する） */
+.app--compact .forecast--untested {
+  display: none;
 }
 .app--compact .speed__label {
   display: none;
@@ -1779,6 +1801,21 @@ a.button.button--primary {
 .app--compact .controls button {
   white-space: nowrap;
   font-size: 0.85rem;
+}
+/* 幅の狭いスマホ（390px など）では、試運転・本番のボタンの絵を省いて文字を1行に収める */
+@media (max-width: 420px) {
+  .app--compact .controls .button-row .ui-icon {
+    display: none;
+  }
+}
+/* さらに狭い画面（幅 320px など）では、再生速度を次の行へ回す */
+@media (max-width: 360px) {
+  .app--compact .controls .button-row {
+    flex-basis: 100%;
+  }
+  .app--compact .speed {
+    margin-left: auto;
+  }
 }
 /* 最初のシフトの「目標」の説明は、狭い画面では出さない（HUD のロケット 0/9 と、はじめてのガイドで伝わる） */
 .app--compact .rocket-goal--intro {
