@@ -5,7 +5,16 @@
  * 倍率などの数値は sim パッケージの関数・ルールから受け取って表示する。
  */
 import type { Dir4, FloorCell, Part, PartBadge, Score } from '@chain-factory/sim';
-import { Container, Graphics, GraphicsContext, Sprite, Text, Texture, TilingSprite } from 'pixi.js';
+import {
+  BitmapText,
+  Container,
+  Graphics,
+  GraphicsContext,
+  Sprite,
+  Text,
+  Texture,
+  TilingSprite,
+} from 'pixi.js';
 import { BOARD_THEME, PART_ASSETS } from '../assets/manifest';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { BOARD_PADDING, CELL_SIZE } from './layout';
@@ -170,7 +179,11 @@ export class SignalView extends Container {
   generation = 0;
   /** 貸し出し中か（二重に返さないため） */
   inUse = false;
-  readonly valueText: Text;
+  /**
+   * 値の表示。数字・単位の文字は1度だけ絵にして使い回す（BitmapText）。
+   * 普通の Text だと値が変わるたびに文字を描き直して転送し直すので、大きな連鎖で重くなる
+   */
+  readonly valueText: BitmapText;
 
   constructor(
     readonly tier: number,
@@ -178,7 +191,7 @@ export class SignalView extends Container {
     core: GraphicsContext,
   ) {
     super();
-    this.valueText = new Text({
+    this.valueText = new BitmapText({
       text: '',
       style: { fill: BOARD_THEME.signalText, fontSize: 12 + tier, fontWeight: '900' },
     });
