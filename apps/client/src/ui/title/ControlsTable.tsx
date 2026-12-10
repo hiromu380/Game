@@ -11,8 +11,19 @@ import { useKeyBindings } from '../../settings/useKeyBindings';
 type Key = { action: ControlAction } | { text: string };
 
 type RowId =
-  'cursor' | 'place' | 'rotate' | 'move' | 'pick' | 'trial' | 'commit' | 'skip' | 'undo' | 'cancel';
-type MouseId = 'point' | 'click' | 'rightClick' | 'drag' | 'dragFromList' | 'button';
+  | 'cursor'
+  | 'place'
+  | 'rotate'
+  | 'move'
+  | 'pick'
+  | 'trial'
+  | 'commit'
+  | 'skip'
+  | 'pause'
+  | 'undo'
+  | 'cancel';
+type MouseId =
+  'point' | 'click' | 'rightClick' | 'drag' | 'dragFromList' | 'button' | 'settingsButton';
 
 interface Row {
   /** 操作の名前（i18n の howTo.controls.row.*） */
@@ -37,6 +48,12 @@ const ROWS: Row[] = [
   { id: 'trial', mouse: 'button', keys: [{ action: 'trial' }], pad: [{ action: 'trial' }] },
   { id: 'commit', mouse: 'button', keys: [{ action: 'commit' }], pad: [{ action: 'commit' }] },
   { id: 'skip', mouse: null, keys: [{ action: 'confirm' }], pad: [{ action: 'confirm' }] },
+  {
+    id: 'pause',
+    mouse: 'settingsButton',
+    keys: [{ text: 'Esc' }, { action: 'commit' }],
+    pad: [{ action: 'commit' }],
+  },
   { id: 'undo', mouse: 'button', keys: [{ text: 'Ctrl+Z' }], pad: [{ action: 'undo' }] },
   {
     id: 'cancel',

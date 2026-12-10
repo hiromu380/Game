@@ -653,6 +653,7 @@
   "howTo.controls.row.trial": "試運転",
   "howTo.controls.row.commit": "本番",
   "howTo.controls.row.skip": "演出をスキップ（再生中）",
+  "howTo.controls.row.pause": "一時停止（再生中）",
   "howTo.controls.row.undo": "元に戻す",
   "howTo.controls.row.cancel": "選択の解除・戻る",
   "howTo.controls.mouse.point": "マウスを動かす",
@@ -661,6 +662,7 @@
   "howTo.controls.mouse.drag": "ドラッグ（手持ち・売却エリアへ落とすと戻す・売る）",
   "howTo.controls.mouse.dragFromList": "ショップ・手持ちから盤面へドラッグ（ショップは買って置く）",
   "howTo.controls.mouse.button": "ボタン",
+  "howTo.controls.mouse.settingsButton": "右上の「設定」",
   "howTo.controls.note": "ボタンの横の小さなキー表示が、そのボタンのショートカットです。Esc は、何も選んでいなければ設定を開きます",
   "settings.keys.title": "キー割り当て",
   "settings.keys.open": "変更する",
@@ -682,5 +684,8 @@
   "control.shop": "ショップへ",
   "control.inventory": "手持ちへ",
   "control.menu": "メニューへ",
-  "control.undo": "元に戻す"
+  "control.undo": "元に戻す",
+  "playback.paused": "一時停止中",
+  "playback.pauseHint": "で一時停止",
+  "settings.pausedPlayback": "連鎖を一時停止しています。閉じると続きから再生します"
 }

@@ -259,6 +259,8 @@ export class BoardRenderer {
   private lastResult: SimResult | null = null;
   private callbacks: PlaybackCallbacks | null = null;
   private speed: PlaybackSpeed = 1;
+  /** 一時停止中（設定を開いている間など）。再生・演出・揺れを止め、描画ループも止める */
+  private paused = false;
   /** 再生中の結果が本番か試運転か（掛け声を変える） */
   private playMode: 'trial' | 'commit' = 'commit';
 
@@ -943,6 +945,13 @@ export class BoardRenderer {
     this.requestRender();
   }
 
+  /** 再生の一時停止・再開。止めている間はフレームを描かず、再開すると続きから動く */
+  setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (!paused) this.requestRender();
+  }
+
   setSpeed(speed: PlaybackSpeed): void {
     this.speed = speed;
     if (speed === 'skip') this.skip();
@@ -976,6 +985,15 @@ export class BoardRenderer {
   }
 
   private update(deltaMs: number): void {
+    // 一時停止中は何も進めない（盤面の変化による描き直しだけはする）
+    if (this.paused) {
+      if (this.needsRender) {
+        this.needsRender = false;
+        this.app.render();
+      }
+      this.app.ticker.stop();
+      return;
+    }
     const wasAnimating = this.isAnimating;
     // 待機中の動き（再生中はほこりだけ。パーツの動きは発動の演出に任せる）
     this.ambient.update(deltaMs, this.timeline === null);

@@ -46,6 +46,7 @@ import type { PlaybackSpeed } from './playback/timeline';
 import { createGameState, gameReducer, getPersistedRun, type PlayMode } from './state/gameReducer';
 import { setLiveScore } from './state/liveScore';
 import { createInitialState, isTutorialRun, startNewNormalRun } from './state/newRun';
+import { useWindowFocus } from './state/useWindowFocus';
 import { useMediaQuery } from './state/useMediaQuery';
 import { useGameControls } from './input/useGameControls';
 import { useInputMode } from './input/useInputMode';
@@ -173,6 +174,11 @@ export function App({ start, onTitle }: Props) {
   const { run, selection, playback, error, mode } = state;
   const previousShift = useRef(run.shiftIndex);
   const playing = playback !== null || state.awaitingServer;
+  // 連鎖の再生は、設定（Esc）を開いている間と、ほかのウィンドウに切り替えている間は止める
+  // （撮影モードは録画ソフトを触っても止めない）
+  const windowFocused = useWindowFocus();
+  const playbackPaused =
+    playback !== null && !playback.finished && (settingsOpen || (!windowFocused && !CAPTURE));
 
   // 初回ガイド（ガイド用のランの1シフト目。進み方は state/tutorial.ts）。ランを始め直したら最初から
   const [tutorial, setTutorial] = useState<TutorialState>(() => startTutorial(run));
@@ -509,6 +515,7 @@ export function App({ start, onTitle }: Props) {
     onCommit: () => requestCommit(),
     onClosePlayback: closePlayback,
     onSkipPlayback: () => boardApi.current?.skipPlayback(),
+    onPausePlayback: () => setSettingsOpen(true),
     onShowPanel: setTab,
   });
   // 画面の上のキー操作（数字キー・Esc）を受け付けるか: ダイアログ・再生・打ち上げの演出中は受け付けない。
@@ -540,13 +547,23 @@ export function App({ start, onTitle }: Props) {
     return () => window.removeEventListener('keydown', onKey, { capture: true });
   }, [slotKeysActive, inventory]);
   // Esc: 何も選んでいないときは設定（一時停止のメニュー）を開く。選んでいるときは選択の解除（useGameControls）
+  // 連鎖の再生中は、選択に関係なく設定を開いて再生を止める（一時停止）
   const hasSelection = state.selection !== null;
+  const playbackRunning = playback !== null && !playback.finished;
+  const pauseKeyActive =
+    playbackRunning &&
+    !settingsOpen &&
+    !commitConfirm &&
+    dailyMenu === null &&
+    !launching &&
+    !isEventPending(run);
+  const escOpensSettings = (screenKeysActive && !hasSelection) || pauseKeyActive;
   useEffect(() => {
-    if (!screenKeysActive || hasSelection) return;
+    if (!escOpensSettings) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.repeat || isDialogOpen()) return;
       // キー操作でボタンにフォーカスしているときは、フォーカスを外すだけにする（useGameControls）
-      if (isKeyboardFocus(document.activeElement)) return;
+      if (!playbackRunning && isKeyboardFocus(document.activeElement)) return;
       // ここで使い切る（開いた設定を、同じ Esc でメニューの操作が閉じないように）
       e.preventDefault();
       e.stopPropagation();
@@ -555,7 +572,7 @@ export function App({ start, onTitle }: Props) {
     // 捕捉の段階で受ける: メニューの操作（input/controls.ts）がダイアログを閉じる前の状態で判定するため
     window.addEventListener('keydown', onKey, { capture: true });
     return () => window.removeEventListener('keydown', onKey, { capture: true });
-  }, [screenKeysActive, hasSelection]);
+  }, [escOpensSettings, playbackRunning]);
   const cursor = useMemo(
     () => (inputMode === 'pointer' ? null : { x: gameCursor.x, y: gameCursor.y }),
     [inputMode, gameCursor.x, gameCursor.y],
@@ -633,7 +650,9 @@ export function App({ start, onTitle }: Props) {
           <KeyCapText label="Esc" />
         </button>
       </div>
-      {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && (
+        <SettingsPanel onClose={() => setSettingsOpen(false)} pausedPlayback={playbackRunning} />
+      )}
       {dailyMenu && (
         <DailyMenu
           initialView={dailyMenu}
@@ -843,6 +862,7 @@ export function App({ start, onTitle }: Props) {
             quota={getCurrentShift(run).quota}
             peakFirst={CAPTURE && capturePeakFirst}
             speed={speed}
+            paused={playbackPaused}
             cursor={cursor}
             onCellClick={onCellClick}
             onCellLongPress={onCellLongPress}
@@ -856,7 +876,14 @@ export function App({ start, onTitle }: Props) {
           />
           {/* 再生中は隠すだけ（外すと、試運転のあとに出直してしまう） */}
           <ShiftBanner run={run} hidden={playing} />
-          {playback && <PlaybackPanel playback={playback} run={run} onClose={closePlayback} />}
+          {playback && (
+            <PlaybackPanel
+              playback={playback}
+              run={run}
+              paused={playbackPaused}
+              onClose={closePlayback}
+            />
+          )}
           {error && <div className="toast">{t(`error.${error}`)}</div>}
           {state.awaitingServer && <div className="toast">{t('daily.committing')}</div>}
         </div>

@@ -28,6 +28,8 @@ interface Props {
   /** 撮影モードの「ピークから再生」（ピークの少し前まで早送りしてから再生する） */
   peakFirst?: boolean;
   speed: PlaybackSpeed;
+  /** 再生を一時停止する（設定を開いている間など） */
+  paused?: boolean;
   labels: BoardLabels;
   effectSettings: EffectSettings;
   /** キーボード・コントローラーのカーソル（マウス・タッチで操作中は null） */
@@ -52,7 +54,7 @@ export interface BoardApi {
 }
 
 export function PixiBoard(props: Props) {
-  const { view, playbackResult, speed, effectSettings } = props;
+  const { view, playbackResult, speed, effectSettings, paused = false } = props;
   // ノルマは再生を始めるときにだけ読む（再生中に変わっても、やり直さない）
   const quotaRef = useRef(props.quota);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -168,6 +170,10 @@ export function PixiBoard(props: Props) {
     speedRef.current = speed;
     renderer?.setSpeed(speed);
   }, [renderer, speed]);
+
+  useEffect(() => {
+    renderer?.setPaused(paused);
+  }, [renderer, paused]);
 
   return <div ref={containerRef} className="board-container" />;
 }

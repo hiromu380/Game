@@ -34,6 +34,8 @@ export interface GameControlOptions {
   onClosePlayback: () => void;
   /** 再生中の演出を飛ばす（決定ボタン） */
   onSkipPlayback: () => void;
+  /** 再生を一時停止する（本番・メニューのボタン。設定を開いて止める） */
+  onPausePlayback: () => void;
   /** 一覧へ移るとき（タブ表示ならそのタブにする） */
   onShowPanel: (panel: Panel) => void;
 }
@@ -84,6 +86,10 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
           if (action === 'confirm') {
             if (o.playbackFinished) o.onClosePlayback();
             else o.onSkipPlayback();
+            return true;
+          }
+          if ((action === 'commit' || action === 'menu') && !o.playbackFinished) {
+            o.onPausePlayback();
             return true;
           }
           // 再生中の操作は受け付けない（メニュー側にも渡さない）

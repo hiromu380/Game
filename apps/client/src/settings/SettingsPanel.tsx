@@ -13,7 +13,14 @@ const STRENGTHS: EffectStrength[] = ['full', 'reduced', 'minimal'];
 const LANGS: Lang[] = ['ja', 'en'];
 const VOLUMES = ['masterVolume', 'seVolume', 'bgmVolume'] as const;
 
-export function SettingsPanel({ onClose }: { onClose: () => void }) {
+export function SettingsPanel({
+  onClose,
+  pausedPlayback = false,
+}: {
+  onClose: () => void;
+  /** 連鎖の再生を止めて開いたとき（閉じると続きから再生することを知らせる） */
+  pausedPlayback?: boolean;
+}) {
   const { t } = useI18n();
   const { settings, updateSettings } = useSettings();
   const hasKeyboard = useMediaQuery('(hover: hover) and (pointer: fine)');
@@ -23,6 +30,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     <div className="modal" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal__body panel" onClick={(e) => e.stopPropagation()}>
         <h2 className="panel__title">{t('settings.title')}</h2>
+        {pausedPlayback && <p className="settings__paused">{t('settings.pausedPlayback')}</p>}
 
         <div className="settings__row">
           <span>{t('settings.language')}</span>

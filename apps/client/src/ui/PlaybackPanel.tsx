@@ -26,10 +26,12 @@ import { quotaMultiple } from '../playback/quotaMultiple';
 interface Props {
   playback: Playback;
   run: RunState;
+  /** 再生を一時停止しているか（設定を開いている間など） */
+  paused?: boolean;
   onClose: () => void;
 }
 
-export function PlaybackPanel({ playback, run, onClose }: Props) {
+export function PlaybackPanel({ playback, run, paused = false, onClose }: Props) {
   const { t, formatScore } = useI18n();
   // 結果パネルが出てくるときの音（試運転・本番とも。本番の判定の音は画面側で別に鳴る）
   useEffect(() => {
@@ -37,9 +39,9 @@ export function PlaybackPanel({ playback, run, onClose }: Props) {
   }, [playback.finished]);
   if (!playback.finished) {
     return (
-      <div className="playback-banner">
-        {t('playback.playing')}
-        <PlaybackSkipHint />
+      <div className={`playback-banner${paused ? ' is-paused' : ''}`}>
+        {paused ? t('playback.paused') : t('playback.playing')}
+        {!paused && <PlaybackSkipHint />}
       </div>
     );
   }
@@ -123,6 +125,9 @@ function PlaybackSkipHint() {
     <span className={`playback-banner__skip keycap--${mode}`}>
       <KeyCap action="confirm" />
       {t('playback.skipHint')}
+      <span className="playback-banner__sep" />
+      <KeyCap action="commit" />
+      {t('playback.pauseHint')}
     </span>
   );
 }
