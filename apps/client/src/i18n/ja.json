@@ -168,6 +168,7 @@
   "meta.newPart": "新パーツ「{name}」がショップに並ぶようになりました",
   "meta.newBoard": "工場が {size}×{size} に拡張されました",
   "meta.goalsTitle": "解放の目標",
+  "meta.moreGoals": "ほかの目標（{count} 件）",
   "meta.boardGoal": "工場拡張 {size}×{size}",
   "meta.condition.bestChain": "1回の稼働で連鎖 {value} 以上",
   "meta.condition.reachShift": "シフト {value} に到達",

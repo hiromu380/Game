@@ -168,6 +168,7 @@
   "meta.newPart": "\"{name}\" can now appear in the shop",
   "meta.newBoard": "Factory expanded to {size}×{size}",
   "meta.goalsTitle": "Unlock goals",
+  "meta.moreGoals": "More goals ({count})",
   "meta.boardGoal": "Factory {size}×{size}",
   "meta.condition.bestChain": "Chain {value}+ in one run",
   "meta.condition.reachShift": "Reach shift {value}",

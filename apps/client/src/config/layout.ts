@@ -29,4 +29,6 @@ export const LAYOUT = {
    * それより大きな画面ではページ全体を拡大する（step 刻み・max まで）
    */
   uiScale: { baseWidth: 1920, baseHeight: 1080, max: 2, step: 0.05 },
+  /** ラン終了画面の「解放の目標」で最初から見せる数（近い順。残りはたたむ） */
+  runEndGoalCount: 4,
 } as const;

@@ -1008,6 +1008,12 @@ button:disabled {
 .meta__goal.is-done .meta__bar-fill {
   background: var(--met);
 }
+.meta__more summary {
+  cursor: pointer;
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
 .meta__check {
   width: 1.2em;
   color: var(--met);

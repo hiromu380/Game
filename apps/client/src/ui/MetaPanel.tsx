@@ -12,6 +12,7 @@ import {
   type PartId,
   type Unlock,
 } from '@chain-factory/sim';
+import { LAYOUT } from '../config/layout';
 import { useI18n, type ScoreFormatter, type TranslateFn } from '../i18n';
 import { PartIcon } from './PartIcon';
 import { UiIcon } from './UiIcon';
@@ -77,11 +78,71 @@ export function nearestGoal(meta: MetaProgress):
   );
 }
 
+interface GoalInfo {
+  key: string;
+  /** パーツの解放ならそのパーツ、工場拡張なら null */
+  partId: PartId | null;
+  /** 工場拡張の段階（パーツの解放では 0） */
+  level: number;
+  condition: MetaCondition;
+  progress: number;
+  done: boolean;
+}
+
+/** 解放の目標を「未解放（達成度の高い順。同じなら一覧の先の方）→ 解放済み」に並べる */
+function goalRows(meta: MetaProgress): GoalInfo[] {
+  const rows: GoalInfo[] = [
+    ...BALANCE.meta.partUnlocks.map(({ partId, condition }) => {
+      const done = meta.unlockedParts.includes(partId);
+      return {
+        key: partId,
+        partId,
+        level: 0,
+        condition,
+        progress: done ? 1 : conditionProgress(meta.records, condition),
+        done,
+      };
+    }),
+    ...BALANCE.meta.boardExpansions.map((condition, i) => {
+      const done = meta.boardLevel > i || isConditionMet(meta.records, condition);
+      return {
+        key: `board-${i}`,
+        partId: null,
+        level: i + 1,
+        condition,
+        progress: done ? 1 : conditionProgress(meta.records, condition),
+        done,
+      };
+    }),
+  ];
+  const order = (g: GoalInfo) => (g.done ? -1 : g.progress);
+  // Array.prototype.sort は安定なので、同じ達成度なら一覧の順のまま
+  return rows.sort((a, b) => order(b) - order(a));
+}
+
 /** 盤面の一辺の長さ（工場拡張の段階から） */
 export const boardSizeAt = (level: number) => BALANCE.board.width + level;
 
 export function MetaPanel({ meta, unlocks }: Props) {
   const { t, formatScore } = useI18n();
+  const goals = goalRows(meta);
+  // 近い目標（未解放のうち達成度の高い順）だけを先に見せ、残りと解放済みはたたむ
+  const near = goals.filter((g) => !g.done).slice(0, LAYOUT.runEndGoalCount);
+  const rest = goals.filter((g) => !near.includes(g));
+  const renderGoal = (g: GoalInfo) => (
+    <GoalRow
+      key={g.key}
+      icon={
+        g.partId ? <PartIcon partId={g.partId} size={28} /> : <UiIcon name="expand" size={28} />
+      }
+      label={
+        g.partId ? t(`part.${g.partId}.name`) : t('meta.boardGoal', { size: boardSizeAt(g.level) })
+      }
+      condition={describeCondition(t, formatScore, g.condition)}
+      progress={g.progress}
+      done={g.done}
+    />
+  );
 
   return (
     <section className="meta">
@@ -107,34 +168,13 @@ export function MetaPanel({ meta, unlocks }: Props) {
       )}
 
       <h2 className="meta__title">{t('meta.goalsTitle')}</h2>
-      <ul className="meta__goals">
-        {BALANCE.meta.partUnlocks.map(({ partId, condition }) => {
-          const done = meta.unlockedParts.includes(partId);
-          return (
-            <GoalRow
-              key={partId}
-              icon={<PartIcon partId={partId} size={28} />}
-              label={t(`part.${partId}.name`)}
-              condition={describeCondition(t, formatScore, condition)}
-              progress={done ? 1 : conditionProgress(meta.records, condition)}
-              done={done}
-            />
-          );
-        })}
-        {BALANCE.meta.boardExpansions.map((condition, i) => {
-          const done = meta.boardLevel > i || isConditionMet(meta.records, condition);
-          return (
-            <GoalRow
-              key={`board-${i}`}
-              icon={<UiIcon name="expand" size={28} />}
-              label={t('meta.boardGoal', { size: boardSizeAt(i + 1) })}
-              condition={describeCondition(t, formatScore, condition)}
-              progress={done ? 1 : conditionProgress(meta.records, condition)}
-              done={done}
-            />
-          );
-        })}
-      </ul>
+      <ul className="meta__goals">{near.map(renderGoal)}</ul>
+      {rest.length > 0 && (
+        <details className="meta__more">
+          <summary>{t('meta.moreGoals', { count: rest.length })}</summary>
+          <ul className="meta__goals">{rest.map(renderGoal)}</ul>
+        </details>
+      )}
     </section>
   );
 }
