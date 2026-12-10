@@ -637,7 +637,7 @@
   "settings.fullscreen": "Fullscreen",
   "settings.fullscreenHint": "You can also press F11 or Alt+Enter",
   "howTo.controls.title": "Controls (mouse, keyboard, controller)",
-  "howTo.controls.body": "Mouse: click to select and place. Right-click (or the mouse wheel before placing) to rotate. Drag to move, return or sell\nKeyboard: arrows to move, Enter to place, R to rotate, F to pick up and move, Q / E for shop and inventory, 1–9 to pick an inventory part, T for a test run, P to run for real, Ctrl+Z to undo\nController: D-pad to move, A to place, X to rotate, Y for a test run, Start to run for real, RT to undo\nThe small key labels next to buttons are their shortcuts",
+  "howTo.controls.body": "Mouse: click to select and place. Right-click (or the mouse wheel before placing) to rotate. Drag to move, return or sell\nKeyboard: arrows to move, Enter to place, R to rotate, F to pick up and move, Q / E for shop and inventory, 1–9 to pick an inventory part, T for a test run, P to run for real, Ctrl+Z to undo, Esc to deselect (or open settings when nothing is selected)\nController: D-pad to move, A to place, X to rotate, Y for a test run, Start to run for real, RT to undo\nThe small key labels next to buttons are their shortcuts",
   "achievementToast.label": "Achievement unlocked",
   "inventory.undo": "Undo",
   "daily.menuTitle": "Daily Challenge"

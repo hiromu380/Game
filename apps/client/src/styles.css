@@ -1184,6 +1184,10 @@ button:disabled {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+/* 「本当に諦める？」に変わっても1行のままにする */
+.app-header__actions > button {
+  white-space: nowrap;
+}
 
 /* ---- 相場の前日比 ---- */
 .trend {

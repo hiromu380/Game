@@ -74,6 +74,8 @@ import { DebugPanel } from './ui/DebugPanel';
 import { Hud } from './ui/Hud';
 import { InventoryPanel, inventoryItems } from './ui/InventoryPanel';
 import { INVENTORY_SLOT_KEYS } from './config/controls';
+import { KeyCapText } from './ui/KeyCap';
+import { isKeyboardFocus } from './input/controls';
 import { PlaybackPanel } from './ui/PlaybackPanel';
 import { LaunchSequence } from './ui/LaunchSequence';
 import { PartTipLayer } from './ui/PartTip';
@@ -510,6 +512,19 @@ export function App({ start, onTitle }: Props) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [slotKeysActive, inventory]);
+  // Esc: 何も選んでいないときは設定（一時停止のメニュー）を開く。選んでいるときは選択の解除（useGameControls）
+  const hasSelection = state.selection !== null;
+  useEffect(() => {
+    if (!slotKeysActive || hasSelection) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.repeat) return;
+      // キー操作でボタンにフォーカスしているときは、フォーカスを外すだけにする（useGameControls）
+      if (isKeyboardFocus(document.activeElement)) return;
+      setSettingsOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [slotKeysActive, hasSelection]);
   const cursor = useMemo(
     () => (inputMode === 'pointer' ? null : { x: gameCursor.x, y: gameCursor.y }),
     [inputMode, gameCursor.x, gameCursor.y],
@@ -584,6 +599,7 @@ export function App({ start, onTitle }: Props) {
         <button className="button--ghost" onClick={() => setSettingsOpen(true)}>
           <UiIcon name="settings" />
           {t('settings.open')}
+          <KeyCapText label="Esc" />
         </button>
       </div>
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}

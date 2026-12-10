@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { ControlAction } from '../config/controls';
-import { addControlHandler, getInputMode } from './controls';
+import { addControlHandler, isKeyboardFocus } from './controls';
 import { focusables, nearestInDirection } from './menuNavigation';
 
 type Panel = 'shop' | 'inventory';
@@ -58,15 +58,9 @@ function focusPanel(panel: Panel) {
   });
 }
 
-/**
- * キー・コントローラーの操作でフォーカスしたボタンか（盤面・一覧の外）。
- * マウスで押したあとに残ったフォーカスは含めない（:focus-visible はキー操作のフォーカスだけに付く。
- * コントローラーは見た目の判定がないので、最後の入力がコントローラーなら含める）
- */
+/** キー・コントローラーの操作でフォーカスしたボタンか（盤面・一覧の外。マウスで押したあとのフォーカスは含めない） */
 function isNavigatedButton(el: Element | null): el is HTMLElement {
-  if (!(el instanceof HTMLElement) || el === document.body) return false;
-  if (!el.matches('button, a[href], input, select')) return false;
-  return el.matches(':focus-visible') || getInputMode() === 'gamepad';
+  return isKeyboardFocus(el) && el.matches('button, a[href], input, select');
 }
 
 export function useGameControls(options: GameControlOptions): { x: number; y: number } {
@@ -126,7 +120,8 @@ export function useGameControls(options: GameControlOptions): { x: number; y: nu
             ?.focus();
           return true;
         }
-        if (panel && active instanceof HTMLElement) {
+        // 一覧の中も同じ（マウスで押したあとは、取り消しで選択を解除し、方向で盤面のカーソルを動かす）
+        if (panel && isNavigatedButton(active)) {
           const dir = MOVES[action];
           if (dir) {
             const scope = document.querySelector(`[data-panel="${panel}"]`)!;

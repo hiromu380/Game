@@ -38,6 +38,20 @@ function setMode(next: InputMode) {
   for (const l of modeListeners) l(next);
 }
 
+/** マウス・タッチで押してフォーカスが移った要素（キーを押すと :focus-visible が付くので、別に覚える） */
+let pointerFocused: Element | null = null;
+
+/**
+ * キー・コントローラーの操作でフォーカスした要素か。
+ * マウスで押したあとに残ったフォーカスは含めない（:focus-visible はキー操作のフォーカスに付くが、
+ * Chrome はマウスで押したあとでもキーを押すと付ける。コントローラーは見た目の判定がないので、
+ * 最後の入力がコントローラーなら含める）
+ */
+export function isKeyboardFocus(el: Element | null): el is HTMLElement {
+  if (!(el instanceof HTMLElement) || el === document.body || el === pointerFocused) return false;
+  return el.matches(':focus-visible') || mode === 'gamepad';
+}
+
 /** 操作の受け取り手を登録する。戻り値で解除する */
 export function addControlHandler(handler: ControlHandler): () => void {
   handlers.push(handler);
@@ -131,6 +145,13 @@ export function installControls(): void {
   installed = true;
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('pointerdown', () => setMode('pointer'), { capture: true });
+  window.addEventListener(
+    'focusin',
+    (e) => (pointerFocused = mode === 'pointer' ? (e.target as Element) : null),
+    {
+      capture: true,
+    },
+  );
   window.addEventListener('mousemove', () => setMode('pointer'), { passive: true });
   if ('getGamepads' in navigator) requestAnimationFrame(pollGamepads);
 }
