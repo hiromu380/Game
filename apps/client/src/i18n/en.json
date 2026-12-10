@@ -235,7 +235,7 @@
   "daily.close": "Close",
   "daily.loading": "Loading…",
   "daily.offline": "Can't reach the server. Normal mode is still playable",
-  "daily.retry": "Retry",
+  "daily.retry": "Try again",
   "daily.committing": "Verifying on the server…",
   "daily.seedCommitment": "Seed commitment (verifiable after closing): {hash}",
   "ranking.title": "Leaderboard #{number}",

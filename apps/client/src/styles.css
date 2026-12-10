@@ -1204,6 +1204,10 @@ button:disabled {
 .daily .boss-notice {
   margin: 12px 0;
 }
+/* 「もう一度つなぐ」と「閉じる」が縦に並ぶときに、くっつかないように */
+.daily > .button-row + .button-row {
+  margin-top: 8px;
+}
 .daily__actions {
   flex-wrap: wrap;
   margin: 12px 0 4px;

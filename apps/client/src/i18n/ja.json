@@ -235,7 +235,7 @@
   "daily.close": "閉じる",
   "daily.loading": "読み込み中…",
   "daily.offline": "サーバーに接続できません。通常モードは引き続き遊べます",
-  "daily.retry": "再読み込み",
+  "daily.retry": "もう一度つなぐ",
   "daily.committing": "サーバーで検証中…",
   "daily.seedCommitment": "シード証明（締め切り後に照合できます）: {hash}",
   "ranking.title": "ランキング #{number}",
