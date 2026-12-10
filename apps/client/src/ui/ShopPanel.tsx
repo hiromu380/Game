@@ -78,7 +78,9 @@ export function ShopPanel(props: Props) {
             <li key={index} style={{ '--i': index } as React.CSSProperties}>
               <button
                 data-part-tip={offer.partId}
-                className={`item-button ${index === guidedIndex ? 'is-guided' : ''}`}
+                className={`item-button ${index === guidedIndex ? 'is-guided' : ''} ${
+                  !offer.sold && !affordable ? 'is-short' : ''
+                }`}
                 disabled={disabled || offer.sold || !affordable}
                 onClick={(e) => {
                   flyPartToInventory(e.currentTarget, offer.partId, settings.effects);

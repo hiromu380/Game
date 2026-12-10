@@ -4748,3 +4748,8 @@ a.button.button--primary {
     }
   }
 }
+
+/* 予算が足りないパーツ: 値札を赤くする（押せないことに加えて、理由がお金だとわかるように） */
+.item-button.is-short .item-button__meta {
+  color: var(--missed);
+}
