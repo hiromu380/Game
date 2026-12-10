@@ -95,16 +95,7 @@ export function ControlsPanel({
       )}
       {inputMode === 'pointer' && <p className="panel__hint">{t('controls.commitHint')}</p>}
       <div className="speed">
-        <span className="speed__label">{t('controls.speed')}</span>
-        {SPEEDS.map((s) => (
-          <button
-            key={String(s)}
-            className={`speed__button ${speed === s ? 'speed__button--active' : ''}`}
-            onClick={() => onSpeedChange(s)}
-          >
-            {s === 'skip' ? t('controls.skip') : `${s}x`}
-          </button>
-        ))}
+        <SpeedButtons speed={speed} onSpeedChange={onSpeedChange} />
         {/* キー・コントローラーの操作案内は速度の行の右に1行で（入りきらない分は後ろから隠す。行の高さを変えない）。
             再生中は盤面の上の帯（スキップ・一時停止）と結果の欄のボタンに任せる */}
         {inputMode !== 'pointer' && !playing && (
@@ -114,6 +105,31 @@ export function ControlsPanel({
         )}
       </div>
     </section>
+  );
+}
+
+/** 再生速度の見出しとボタン（本番・試運転の操作欄と、いちばんの連鎖の再生で使う） */
+export function SpeedButtons({
+  speed,
+  onSpeedChange,
+}: {
+  speed: PlaybackSpeed;
+  onSpeedChange: (speed: PlaybackSpeed) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <>
+      <span className="speed__label">{t('controls.speed')}</span>
+      {SPEEDS.map((s) => (
+        <button
+          key={String(s)}
+          className={`speed__button ${speed === s ? 'speed__button--active' : ''}`}
+          onClick={() => onSpeedChange(s)}
+        >
+          {s === 'skip' ? t('controls.skip') : `${s}x`}
+        </button>
+      ))}
+    </>
   );
 }
 

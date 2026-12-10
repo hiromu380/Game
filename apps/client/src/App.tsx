@@ -950,6 +950,9 @@ export function App({ start, onTitle }: Props) {
               replay={replay}
               shiftsPerDay={run.config.shiftsPerDay}
               onClose={closePlayback}
+              playing={!playback?.finished}
+              speed={speed}
+              onSpeedChange={setSpeed}
             />
           ) : (
             <>
