@@ -137,6 +137,9 @@ export const EFFECTS_CONFIG = {
     skippableAfterMs: 400,
   },
 
+  /** 買ったパーツがショップから手持ちへ飛ぶ時間（ui/partFlight.ts） */
+  partFlightMs: 420,
+
   /** ショップ・手持ちのパーツにマウスを乗せてから説明カード（ui/PartTip.tsx）を出すまで（ミリ秒） */
   partTipDelayMs: 220,
 

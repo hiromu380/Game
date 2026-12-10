@@ -6,6 +6,8 @@ import { useState } from 'react';
 import type { PriceTrend } from '../online/market';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
+import { useSettings } from '../settings/SettingsContext';
+import { flyPartToInventory } from './partFlight';
 import { describePart } from './partText';
 import { PartCatalog } from './PartCatalog';
 import { PartIcon } from './PartIcon';
@@ -39,6 +41,7 @@ export function ShopPanel(props: Props) {
     ? offers.findIndex((o) => o.partId === props.guidePartId && !o.sold)
     : -1;
   const { t } = useI18n();
+  const { settings } = useSettings();
   const [catalogOpen, setCatalogOpen] = useState(false);
   return (
     <section className="panel" data-panel="shop">
@@ -73,7 +76,10 @@ export function ShopPanel(props: Props) {
                 data-part-tip={offer.partId}
                 className={`item-button ${index === guidedIndex ? 'is-guided' : ''}`}
                 disabled={disabled || offer.sold || !affordable}
-                onClick={() => onBuy(index)}
+                onClick={(e) => {
+                  flyPartToInventory(e.currentTarget, offer.partId, settings.effects);
+                  onBuy(index);
+                }}
               >
                 <PartIcon partId={offer.partId} />
                 <span className="item-button__text">

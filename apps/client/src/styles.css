@@ -4081,3 +4081,19 @@ a.button.button--primary {
     animation: none;
   }
 }
+
+/* ---- 買ったパーツが手持ちへ飛ぶ（ui/partFlight.ts） ---- */
+.part-flight {
+  position: fixed;
+  z-index: 75;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+}
+.item-button.is-landed {
+  animation: part-landed 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes part-landed {
+  40% {
+    scale: 1.08;
+  }
+}
