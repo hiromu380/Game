@@ -43,7 +43,13 @@ export function PartCatalog({ economy, rules, onClose }: Props) {
   return createPortal(
     <div className="modal" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal__body panel catalog" onClick={(e) => e.stopPropagation()}>
-        <h2 className="panel__title">{t('catalog.title')}</h2>
+        {/* 見出しは長い一覧をスクロールしても上に残す（どこからでも閉じられるように。Esc・取り消しもこのボタンを押す） */}
+        <div className="how-to__head catalog__head">
+          <h2 className="panel__title">{t('catalog.title')}</h2>
+          <button className="button--small button--ghost" onClick={onClose} data-close>
+            {t('catalog.close')}
+          </button>
+        </div>
         <p className="panel__hint">{t('catalog.hint', { offers: economy.offersPerShift })}</p>
         {FAMILY_ORDER.map((family) => {
           const parts = available.filter(({ partId }) => PART_FAMILY[partId] === family);
@@ -108,11 +114,6 @@ export function PartCatalog({ economy, rules, onClose }: Props) {
             </ul>
           </section>
         )}
-        <div className="button-row">
-          <button className="button--ghost" onClick={onClose} data-close>
-            {t('catalog.close')}
-          </button>
-        </div>
       </div>
     </div>,
     document.body,

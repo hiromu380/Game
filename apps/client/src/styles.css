@@ -2177,6 +2177,15 @@ a.button.button--primary {
   max-height: 85dvh;
   overflow-y: auto;
 }
+/* 見出しと閉じるボタンはスクロールしても上に貼り付ける（パネルの余白の分だけ上にずらして隙間を作らない） */
+.catalog__head {
+  position: sticky;
+  top: calc(-1 * var(--modal-pad-top, 10px));
+  z-index: 1;
+  margin: calc(-1 * var(--modal-pad-top, 10px)) calc(-1 * var(--modal-pad-x, 12px)) 0;
+  padding: var(--modal-pad-top, 10px) var(--modal-pad-x, 12px) 8px;
+  background: var(--modal-bg, var(--panel));
+}
 /* 本番の確認（ui/CommitConfirm.tsx） */
 /* 本番の前の警告（このまま押すと失敗しそうな理由） */
 .commit-confirm__warnings {
@@ -3540,11 +3549,15 @@ a.button.button--primary {
     backdrop-filter: blur(2px);
   }
   .modal__body.panel {
+    /* 余白と地の色は、上に貼り付く見出し（.catalog__head）でも使う */
+    --modal-pad-top: 22px;
+    --modal-pad-x: 24px;
+    --modal-bg: var(--plate);
     width: min(480px, 100%);
-    padding: 22px 24px 24px;
+    padding: var(--modal-pad-top) var(--modal-pad-x) 24px;
     border: 0;
     border-radius: 14px;
-    background: var(--plate);
+    background: var(--modal-bg);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
       inset 0 -4px 0 rgba(0, 0, 0, 0.35),
