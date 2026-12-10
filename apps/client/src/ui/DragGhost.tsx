@@ -19,7 +19,7 @@ export function isSellDropZone(el: Element | null): boolean {
 }
 
 /**
- * @param hideOverBoard 盤面の上では出さない（手持ちから置くときは、盤面が置く場所の見本を出すので重ねない）
+ * @param hideOverBoard 盤面の上では出さない（手持ち・ショップから置くときは、盤面が置く場所の見本を出すので重ねない）
  */
 export function DragGhost({
   partId,

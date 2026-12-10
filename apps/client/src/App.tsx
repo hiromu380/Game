@@ -351,6 +351,21 @@ export function App({ start, onTitle }: Props) {
   // 画面を離れるときに、出荷量の途中経過を消す（次に開いたときに前の値が残らないように）
   useEffect(() => () => setLiveScore(null), []);
 
+  // 手持ち・ショップのパーツをマウスで盤面へドラッグ: 手持ちは置く、ショップは買って置く。
+  // 盤面の外で離したら、手持ちは選んだまま（クリックで選んだのと同じ）、ショップは何もしない
+  const boardApi = useRef<BoardApi | null>(null);
+  const partDrag = usePartDrag({
+    onStart: (source) => {
+      if (source.kind === 'inventory') dispatch({ type: 'selectInventory', partId: source.partId });
+    },
+    onDrop: (source, client) => {
+      const cell = boardApi.current?.cellAtClient(client.x, client.y);
+      if (!cell) return;
+      if (source.kind === 'shop') dispatch({ type: 'buy', offerIndex: source.offerIndex });
+      dispatch({ type: 'clickCell', x: cell.x, y: cell.y });
+    },
+  });
+
   // 盤面に渡す表示状態（選択中のマス・配置しようとしているパーツ）
   const boardView = useMemo<BoardViewState>(
     () =>
@@ -375,14 +390,17 @@ export function App({ start, onTitle }: Props) {
               return boss && !boss.isNow ? boss.entry.blockedCells : [];
             })(),
             highlight: selection?.kind === 'cell' ? { x: selection.x, y: selection.y } : null,
+            // ショップから盤面へドラッグしている間は、買って置いたときの姿（向きは買ったときの既定）を見本に出す
             placing:
-              selection?.kind === 'inventory'
-                ? { partId: selection.partId, dir: selection.dir }
-                : null,
+              partDrag.dragging?.kind === 'shop'
+                ? { partId: partDrag.dragging.partId, dir: 1 }
+                : selection?.kind === 'inventory'
+                  ? { partId: selection.partId, dir: selection.dir }
+                  : null,
             shiftKey: `${run.seed}:${run.shiftIndex}`,
             guideCell: guideStep ? tutorialCell(guideStep) : null,
           },
-    [run, selection, guideStep, replay],
+    [run, selection, guideStep, replay, partDrag.dragging],
   );
 
   // 盤面に出す文言（言語が変わったら作り直す）
@@ -482,21 +500,6 @@ export function App({ start, onTitle }: Props) {
     },
     [],
   );
-
-  // 手持ち・ショップのパーツをマウスで盤面へドラッグ: 手持ちは置く、ショップは買って置く。
-  // 盤面の外で離したら、手持ちは選んだまま（クリックで選んだのと同じ）、ショップは何もしない
-  const boardApi = useRef<BoardApi | null>(null);
-  const partDrag = usePartDrag({
-    onStart: (source) => {
-      if (source.kind === 'inventory') dispatch({ type: 'selectInventory', partId: source.partId });
-    },
-    onDrop: (source, client) => {
-      const cell = boardApi.current?.cellAtClient(client.x, client.y);
-      if (!cell) return;
-      if (source.kind === 'shop') dispatch({ type: 'buy', offerIndex: source.offerIndex });
-      dispatch({ type: 'clickCell', x: cell.x, y: cell.y });
-    },
-  });
 
   const startPlayback = (type: 'startTrial' | 'startCommit') => {
     setCommitConfirm(false);
@@ -836,12 +839,7 @@ export function App({ start, onTitle }: Props) {
       style={{ '--board-max': `${LAYOUT.boardMaxPx}px` } as CSSProperties}
     >
       {dragging && <DragGhost partId={dragging} />}
-      {partDrag.dragging && (
-        <DragGhost
-          partId={partDrag.dragging.partId}
-          hideOverBoard={partDrag.dragging.kind === 'inventory'}
-        />
-      )}
+      {partDrag.dragging && <DragGhost partId={partDrag.dragging.partId} hideOverBoard />}
       <ShipFlights />
       {!playing && <PartTipLayer rules={getCurrentRules(run)} />}
       <AchievementToast id={achievementToast} />
