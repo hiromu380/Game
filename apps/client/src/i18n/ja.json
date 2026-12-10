@@ -485,7 +485,7 @@
   "event.clearance.name": "在庫整理",
   "event.clearance.desc": "今日は売却の返金が {percent}%",
   "event.overtimePay.name": "残業手当",
-  "event.overtimePay.desc": "今日はノルマ達成の報酬が {multiplier} 倍",
+  "event.overtimePay.desc": "今日はノルマ達成の報酬が {multiplier} 倍（全部達成で +{extra} 円）",
   "event.rollUpSleeves.name": "腕まくり",
   "event.rollUpSleeves.desc": "今日の朝シフトはノルマが {percent}%",
   "event.floorCenter.name": "床の張り替え",

@@ -20,9 +20,22 @@ export function describeEvent(t: TranslateFn, run: RunState, id: DayEventId): st
     discount: e.saleDiscount,
     percent: id === 'clearance' ? e.clearanceRefundPercent : e.rollUpSleevesQuotaPercent,
     multiplier: e.overtimePayPercent / 100,
+    extra: overtimeExtra(run, e.overtimePayPercent),
     count: e.floorAddsCount,
     add: run.config.rules.floorParams?.addAmount,
   });
+}
+
+/** 残業手当で今日の報酬がいくら増えるか（今日のシフトをすべて達成したとき。sim の applyEventShift と同じ切り捨て） */
+function overtimeExtra(run: RunState, percent: number): number {
+  const perDay = run.config.shiftsPerDay;
+  const first = Math.floor(run.shiftIndex / perDay) * perDay;
+  return run.config.shifts
+    .slice(first, first + perDay)
+    .reduce(
+      (sum, spec) => sum + Math.floor((spec.clearReward * percent) / 100) - spec.clearReward,
+      0,
+    );
 }
 
 interface Props {

@@ -485,7 +485,7 @@
   "event.clearance.name": "Clearance",
   "event.clearance.desc": "Selling refunds {percent}% today",
   "event.overtimePay.name": "Overtime pay",
-  "event.overtimePay.desc": "Quota rewards are ×{multiplier} today",
+  "event.overtimePay.desc": "Quota rewards are ×{multiplier} today (+${extra} if you clear every shift)",
   "event.rollUpSleeves.name": "Roll up your sleeves",
   "event.rollUpSleeves.desc": "This morning's quota is {percent}%",
   "event.floorCenter.name": "New Flooring",
