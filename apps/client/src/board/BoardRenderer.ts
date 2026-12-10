@@ -69,6 +69,7 @@ import { EffectsLayer, type EffectSettings } from './fx/EffectsLayer';
 import { ParticlePool } from './fx/particlePool';
 import { StatusOverlay } from './StatusOverlay';
 import { createKeyLight, createVignette } from './lighting';
+import { LAYOUT } from '../config/layout';
 import { AmbientLife } from './ambient';
 import {
   loadBoardTextures,
@@ -244,6 +245,7 @@ export class BoardRenderer {
   private tooltipKey = '';
   /** 次のフレームで描画が必要か（何も動いていないときは描画を止めて、CPU・GPU・電池を使わない） */
   private needsRender = true;
+  private readonly resizeObserver: ResizeObserver;
 
   private state: BoardViewState | null = null;
   private hovered: { x: number; y: number } | null = null;
@@ -410,6 +412,27 @@ export class BoardRenderer {
     app.ticker.add((ticker) => this.update(ticker.deltaMS));
     // 描画先が作り直されたら（GPU の切り替えなど）描き直す
     app.canvas.addEventListener('webglcontextrestored', () => this.requestRender());
+    // 表示の大きさに合わせて描画の細かさを変える
+    this.resizeObserver = new ResizeObserver(() => this.syncResolution());
+    this.resizeObserver.observe(app.canvas);
+  }
+
+  /**
+   * 描画の細かさを、画面に表示されている大きさに合わせる（CSS で拡大されてもぼやけないように）。
+   * 表示の大きさが変わるたびに呼ぶ（ResizeObserver）。細かさは 0.25 刻みにして、少しの変化では描き直さない
+   */
+  private syncResolution(): void {
+    const shown = this.app.canvas.getBoundingClientRect().width;
+    const logical = this.app.screen.width;
+    if (shown <= 0 || logical <= 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    const wanted = Math.min(LAYOUT.boardMaxResolution, Math.max(dpr, (dpr * shown) / logical));
+    const resolution = Math.ceil(wanted * 4) / 4;
+    if (resolution === this.app.renderer.resolution) return;
+    this.app.renderer.resize(logical, this.app.screen.height, resolution);
+    this.groundLayer.cacheAsTexture({ resolution, antialias: true });
+    this.groundLayer.updateCacheTexture();
+    this.requestRender();
   }
 
   /** 次のフレームで描く（止めていた描画のループを起こす） */
@@ -447,6 +470,7 @@ export class BoardRenderer {
   }
 
   destroy(): void {
+    this.resizeObserver.disconnect();
     this.app.destroy(true, { children: true });
     // 使い回し用に取っておいた表示と、共有している形を捨てる
     this.signals.destroy();

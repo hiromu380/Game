@@ -19,4 +19,9 @@ export const LAYOUT = {
   shortQuery: '(min-width: 821px) and (orientation: landscape) and (max-height: 860px)',
   /** 横長の画面で、盤面の一辺の上限（px）。シフトの情報などは右の列に置き、盤面は画面の高さいっぱいまで使う */
   boardMaxPx: 1400,
+  /**
+   * 盤面の描画の細かさ（解像度）の上限。盤面は CSS で拡大して表示するので、表示の大きさに合わせて細かく描く
+   * （1920×1080 で約1.6倍、2560×1440 で約2.2倍に拡大される。合わせないと文字や輪郭がぼやける）
+   */
+  boardMaxResolution: 3,
 } as const;
