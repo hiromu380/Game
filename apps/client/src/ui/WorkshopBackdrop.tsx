@@ -11,13 +11,15 @@ import { getRocketProgress } from '../state/rocket';
 interface Props {
   run: RunState;
   meta: MetaProgress;
+  /** 空の時間帯を決めるシフト（リプレイ中はその本番のシフト。省略で今のシフト） */
+  periodOf?: number;
   playing: boolean;
   alert: boolean;
   /** 本番の結果が出た直後（ノルマ達成なら喜び、未達なら失敗の表情）。それ以外は null */
   outcome?: 'met' | 'missed' | null;
 }
 
-export function WorkshopBackdrop({ run, meta, playing, alert, outcome = null }: Props) {
+export function WorkshopBackdrop({ run, meta, periodOf, playing, alert, outcome = null }: Props) {
   // 再生中の見せ場（連鎖の節目・桁上がり・ピーク）で表情が変わり、そのたびに小さく跳ねる
   const { mood, beat } = useBoltMood();
   const expression =
@@ -29,7 +31,7 @@ export function WorkshopBackdrop({ run, meta, playing, alert, outcome = null }: 
           ? (mood ?? 'idle')
           : 'idle';
   const { t } = useI18n();
-  const { period } = getDayAndPeriod(run);
+  const { period } = getDayAndPeriod(run, periodOf);
   const { parts } = getRocketProgress(run);
   const completed = Math.min(9, run.history.filter((entry) => entry.cleared).length);
   const soot = Math.min(4, run.history.length);

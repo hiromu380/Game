@@ -175,6 +175,8 @@ export function App({ start, onTitle }: Props) {
   const { run, selection, playback, error, mode } = state;
   const previousShift = useRef(run.shiftIndex);
   const playing = playback !== null || state.awaitingServer;
+  // ラン終了画面から、いちばんの本番をもう一度見ているとき（盤面・床・ルール・時間帯はその本番のもの）
+  const replay = playback?.mode === 'replay' ? playback.replay : null;
   // 連鎖の再生は、設定（Esc）を開いている間と、ほかのウィンドウに切り替えている間は止める
   // （撮影モードは録画ソフトを触っても止めない）
   const windowFocused = useWindowFocus();
@@ -290,7 +292,7 @@ export function App({ start, onTitle }: Props) {
   }, [chainPlaying]);
 
   // 操作卓の奥で鳴る工場音。朝・昼・夜と、夜のトラブル発生中で音色を変える。
-  const { period: ambiencePeriod } = getDayAndPeriod(run);
+  const { period: ambiencePeriod } = getDayAndPeriod(run, replay?.shiftIndex);
   const bossActive = findBossToShow(run)?.isNow ?? false;
   useEffect(() => {
     audio.playAmbience(ambiencePeriod, bossActive);
@@ -334,8 +336,6 @@ export function App({ start, onTitle }: Props) {
   useEffect(() => () => setLiveScore(null), []);
 
   // 盤面に渡す表示状態（選択中のマス・配置しようとしているパーツ）
-  // ラン終了画面から、いちばんの本番をもう一度見ているとき（盤面・床・ルールはその本番のもの）
-  const replay = playback?.mode === 'replay' ? playback.replay : null;
   const boardView = useMemo<BoardViewState>(
     () =>
       replay
@@ -864,6 +864,7 @@ export function App({ start, onTitle }: Props) {
       <WorkshopBackdrop
         run={run}
         meta={state.meta}
+        periodOf={replay?.shiftIndex}
         playing={playing}
         alert={bossActive}
         outcome={
