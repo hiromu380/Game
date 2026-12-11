@@ -14,6 +14,11 @@
 
 * {
   box-sizing: border-box;
+  /* スクロールバーは細く、暗い画面に合わせた色に（Windows・Electron の既定は明るい灰色の太いバー） */
+  scrollbar-width: thin;
+}
+:root {
+  scrollbar-color: var(--panel-border) transparent;
 }
 
 body {
