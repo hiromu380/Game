@@ -47,6 +47,8 @@
   "playback.commitFromTrial": "Go live now",
   "playback.nextShift": "Next shift",
   "playback.toResult": "See results",
+  "playback.nextLabel": "Next:",
+  "playback.nextBoss": "Night trouble: {name}",
   "runEnd.clearedTitle": "Launch successful!",
   "runEnd.failedTitle": "Run over",
   "runEnd.finalScore": "Final score (total shipped)",

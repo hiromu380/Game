@@ -3,6 +3,7 @@
  */
 import {
   getCurrentShift,
+  getDayAndPeriod,
   scoreCompare,
   scoreOf,
   scoreToString,
@@ -136,6 +137,7 @@ export function PlaybackPanel({
       {playback.mode === 'commit' && (
         <PayslipLine slip={payslip(run, playback.nextRun, playback.result.income)} />
       )}
+      {playback.mode === 'commit' && met && <NextShiftLine next={playback.nextRun} />}
       <BreakList result={playback.result} run={run} showTip={playback.mode === 'trial' || !met} />
       <div className="button-row playback-panel__actions">
         <button className="button--primary" onClick={onClose}>
@@ -197,6 +199,28 @@ function RocketLine({ playback, run }: { playback: Playback; run: RunState }) {
   return (
     <div className="playback-panel__rocket">
       {t('rocket.partBuilt', { parts: after.parts, total: ROCKET_PARTS })}
+    </div>
+  );
+}
+
+/** 本番でノルマを達成したとき: 次のシフトがいつで、ノルマがいくつか（夜ならボスの名前も）。先を見て組めるように */
+function NextShiftLine({ next }: { next: RunState }) {
+  const { t, formatScore } = useI18n();
+  if (next.phase !== 'building') return null;
+  const { day, period } = getDayAndPeriod(next);
+  const boss = next.config.bossPlan[next.shiftIndex];
+  return (
+    <div className="next-shift">
+      <span className="next-shift__label">{t('playback.nextLabel')}</span>
+      {t('hud.dayPeriod', { day: day + 1, period: t(`period.${period}` as 'period.0') })}
+      <span className="next-shift__quota">
+        {t('hud.quota')} <strong>{formatScore(String(getCurrentShift(next).quota))}</strong>
+      </span>
+      {boss && (
+        <span className="next-shift__boss">
+          {t('playback.nextBoss', { name: t(`boss.${boss.id}.name`) })}
+        </span>
+      )}
     </div>
   );
 }

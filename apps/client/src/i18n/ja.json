@@ -47,6 +47,8 @@
   "playback.commitFromTrial": "このまま本番へ",
   "playback.nextShift": "次のシフトへ",
   "playback.toResult": "結果を見る",
+  "playback.nextLabel": "次は",
+  "playback.nextBoss": "夜のトラブル: {name}",
   "runEnd.clearedTitle": "打ち上げ成功！",
   "runEnd.failedTitle": "ラン終了",
   "runEnd.finalScore": "最終スコア（出荷量合計）",

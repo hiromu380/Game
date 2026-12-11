@@ -873,6 +873,30 @@ button:disabled {
 
 /* ---- 途切れた理由の内訳（結果パネル） ---- */
 /* 次のシフトの予算の内訳（ui/PlaybackPanel.tsx） */
+.next-shift {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: -4px auto 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.next-shift__label {
+  font-weight: 700;
+}
+.next-shift__quota strong {
+  color: var(--accent);
+  font-size: 1rem;
+}
+.next-shift__boss {
+  padding: 0 8px;
+  border-radius: 8px;
+  background: rgba(239, 83, 80, 0.16);
+  color: var(--missed);
+  font-weight: 700;
+}
 .payslip {
   display: flex;
   flex-wrap: wrap;
