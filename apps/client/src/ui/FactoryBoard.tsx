@@ -10,7 +10,7 @@ import {
   type MetaProgress,
   type RunState,
 } from '@chain-factory/sim';
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { BOSS_ICONS, ROCKET_ASSETS } from '../assets/manifest';
 import { EDITION_CONFIG } from '../config/edition';
 import { useI18n } from '../i18n';
@@ -36,10 +36,15 @@ export function FactoryBoard({ run, meta, mode }: Props) {
   );
   const { parts } = getRocketProgress(run);
   const goal = mode.kind === 'normal' && EDITION_CONFIG.metaProgression ? nearestGoal(meta) : null;
-  const ref = useNoticeBoardHeight();
+  const [ref, fit] = useNoticeBoardFit();
 
   return (
-    <section ref={ref} className="panel notice-board" aria-label={t('noticeBoard.title')}>
+    <section
+      ref={ref}
+      className={`panel notice-board is-${fit}`}
+      aria-hidden={fit === 'hidden' || undefined}
+      aria-label={t('noticeBoard.title')}
+    >
       <h2 className="panel__title">{t('noticeBoard.title')}</h2>
       <div className="notice-board__body">
         {/* 今日の予定: 朝・昼・夜のノルマと、済んだシフト・今のシフト・夜の騒ぎ */}
@@ -120,21 +125,65 @@ export function FactoryBoard({ run, meta, mode }: Props) {
   );
 }
 
+type BoardFit = 'full' | 'compact' | 'hidden';
+const SMALLER: Record<BoardFit, BoardFit> = {
+  full: 'compact',
+  compact: 'hidden',
+  hidden: 'hidden',
+};
+
 /**
- * 掲示板の高さを右の列の CSS 変数 --notice-board-h に書く。
- * 盤面のパーツを選ぶと同じ場所に選んだパーツの欄が出るので、その欄を同じ高さにして列の下端がずれないようにする（styles.css）
+ * 掲示板の大きさを右の列の空きに合わせる。
+ * - 収まれば普通に（full）。あふれたら見出しと余白を詰めた形（compact）。それでも収まらなければ隠す（hidden）
+ *   2日目以降の朝は「今日の出来事」などが並ぶので、1080p でも普通の大きさでは収まらない。
+ *   下で半分切れて見えるよりは小さく・出さないほうがよい。掲示板は補助の表示で、ショップ・手持ちを優先する
+ * - 大きくするのは、測っておいた高さの分だけ空いたときだけ（出す・隠すを繰り返さないように）
+ * - 高さを右の列の CSS 変数 --notice-board-h にも書く。盤面のパーツを選ぶと同じ場所に選んだパーツの欄が出るので、
+ *   その欄を同じ高さにして列の下端がずれないようにする（styles.css）
  */
-function useNoticeBoardHeight() {
+function useNoticeBoardFit() {
   const ref = useRef<HTMLElement>(null);
+  const heights = useRef<Record<BoardFit, number>>({ full: 0, compact: 0, hidden: 0 });
+  const [fit, setFit] = useState<BoardFit>('full');
+
+  // 中身（今日の出来事・ショップの品数など）が変わるたびに測り直す（毎回の描画のあと。fit が変わると作り直す）
   useLayoutEffect(() => {
     const el = ref.current;
     const side = el?.parentElement;
-    if (!el || !side || typeof ResizeObserver === 'undefined') return;
-    const write = () => side.style.setProperty('--notice-board-h', `${el.offsetHeight}px`);
-    write();
-    const observer = new ResizeObserver(write);
+    if (!el || !side) return;
+    const check = () => {
+      const now = fit;
+      const gap = parseFloat(getComputedStyle(side).rowGap) || 0;
+      const own = now === 'hidden' ? 0 : el.offsetHeight;
+      if (now !== 'hidden') heights.current[now] = own;
+      side.style.setProperty('--notice-board-h', `${own}px`);
+      if (side.scrollHeight > side.clientHeight + 1) {
+        if (now !== 'hidden') setFit(SMALLER[now]);
+        return;
+      }
+      // 空き = 列の高さ − 中身の下端（scrollHeight は列の高さより小さくならないので、子の位置から測る）
+      const top = side.getBoundingClientRect().top - side.scrollTop;
+      let bottom = 0;
+      for (const child of side.children) {
+        const rect = child.getBoundingClientRect();
+        if (rect.height > 0) bottom = Math.max(bottom, rect.bottom - top);
+      }
+      const free =
+        side.clientHeight - bottom - (parseFloat(getComputedStyle(side).paddingBottom) || 0);
+      const grow = (to: BoardFit) => {
+        const need = heights.current[to] - own + (now === 'hidden' ? gap : 0);
+        if (heights.current[to] > 0 && free >= need) setFit(to);
+      };
+      if (now === 'hidden') grow('compact');
+      else if (now === 'compact') grow('full');
+    };
+    check();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(check);
+    observer.observe(side);
     observer.observe(el);
+    for (const child of side.children) if (child !== el) observer.observe(child);
     return () => observer.disconnect();
-  }, []);
-  return ref;
+  });
+  return [ref, fit] as const;
 }
