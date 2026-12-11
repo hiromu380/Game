@@ -109,10 +109,30 @@ export class EffectsLayer {
     this.chainCount = 0;
     this.thin = false;
     this.counter.visible = false;
+    this.counter.alpha = 1;
     this.particles.releaseAll();
     for (const glow of [...this.glowsInUse]) this.releaseGlow(glow);
     this.boardLayer.removeChildren().forEach(destroyTree);
     this.screenLayer.children.filter((c) => c !== this.counter).forEach(destroyTree);
+  }
+
+  /**
+   * 再生が終わったら、少し見せてから連鎖数のカウンターを消す
+   * （結果に連鎖数が出るので、左上のパーツと道すじを隠したままにしない）
+   */
+  fadeOutCounter(): void {
+    if (!this.counter.visible) return;
+    const { holdMs, fadeMs } = EFFECTS_CONFIG.chainCounter.afterFinish;
+    const counter = this.counter;
+    this.tweens.add({
+      delay: holdMs,
+      duration: fadeMs,
+      onUpdate: (t) => (counter.alpha = 1 - t),
+      onComplete: () => {
+        counter.visible = false;
+        counter.alpha = 1;
+      },
+    });
   }
 
   /** この再生で今までに発動したパーツの数（効果音の音程に使う） */

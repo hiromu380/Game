@@ -1084,6 +1084,8 @@ export class BoardRenderer {
       this.status.showTrace(summarizeTrace(this.lastResult.events));
     }
     this.drawOverlay();
+    this.effects.fadeOutCounter();
+    this.requestRender();
     callbacks?.onFinish();
   }
 

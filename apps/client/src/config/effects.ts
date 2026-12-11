@@ -225,6 +225,8 @@ export const EFFECTS_CONFIG = {
     showFrom: 3,
     milestones: [10, 20, 30, 50, 100],
     colors: [INK.white, ...SIGNAL_TIERS.slice(0, 5)].map(hex),
+    /** 再生が終わったあと: holdMs だけ見せてから fadeMs で消す（左上のパーツを隠したままにしない） */
+    afterFinish: { holdMs: 1200, fadeMs: 400 },
   },
 
   /**
