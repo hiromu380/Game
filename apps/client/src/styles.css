@@ -2824,12 +2824,88 @@ a.button.button--primary {
 }
 .how-to__body {
   margin: 0;
-  padding-left: 1.2em;
+  padding-left: 2em;
   text-align: left;
   line-height: 1.6;
 }
 .how-to__body li {
   margin-bottom: 6px;
+}
+/* 行頭の絵（点の代わり）。絵のない行は点のまま */
+.how-to__body li.has-icon {
+  list-style: none;
+  position: relative;
+}
+.how-to__body li.has-icon {
+  margin-left: 0.8em;
+  margin-bottom: 10px;
+}
+.how-to__line-icon {
+  position: absolute;
+  left: -2.3em;
+  top: -0.2em;
+  width: 2em;
+  height: 2em;
+  object-fit: contain;
+}
+/* 「スイッチ → 増幅ギア → 出荷口」の流れの図 */
+.how-to__flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: 4px auto 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--shelf);
+  width: fit-content;
+  max-width: 100%;
+}
+.how-to__flow-part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.how-to__flow-arrow {
+  position: relative;
+  width: 44px;
+  height: 2px;
+  margin-bottom: 18px;
+  background: var(--accent);
+}
+.how-to__flow-arrow::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -5px;
+  border: 6px solid transparent;
+  border-left: 8px solid var(--accent);
+  border-right: 0;
+}
+.how-to__flow-value {
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  transform: translateX(-50%);
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a1a1a;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+.how-to__flow-result {
+  margin: 0 0 18px 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.how-to__flow-result strong {
+  color: var(--met);
+  font-size: 1.2rem;
 }
 .how-to__dots {
   display: flex;

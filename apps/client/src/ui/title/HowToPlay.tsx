@@ -7,13 +7,65 @@ import { MASCOT_ASSETS, PART_ASSETS, ROCKET_ASSETS } from '../../assets/manifest
 import { useI18n } from '../../i18n';
 import { ControlsTable } from './ControlsTable';
 
-const PAGES = [
-  { key: 'goal', image: ROCKET_ASSETS.stages[ROCKET_ASSETS.stages.length - 1]! },
-  { key: 'build', image: PART_ASSETS.switch.src },
-  { key: 'chain', image: PART_ASSETS.gear.src },
+/**
+ * lineIcons: 本文の行ごとの絵（行頭の点の代わり。使うページは全部の行に付ける）。
+ * build のページは、絵の代わりに「スイッチ → 増幅ギア → 出荷口」の流れの図を出す
+ */
+const PAGES: readonly {
+  key: 'goal' | 'build' | 'chain' | 'controls' | 'night';
+  image: string;
+  lineIcons?: readonly (string | null)[];
+}[] = [
+  {
+    key: 'goal',
+    image: ROCKET_ASSETS.stages[ROCKET_ASSETS.stages.length - 1]!,
+  },
+  {
+    key: 'build',
+    image: PART_ASSETS.switch.src,
+  },
+  {
+    key: 'chain',
+    image: PART_ASSETS.gear.src,
+    lineIcons: [
+      PART_ASSETS.gear.src,
+      PART_ASSETS.splitter.src,
+      PART_ASSETS.reflector.src,
+      PART_ASSETS.coil.src,
+      PART_ASSETS.switch.src,
+    ],
+  },
   { key: 'controls', image: PART_ASSETS.turntable.src },
   { key: 'night', image: MASCOT_ASSETS.surprised },
-] as const;
+];
+
+/** 「スイッチ → 増幅ギア → 出荷口」で、値が 1 → 2 になって出荷される流れ（遊び方の最初の図） */
+function FlowDiagram() {
+  const { t } = useI18n();
+  const step = (src: string, label: string) => (
+    <span className="how-to__flow-part">
+      <img src={src} alt="" width={48} height={48} />
+      <span>{label}</span>
+    </span>
+  );
+  const arrow = (value: string) => (
+    <span className="how-to__flow-arrow" aria-hidden="true">
+      <span className="how-to__flow-value">{value}</span>
+    </span>
+  );
+  return (
+    <div className="how-to__flow">
+      {step(PART_ASSETS.switch.src, t('part.switch.name'))}
+      {arrow('1')}
+      {step(PART_ASSETS.gear.src, t('part.gear.name'))}
+      {arrow('2')}
+      {step(PART_ASSETS.dock.src, t('part.dock.name'))}
+      <span className="how-to__flow-result">
+        {t('hud.score')} <strong>+2</strong>
+      </span>
+    </div>
+  );
+}
 
 export default function HowToPlay({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -31,7 +83,11 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div className="how-to__page">
-          <img className="how-to__image" src={page.image} alt="" width={72} height={72} />
+          {page.key === 'build' ? (
+            <FlowDiagram />
+          ) : (
+            <img className="how-to__image" src={page.image} alt="" width={72} height={72} />
+          )}
           <h3>{t(`howTo.${page.key}.title`)}</h3>
           {page.key === 'controls' ? (
             <>
@@ -44,9 +100,15 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
             <ul className="how-to__body">
               {t(`howTo.${page.key}.body`)
                 .split('\n')
-                .map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
+                .map((line, i) => {
+                  const icon = page.lineIcons?.[i];
+                  return (
+                    <li key={line} className={icon ? 'has-icon' : undefined}>
+                      {icon && <img className="how-to__line-icon" src={icon} alt="" />}
+                      {line}
+                    </li>
+                  );
+                })}
             </ul>
           )}
         </div>
