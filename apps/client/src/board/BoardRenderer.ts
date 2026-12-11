@@ -903,15 +903,20 @@ export class BoardRenderer {
     label.visible = tooltip !== null;
     if (!tooltip) return;
     const { x, y, text } = tooltip;
-    const key = `${x},${y},${this.app.screen.width}:${text}`;
+    // 上に出す。ただし最上段のとき・上のマスにパーツがあって下が空いているときは下に出す（隣のパーツを隠さない）
+    const board = this.state?.board;
+    const occupied = (cx: number, cy: number) =>
+      !!board && cy >= 0 && cy < board.height && board.cells[cy * board.width + cx] != null;
+    const below =
+      y === 0 || (!!board && y + 1 < board.height && occupied(x, y - 1) && !occupied(x, y + 1));
+    const key = `${x},${y},${below},${this.app.screen.width}:${text}`;
     if (key === this.tooltipKey) return;
     this.tooltipKey = key;
     if (label.text !== text) label.text = text;
     const w = label.width + 16;
     const h = Math.max(24, label.height + 8);
     const { px, py } = cellCenter(x, y);
-    // 最上段では下に出す
-    const top = y === 0 ? py + CELL_SIZE / 2 + 4 : py - CELL_SIZE / 2 - h - 4;
+    const top = below ? py + CELL_SIZE / 2 + 4 : py - CELL_SIZE / 2 - h - 4;
     const left = Math.min(Math.max(px - w / 2, 2), this.app.screen.width - w - 2);
     bg.clear().roundRect(left, top, w, h, 6).fill({ color: BOARD_THEME.tooltipBg, alpha: 0.9 });
     label.position.set(left + w / 2, top + h / 2);
