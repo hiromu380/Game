@@ -15,5 +15,14 @@ export function describePart(t: TranslateFn, partId: PartId, rules: RuleSet): st
     // ポンコツロボの倍率は「整数 ÷ 整数」で持っているので、表示用に小数へ直す
     junkbotMin: p.junkbotMinSteps / p.junkbotStepDivisor,
     junkbotMax: p.junkbotMaxSteps / p.junkbotStepDivisor,
+    // 「隣のパーツの数×1」の「×1」は読みにくいので、1 倍のときは掛け算を書かない
+    pressPerNeighborTimes: times(p.pressPerNeighbor),
+    coilPerNeighborTimes: times(p.coilPerNeighbor),
+    solarPerEmptyTimes: times(p.solarPerEmpty),
   });
+}
+
+/** 「×2」のような掛け算の表記（1 倍なら空にする） */
+function times(n: number): string {
+  return n === 1 ? '' : `×${n}`;
 }
