@@ -6,12 +6,14 @@ import {
   scoreCompare,
   scoreOf,
   scoreToString,
+  type PartId,
   type RunState,
   type SimResult,
 } from '@chain-factory/sim';
 import { useI18n } from '../i18n';
 import type { Playback } from '../state/gameReducer';
 import { summarizeBreaks, type BreakReason } from '../playback/breaks';
+import { chooseBreakTip } from '../playback/breakTips';
 import { getRocketProgress, ROCKET_PARTS } from '../state/rocket';
 import { destinationName } from './RocketProgress';
 import { useEffect } from 'react';
@@ -134,7 +136,7 @@ export function PlaybackPanel({
       {playback.mode === 'commit' && (
         <PayslipLine slip={payslip(run, playback.nextRun, playback.result.income)} />
       )}
-      <BreakList result={playback.result} run={run} />
+      <BreakList result={playback.result} run={run} showTip={playback.mode === 'trial' || !met} />
       <div className="button-row playback-panel__actions">
         <button className="button--primary" onClick={onClose}>
           {closeLabel}
@@ -223,9 +225,19 @@ function PayslipLine({ slip }: { slip: ReturnType<typeof payslip> }) {
 }
 
 /** 連鎖が途切れた理由の内訳（盤面にはマーカーで場所を表示している） */
-function BreakList({ result, run }: { result: SimResult; run: RunState }) {
+function BreakList({
+  result,
+  run,
+  showTip,
+}: {
+  result: SimResult;
+  run: RunState;
+  /** 次に試すことの案内を出す（試運転と、ノルマに届かなかった本番） */
+  showTip: boolean;
+}) {
   const { t } = useI18n();
   const summary = summarizeBreaks(result.events, run.board);
+  const tip = showTip ? chooseBreakTip(summary.counts, availableParts(run)) : null;
   const reasons = Object.keys(summary.counts) as BreakReason[];
   // 足りないパーツ（スイッチ・出荷口がない）は、信号の消え方より先に伝える（出荷量が 0 になるいちばんの理由）
   const missing = (['switch', 'dock'] as const).filter(
@@ -252,6 +264,20 @@ function BreakList({ result, run }: { result: SimResult; run: RunState }) {
           <li>{t(`break.halted.${summary.haltReason}`, { count: summary.haltedSignals })}</li>
         )}
       </ul>
+      {tip && (
+        <p className="break-list__tip">
+          <span className="break-list__tip-label">{t('breakTip.label')}</span>
+          {t(tip)}
+        </p>
+      )}
     </div>
   );
+}
+
+/** このランで手に入るパーツ（ショップに並びうる・手持ち・盤面）。案内で勧めてよいパーツ */
+function availableParts(run: RunState): Set<PartId> {
+  const parts = new Set<PartId>(run.config.economy.shopPool.map((p) => p.partId));
+  for (const [id, count] of Object.entries(run.inventory)) if (count) parts.add(id as PartId);
+  for (const cell of run.board.cells) if (cell) parts.add(cell.id);
+  return parts;
 }

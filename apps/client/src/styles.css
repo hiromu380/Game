@@ -916,7 +916,7 @@ button:disabled {
   text-align: left;
   font-size: 0.8rem;
   margin: 0 auto 12px;
-  max-width: 360px;
+  max-width: min(100%, 520px);
 }
 .break-list__title {
   color: var(--muted);
@@ -926,6 +926,20 @@ button:disabled {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+/* 次に試すことの案内（ボルトの一言）。理由の一覧より少し目立たせる */
+.break-list__tip {
+  margin: 6px 0 0;
+  color: var(--text);
+}
+.break-list__tip-label {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--selected);
+  color: #1a1a1a;
+  font-weight: bold;
 }
 .break-list li {
   margin: 2px 0;
