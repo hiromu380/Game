@@ -184,7 +184,8 @@ export function enterShift(state: RunState, shiftIndex: number, carriedBudget: n
   };
 
   if (state.config.resetBoardEachDay && dayStart) {
-    next = returnAllParts(next);
+    // 片付ける前の盤面を残しておく（昨日の配置を呼び出せるように。layout.ts）
+    next = { ...returnAllParts(next), previousDayBoard: state.board };
   }
 
   // 使用不可になったマス（ステージ・ボス）のパーツは手持ちに戻す

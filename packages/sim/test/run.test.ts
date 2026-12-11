@@ -14,6 +14,8 @@ import {
   getRefund,
   getRerollCost,
   pickBestReplay,
+  planRestoreLayout,
+  applyOp,
   placePart,
   rerollShop,
   returnPart,
@@ -302,6 +304,39 @@ describe('日ごとの片付け', () => {
     expect(run.board.cells.every((cell) => cell === null)).toBe(true);
     expect(run.inventory.switch).toBe(1);
     expect(run.inventory.dock).toBe(BALANCE.economy.starterKit.dock);
+  });
+
+  it('昨日の配置を呼び出すと、片付ける前の盤面のとおりに置き直せる（向きも同じ）', () => {
+    let run = minimalRun(1, balance);
+    run = commit(run).state;
+    run = commit(placeSwitchAndDock(run)).state;
+    const night = placeSwitchAndDock(run);
+    run = skipEvent(commit(night).state); // 2日目・朝
+    expect(run.previousDayBoard).toEqual(night.board);
+    const ops = planRestoreLayout(run);
+    expect(ops).toHaveLength(2);
+    for (const op of ops) {
+      const result = applyOp(run, op);
+      if (!result.ok) throw new Error(result.error);
+      run = result.state;
+    }
+    expect(run.board.cells).toEqual(night.board.cells);
+    // 置き終わったら、もう呼び出すものはない
+    expect(planRestoreLayout(run)).toEqual([]);
+  });
+
+  it('手持ちにないパーツ・置けないマスは飛ばす', () => {
+    let run = minimalRun(1, balance);
+    run = commit(run).state;
+    run = commit(placeSwitchAndDock(run)).state;
+    run = skipEvent(commit(placeSwitchAndDock(run)).state);
+    run = { ...run, inventory: { ...run.inventory, switch: 0 } };
+    const ops = planRestoreLayout(run);
+    expect(ops.map((op) => (op.op === 'place' ? op.partId : op.op))).toEqual(['dock']);
+  });
+
+  it('1日目は呼び出すものがない', () => {
+    expect(planRestoreLayout(minimalRun(1, balance))).toEqual([]);
   });
 
   it('導入前に始めたラン（設定に項目がない）は片付けない', () => {

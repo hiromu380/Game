@@ -17,6 +17,7 @@ import {
   commitShift,
   createInitialAchievements,
   getPart,
+  planRestoreLayout,
   runTrial,
   startOvertime,
   rotateCcw,
@@ -157,6 +158,8 @@ export type GameAction =
   | { type: 'returnSelected' }
   /** 盤面のパーツをすべて手持ちに戻す */
   | { type: 'returnAll' }
+  /** 昨日の配置を呼び出す（2日目以降の朝。手持ちのパーツを前の日の最後の盤面のとおりに置く） */
+  | { type: 'restoreLayout' }
   | { type: 'sellSelected' }
   /** 盤面のパーツを売却する（ショップへドラッグしたとき） */
   | { type: 'sellCell'; x: number; y: number }
@@ -532,6 +535,18 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         }
       }
       return returned > 0 ? next : state;
+    }
+
+    case 'restoreLayout': {
+      // ふつうの「置く」操作の列として記録する（デイリーのサーバー検証で同じように再生できる。元に戻すも1回でまとめて戻る）
+      const ops = planRestoreLayout(state.run);
+      if (ops.length === 0) return state;
+      let next: GameState = { ...state, selection: null };
+      for (const op of ops) {
+        next = applyRunOp(next, op, 'place', null);
+        if (next.error) return next;
+      }
+      return next;
     }
 
     case 'movePart': {

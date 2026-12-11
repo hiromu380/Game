@@ -65,6 +65,11 @@ export interface RunState {
   bonusFloor?: BonusFloorState | null;
   /** このランでいちばん連鎖した本番（ラン終了画面でもう一度見せる。導入前のセーブには無い） */
   bestReplay?: ShiftReplay | null;
+  /**
+   * 前の日の最後の盤面（2日目以降の朝に片付ける直前の盤面）。「昨日の配置を呼び出す」に使う（layout.ts）
+   * 盤面の片付けがないラン・1日目・導入前のセーブには無い
+   */
+  previousDayBoard?: Board | null;
 }
 
 /**

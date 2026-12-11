@@ -74,6 +74,7 @@ export {
   rotatePart,
   sellPart,
 } from './run/build';
+export { planRestoreLayout } from './run/layout';
 export {
   abandonRun,
   commitShift,

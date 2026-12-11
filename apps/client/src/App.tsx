@@ -16,7 +16,9 @@ import {
   getPart,
   getRefund,
   getRerollCost,
+  isDayStart,
   isEventPending,
+  planRestoreLayout,
   scoreToString,
   SIM_VERSION,
   type RunState,
@@ -736,6 +738,12 @@ export function App({ start, onTitle }: Props) {
       stockKey={`${run.seed}:${run.shiftIndex}:${run.rerollCount}`}
     />
   );
+  // 昨日の配置を呼び出せるパーツの数（2日目以降の朝だけ。今日の出来事を選ぶ前は出さない）
+  const restorable = useMemo(
+    () =>
+      isDayStart(run, run.shiftIndex) && !isEventPending(run) ? planRestoreLayout(run).length : 0,
+    [run],
+  );
   const inventoryPanel = (
     <InventoryPanel
       rules={boardView.rules}
@@ -746,6 +754,8 @@ export function App({ start, onTitle }: Props) {
       guidePartId={guideStep && guideStep !== 'buyGear' ? tutorialPart(guideStep) : null}
       onSelect={(partId) => dispatch({ type: 'selectInventory', partId })}
       onReturnAll={() => dispatch({ type: 'returnAll' })}
+      restorableCount={restorable}
+      onRestoreLayout={() => dispatch({ type: 'restoreLayout' })}
       canUndo={state.undo.length > 0}
       onUndo={() => dispatch({ type: 'undo' })}
       dragBind={partDrag.bind}

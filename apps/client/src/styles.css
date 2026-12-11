@@ -5560,3 +5560,17 @@ a.button.button--primary {
   justify-content: start;
   margin: 4px 0;
 }
+
+/* 昨日の配置を呼び出す（2日目以降の朝。手持ちの見出し。朝いちばんに押すボタンなので黄色で目立たせる） */
+.inventory__restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 193, 7, 0.14);
+  color: var(--accent);
+  border: 1px solid rgba(255, 193, 7, 0.55);
+  font-weight: 800;
+}
+.inventory__restore:not(:disabled):hover {
+  background: rgba(255, 193, 7, 0.24);
+}

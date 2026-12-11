@@ -25,6 +25,9 @@ interface Props {
   guidePartId?: PartId | null;
   onSelect: (partId: PartId) => void;
   onReturnAll: () => void;
+  /** 昨日の配置を呼び出せるパーツの数（0 ならボタンを出さない）と、呼び出す操作 */
+  restorableCount?: number;
+  onRestoreLayout?: () => void;
   /** 元に戻せる操作があるか */
   canUndo: boolean;
   onUndo: () => void;
@@ -46,6 +49,8 @@ export function InventoryPanel({
   guidePartId = null,
   onSelect,
   onReturnAll,
+  restorableCount = 0,
+  onRestoreLayout,
   canUndo,
   onUndo,
   dragBind,
@@ -73,6 +78,17 @@ export function InventoryPanel({
           <KeyCapText label="Ctrl+Z" />
           <KeyCap action="undo" />
         </button>
+        {restorableCount > 0 && onRestoreLayout && (
+          <button
+            className="button--small inventory__restore"
+            disabled={disabled}
+            title={t('inventory.restoreLayoutHint')}
+            onClick={onRestoreLayout}
+          >
+            <UiIcon name="back" size={14} />
+            {t('inventory.restoreLayout', { count: restorableCount })}
+          </button>
+        )}
         <button
           className="button--small button--ghost"
           disabled={disabled || !boardHasParts}

@@ -362,6 +362,29 @@ describe('全部戻す', () => {
   });
 });
 
+describe('昨日の配置を呼び出す', () => {
+  it('前の日の盤面のとおりに手持ちのパーツを置き、ふつうの配置の操作として記録する（元に戻すで1回で戻る）', () => {
+    const placed = apply(
+      createGameState(createRun(1), createInitialMeta()),
+      { type: 'selectInventory', partId: 'switch' },
+      { type: 'clickCell', x: 1, y: 1 },
+      { type: 'selectInventory', partId: 'dock' },
+      { type: 'clickCell', x: 3, y: 1 },
+    );
+    // 2日目の朝に片付けた状態を作る（前の日の盤面だけを残し、パーツは手持ちへ）
+    const run = { ...createRun(1), previousDayBoard: placed.run.board };
+    const before = createGameState(run, createInitialMeta());
+    const state = apply(before, { type: 'restoreLayout' });
+    expect(state.run.board).toEqual(placed.run.board);
+    expect(state.pendingOps.every((op) => op.op === 'place')).toBe(true);
+    const replayed = replayOps(run, state.pendingOps);
+    expect(replayed.ok && replayed.state).toEqual(state.run);
+    expect(apply(state, { type: 'undo' }).run.board).toEqual(run.board);
+    // もう呼び出すものがなければ何もしない
+    expect(apply(state, { type: 'restoreLayout' })).toBe(state);
+  });
+});
+
 describe('諦める', () => {
   it('通常ランは脱落で終わり、確定したシフトの分をメタ進行に記録する', () => {
     let state = apply(createGameState(createRun(1), createInitialMeta()), { type: 'startCommit' });
