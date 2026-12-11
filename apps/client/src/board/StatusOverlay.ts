@@ -118,6 +118,16 @@ export class StatusOverlay {
   /** 途切れた場所に理由のマーカーを置く */
   showBreaks(summary: BreakSummary): void {
     this.clearBreaks();
+    // 多いときは丸だけにする（色は結果の「途切れた理由」の札と同じなので、そちらで読める）
+    if (summary.markers.length > EFFECTS_CONFIG.breakMarkers.compactAbove) {
+      for (const marker of summary.markers) {
+        const { px, py } = cellCenter(marker.x, marker.y);
+        const view = createCompactBreakMarker(marker.count, BREAK_COLORS[marker.reason]);
+        view.position.set(px - CELL_SIZE * 0.3, py - CELL_SIZE * 0.3);
+        this.breakLayer.addChild(view);
+      }
+      return;
+    }
     for (const marker of summary.markers) {
       const { px, py } = cellCenter(marker.x, marker.y);
       const label =
@@ -258,6 +268,22 @@ function pipText(text: string): Text {
   });
   label.anchor.set(1, 0);
   return label;
+}
+
+/** 途切れた理由の小さな丸（理由の色の中に件数）。マーカーが多いとき用 */
+function createCompactBreakMarker(count: number, color: number): Container {
+  const view = new Container();
+  const label = new Text({
+    text: String(count),
+    style: { fill: 0xffffff, fontSize: 10, fontWeight: 'bold' },
+  });
+  label.anchor.set(0.5);
+  const r = Math.max(8, label.width / 2 + 4);
+  view.addChild(
+    new Graphics().circle(0, 0, r).fill(color).stroke({ width: 1.5, color: 0x000000, alpha: 0.6 }),
+    label,
+  );
+  return view;
 }
 
 /** 途切れた理由のマーカー（小さな吹き出し） */
