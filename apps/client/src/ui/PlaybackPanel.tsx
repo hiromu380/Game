@@ -27,6 +27,9 @@ import { useInputMode } from '../input/useInputMode';
 import { quotaMultiple } from '../playback/quotaMultiple';
 import { findShiftRecords } from '../state/records';
 
+/** 自己ベストの判子の音を鳴らすまでの時間（styles.css の .stats__best が出るタイミングに合わせる） */
+const NEW_BEST_SOUND_DELAY_MS = 600;
+
 interface Props {
   playback: Playback;
   run: RunState;
@@ -55,6 +58,25 @@ export function PlaybackPanel({
   useEffect(() => {
     if (playback.finished) audio.play('resultIn');
   }, [playback.finished]);
+  // 自己ベストの印が出るとき（札の印のアニメーションに合わせて少し遅らせる）に判子の音
+  const isBest =
+    playback.finished &&
+    playback.mode === 'commit' &&
+    !!records &&
+    (() => {
+      const r = findShiftRecords(
+        records,
+        run,
+        scoreToString(playback.result.score),
+        playback.result.stats.chainCount,
+      );
+      return r.score || r.chain;
+    })();
+  useEffect(() => {
+    if (!isBest) return;
+    const timer = window.setTimeout(() => audio.play('newRecord'), NEW_BEST_SOUND_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [isBest]);
   if (!playback.finished) {
     return (
       <div className={`playback-banner${paused ? ' is-paused' : ''}`}>
