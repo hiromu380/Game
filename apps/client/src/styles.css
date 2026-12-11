@@ -424,7 +424,10 @@ button:disabled {
   top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(14, 17, 22, 0.88);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.45);
   padding: 4px 14px;
   border-radius: 999px;
   font-size: 0.85rem;
@@ -452,6 +455,10 @@ button:disabled {
 }
 .playback-banner__skip .keycap {
   margin: 0 4px 0 0;
+}
+/* 縞模様の上に重なるので、マウス操作中でも読める濃さにする */
+.playback-banner .keycap--pointer {
+  opacity: 0.75;
 }
 .playback-panel {
   position: absolute;
