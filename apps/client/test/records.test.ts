@@ -1,6 +1,6 @@
 import { createInitialMeta, createRun, type MetaRecords, type RunState } from '@chain-factory/sim';
 import { describe, expect, it } from 'vitest';
-import { findNewRecords } from '../src/state/records';
+import { findNewRecords, findShiftRecords } from '../src/state/records';
 
 function endedRun(shifts: { score: string; chain: number; cleared?: boolean }[]): RunState {
   const run = createRun(1);
@@ -77,5 +77,22 @@ describe('履歴の棒', () => {
     expect(quotaBarPercent('1000', 100)).toBe(75);
     expect(quotaBarPercent('10000', 100)).toBe(100);
     expect(quotaBarPercent('9'.repeat(400), 100)).toBe(100);
+  });
+});
+
+describe('本番1回の自己ベスト', () => {
+  it('前のランの記録と、このランの済んだシフトの両方を超えたときだけ印を出す', () => {
+    const run = { ...endedRun([{ score: '800', chain: 14 }]), phase: 'building' as const };
+    expect(findShiftRecords(played, run, '850', 12)).toEqual({ score: true, chain: false });
+    expect(findShiftRecords(played, run, '900', 15)).toEqual({ score: true, chain: true });
+    expect(findShiftRecords(played, run, '700', 13)).toEqual({ score: false, chain: false });
+  });
+
+  it('初めてのランでは出さない', () => {
+    const run = createRun(1);
+    expect(findShiftRecords(createInitialMeta().records, run, '999', 99)).toEqual({
+      score: false,
+      chain: false,
+    });
   });
 });

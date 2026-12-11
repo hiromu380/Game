@@ -7,6 +7,7 @@ import {
   scoreCompare,
   scoreOf,
   scoreToString,
+  type MetaRecords,
   type PartId,
   type RunState,
   type SimResult,
@@ -24,12 +25,15 @@ import { payslip } from '../state/payslip';
 import { KeyCap } from './KeyCap';
 import { useInputMode } from '../input/useInputMode';
 import { quotaMultiple } from '../playback/quotaMultiple';
+import { findShiftRecords } from '../state/records';
 
 interface Props {
   playback: Playback;
   run: RunState;
   /** 再生を一時停止しているか（設定を開いている間など） */
   paused?: boolean;
+  /** 自己ベストの判定に使う記録（通常ランだけ。デイリー・練習は渡さない） */
+  records?: MetaRecords;
   onClose: () => void;
   /** 試運転の結果から、そのまま次の試運転を始める */
   onRetryTrial?: () => void;
@@ -41,6 +45,7 @@ export function PlaybackPanel({
   playback,
   run,
   paused = false,
+  records,
   onClose,
   onRetryTrial,
   onCommitFromTrial,
@@ -63,6 +68,11 @@ export function PlaybackPanel({
   const quota = playback.mode === 'replay' ? playback.replay.quota : getCurrentShift(run).quota;
   const met = scoreCompare(score, scoreOf(quota)) >= 0;
   const times = quotaMultiple(score, quota);
+  // 本番で自己ベストを超えたら、その数字の札に印を付ける（ご褒美を結果の場で見せる）
+  const best =
+    playback.mode === 'commit' && records
+      ? findShiftRecords(records, run, scoreToString(score), stats.chainCount)
+      : null;
 
   // 本番で次に進むときのボタン文言
   const closeLabel =
@@ -102,6 +112,7 @@ export function PlaybackPanel({
         <div className="stats__item stats__item--main">
           <dt>{t('playback.score')}</dt>
           <dd className={`stats__score ${met ? '' : 'is-missed'}`}>{formatScore(score)}</dd>
+          {best?.score && <dd className="stats__best">{t('playback.newBest')}</dd>}
           {playback.mode === 'trial' && playback.delta && (
             <dd className={`stats__delta stats__delta--${deltaClass(playback.delta.sign)}`}>
               {t(`playback.delta.${deltaClass(playback.delta.sign)}`, {
@@ -122,6 +133,7 @@ export function PlaybackPanel({
         <div className="stats__item">
           <dt>{t('playback.chain')}</dt>
           <dd>{stats.chainCount}</dd>
+          {best?.chain && <dd className="stats__best">{t('playback.newBest')}</dd>}
         </div>
         <div className="stats__item">
           <dt>{t('playback.maxValue')}</dt>

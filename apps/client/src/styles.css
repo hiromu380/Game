@@ -527,11 +527,13 @@ button:disabled {
 }
 /* 「ノルマの ○ 倍」は札の形（PC）のときだけ、ノルマの札の下に出す */
 .stats__multiple,
-.stats__delta {
+.stats__delta,
+.stats__best {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .stats__multiple {
+  .stats__multiple,
+  .stats__best {
     animation: none !important;
   }
 }
@@ -3969,6 +3971,18 @@ a.button.button--primary {
       transform: scale(0.4);
       opacity: 0;
     }
+  }
+  /* 自己ベスト（本番）: 数字の札の下に、倍率の札と同じ形で緑の印 */
+  .stats--tiles .stats__best {
+    display: block;
+    margin-top: 2px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(105, 240, 174, 0.16);
+    color: var(--met);
+    font-size: 0.75rem;
+    font-weight: 800;
+    animation: stats-multiple-pop 0.4s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
   .stats--tiles .stats__item--main {
     min-width: 200px;

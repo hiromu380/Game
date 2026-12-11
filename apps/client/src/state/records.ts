@@ -44,3 +44,33 @@ export function findNewRecords(before: MetaRecords, run: RunState): NewRecord[] 
   }
   return records;
 }
+
+/** 本番1回の結果が、これまでの自己ベスト（前のランまでの記録＋このランの済んだシフト）を超えたか */
+export interface ShiftRecords {
+  score: boolean;
+  chain: boolean;
+}
+
+/**
+ * 本番の結果画面で「自己ベスト！」を出すための判定。
+ * before: メタ進行の記録（このランはまだ反映されていない）。run: 本番を押す前のラン。
+ * 初めてのランでは、毎シフト更新になってしまうので出さない（findNewRecords と同じ）
+ */
+export function findShiftRecords(
+  before: MetaRecords,
+  run: RunState,
+  score: string,
+  chain: number,
+): ShiftRecords {
+  if (before.runsPlayed === 0) return { score: false, chain: false };
+  const shifts = run.history.slice(run.metaRecordedShifts);
+  const bestScore = shifts.reduce(
+    (best, s) => scoreMax(best, scoreFromString(s.score)),
+    scoreFromString(before.bestShiftScore),
+  );
+  const bestChain = Math.max(before.bestChain, ...shifts.map((s) => s.chainCount));
+  return {
+    score: scoreCompare(scoreFromString(score), bestScore) > 0,
+    chain: chain > bestChain,
+  };
+}

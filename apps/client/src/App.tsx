@@ -943,6 +943,7 @@ export function App({ start, onTitle }: Props) {
               playback={playback}
               run={run}
               paused={playbackPaused}
+              records={mode.kind === 'normal' ? state.meta.records : undefined}
               onClose={closePlayback}
               onRetryTrial={retryTrial}
               onCommitFromTrial={commitFromTrial}
