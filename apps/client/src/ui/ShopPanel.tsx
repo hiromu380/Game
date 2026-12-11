@@ -2,7 +2,13 @@
  * ショップ: その シフトに並んだ商品を購入する
  */
 import type { PartDragBind } from './usePartDrag';
-import type { EconomyConfig, PartId, RuleSet, ShopOffer } from '@chain-factory/sim';
+import {
+  BALANCE,
+  type EconomyConfig,
+  type PartId,
+  type RuleSet,
+  type ShopOffer,
+} from '@chain-factory/sim';
 import { useState } from 'react';
 import type { PriceTrend } from '../online/market';
 import { EFFECTS_CONFIG } from '../config/effects';
@@ -82,11 +88,15 @@ export function ShopPanel(props: Props) {
       >
         {offers.map((offer, index) => {
           const affordable = budget >= offer.price;
+          // アンコモン・レアは札の色で見分けられるようにする（コモンは印なし）
+          const rarity = BALANCE.parts[offer.partId].rarity;
+          const rarityClass =
+            rarity === 'uncommon' || rarity === 'rare' ? `item-button--${rarity}` : '';
           return (
             <li key={index} style={{ '--i': index } as React.CSSProperties}>
               <button
                 data-part-tip={offer.partId}
-                className={`item-button ${index === guidedIndex ? 'is-guided' : ''} ${
+                className={`item-button ${rarityClass} ${index === guidedIndex ? 'is-guided' : ''} ${
                   !offer.sold && !affordable ? 'is-short' : ''
                 }`}
                 disabled={disabled || offer.sold}
@@ -102,6 +112,9 @@ export function ShopPanel(props: Props) {
                   onBuy(index);
                 }}
               >
+                {rarityClass && (
+                  <span className="item-button__rarity" title={t(`rarity.${rarity!}`)} />
+                )}
                 <PartIcon partId={offer.partId} />
                 <span className="item-button__text">
                   <span className="item-button__name">{t(`part.${offer.partId}.name`)}</span>
