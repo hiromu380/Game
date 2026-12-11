@@ -139,6 +139,29 @@ describe('連鎖の演出の流れ', () => {
     expect(kinds(none.cues)).not.toContain('quotaCross');
   });
 
+  it('ノルマを超えたあと、ノルマ×10・×100…に届くと節目を出す（一度に何段も届いたら、1段ずつ数え上げる）', () => {
+    // 合計 12,345・ノルマ 10 → ×1,000 まで届く（×10,000 には届かない）
+    const c = buildChoreography(hugeEvents(5), { ...strong, quota: 10 });
+    const milestones = c.cues.filter((cue) => cue.kind === 'quotaMilestone');
+    expect(milestones).toEqual([
+      expect.objectContaining({ level: 1, times: 10n }),
+      expect.objectContaining({ level: 2, times: 100n }),
+      expect.objectContaining({ level: 3, times: 1000n }),
+    ]);
+    // 1段ずつ間をあけて数え上げる
+    expect(milestones[1]!.atMs - milestones[0]!.atMs).toBeGreaterThanOrEqual(
+      EFFECTS_CONFIG.quotaMilestones.stepGapMs,
+    );
+    // ノルマ突破の帯のあとに出す（ピークの止めをはさむと、その分さらに後ろ）
+    const cross = c.cues.find((cue) => cue.kind === 'quotaCross')!;
+    expect(milestones[0]!.atMs).toBeGreaterThanOrEqual(
+      cross.atMs + EFFECTS_CONFIG.quotaMilestones.afterCrossMs,
+    );
+    // ノルマの10倍に届かなければ出さない
+    const near = buildChoreography(hugeEvents(5), { ...strong, quota: 2000 });
+    expect(kinds(near.cues)).not.toContain('quotaMilestone');
+  });
+
   it('規模が大きいほど長いが、どんなに長い連鎖でも上限内に収まる', () => {
     const total = (events: SimEvent[]) => buildChoreography(events, strong).totalMs;
     expect(total(small.events)).toBeLessThan(total(medium.events));

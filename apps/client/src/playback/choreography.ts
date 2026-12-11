@@ -39,6 +39,8 @@ export type Cue =
   | { atMs: number; kind: 'digitUp'; digits: number; total: Score }
   /** 合計がノルマを超えた */
   | { atMs: number; kind: 'quotaCross' }
+  /** 合計がノルマの step^level 倍に届いた（level は 1 から。times はその倍率） */
+  | { atMs: number; kind: 'quotaMilestone'; level: number; times: Score }
   /** 盤面の光（面積は盤面の中、不透明度は alpha まで） */
   | { atMs: number; kind: 'flash'; alpha: number; durationMs: number }
   /** ピーク: 一瞬止めて大きく揺らす */
@@ -129,6 +131,9 @@ export function buildChoreography(events: SimEvent[], options: ChoreographyOptio
   let chainSoFar = 0;
   let total = scoreOf(0);
   let quotaCrossed = false;
+  // ノルマの節目（ノルマ×10・×100…）: 次に届くと出す段
+  const M = EFFECTS_CONFIG.quotaMilestones;
+  let milestoneLevel = 0;
   let lastFlashAt = -Infinity;
   let pops = 0;
   let lastPopAt = -Infinity;
@@ -207,10 +212,33 @@ export function buildChoreography(events: SimEvent[], options: ChoreographyOptio
         cues.push({ atMs: at, kind: 'digitUp', digits: after, total });
         flash(at);
       }
+      let crossedNow = false;
       if (!quotaCrossed && options.quota !== null && total >= scoreOf(options.quota)) {
         quotaCrossed = true;
+        crossedNow = true;
         cues.push({ atMs: at, kind: 'quotaCross' });
         flash(at);
+      }
+      if (quotaCrossed && options.quota !== null && options.quota > 0) {
+        // この出荷で届いた段
+        let level = milestoneLevel;
+        while (
+          level < M.max &&
+          total >= scoreOf(options.quota) * BigInt(M.step) ** BigInt(level + 1)
+        ) {
+          level++;
+        }
+        // 何段も上がったら1段ずつ数え上げる（×10 → ×100 → ×1,000 と音も上がっていく）
+        const startAt = crossedNow ? at + M.afterCrossMs : at;
+        for (let l = milestoneLevel + 1; l <= level; l++) {
+          cues.push({
+            atMs: startAt + (l - milestoneLevel - 1) * M.stepGapMs,
+            kind: 'quotaMilestone',
+            level: l,
+            times: (BigInt(M.step) ** BigInt(l)) as Score,
+          });
+        }
+        milestoneLevel = level;
       }
     }
     t += d;

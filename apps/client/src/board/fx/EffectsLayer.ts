@@ -45,6 +45,8 @@ export interface EffectLabels {
   compact: (value: Score) => string;
   /** ノルマを超えた瞬間の帯（例: ノルマ突破！） */
   quotaCross: () => string;
+  /** ノルマの節目（例: ノルマ ×100！） */
+  quotaMilestone: (times: Score) => string;
 }
 
 /** 値の桁数（演出の段階を決める） */
@@ -63,6 +65,8 @@ export class EffectsLayer {
   private thin = false;
   /** この再生でカットインを出した最大の桁数（同じ規模で何度も出さないため） */
   private cutInShownDigits = 0;
+  /** いま出ているノルマの節目の文字（次の段が来たら置き換える） */
+  private milestoneText: Text | null = null;
   private chainCount = 0;
   private readonly counter: Text;
   /** パーツの発光の形（白い円。色は tint で付ける）。発動のたびに作らず、共有して使い回す */
@@ -106,6 +110,7 @@ export class EffectsLayer {
   reset(): void {
     this.shakePower = 0;
     this.cutInShownDigits = 0;
+    this.milestoneText = null;
     this.chainCount = 0;
     this.thin = false;
     this.counter.visible = false;
@@ -402,6 +407,53 @@ export class EffectsLayer {
       },
       onComplete: () => text.destroy(),
     });
+  }
+
+  /**
+   * ノルマの節目（ノルマ×10・×100…）: 画面の中ほどに、段が上がるほど大きく・色の変わる文字を叩きつける。
+   * 傾いて飛び込み、まっすぐに戻って止まり、上へ抜けて消える。段が上がるほど揺れも少し強い
+   */
+  quotaMilestone(level: number, times: Score): void {
+    if (this.settings.strength === 'minimal') return;
+    // 数え上げの途中なら、前の段の文字は消して置き換える（同じ場所に重ねない）
+    this.milestoneText?.destroy();
+    this.milestoneText = null;
+    const M = EFFECTS_CONFIG.quotaMilestones;
+    const colors = EFFECTS_CONFIG.chainCounter.colors;
+    const { width, height } = this.getScreenSize();
+    const text = new Text({
+      text: this.labels.quotaMilestone(times),
+      style: {
+        fill: colors[Math.min(colors.length - 1, level)]!,
+        fontSize: M.fontSize + M.fontSizePerLevel * (level - 1),
+        fontWeight: '900',
+        letterSpacing: 2,
+        stroke: { color: 0x000000, width: 9 },
+      },
+    });
+    text.anchor.set(0.5);
+    text.position.set(width / 2, height * 0.3);
+    // 画面の幅に収める（大きな倍率は文字が長い）
+    const fit = Math.min(1, (width * 0.9) / Math.max(1, text.width));
+    this.screenLayer.addChild(text);
+    this.milestoneText = text;
+    const tilt = level % 2 === 0 ? 0.1 : -0.1;
+    this.tweens.add({
+      duration: M.durationMs,
+      onUpdate: (t) => {
+        const enter = Math.min(1, t / 0.18);
+        if (text.destroyed) return;
+        text.scale.set(fit * (t < 0.18 ? 1.8 - 0.8 * easeOutCubic(enter) : 1));
+        text.rotation = tilt * (1 - easeOutCubic(enter));
+        text.alpha = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
+        if (t > 0.72) text.y = height * 0.3 - 24 * ((t - 0.72) / 0.28);
+      },
+      onComplete: () => {
+        if (!text.destroyed) text.destroy();
+        if (this.milestoneText === text) this.milestoneText = null;
+      },
+    });
+    this.addShake(EFFECTS_CONFIG.shake.perDigit * (1 + level));
   }
 
   /** ノルマを超えた瞬間: 画面の上を帯が走り、ボルトが喜んで飛び出す */

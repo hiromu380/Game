@@ -427,6 +427,8 @@ export function App({ start, onTitle }: Props) {
       formatChain: (count) => t('playback.chainCounter', { count }),
       getCutInTitle: () => t('playback.cutIn'),
       getQuotaCrossLabel: () => t('playback.quotaCross'),
+      getQuotaMilestoneLabel: (times) =>
+        t('playback.quotaMilestone', { times: formatScore(scoreToString(times)) }),
       getStartCallout: (mode) =>
         t(mode === 'trial' ? 'playback.startTrial' : 'playback.startCommit'),
       getFloorShort: (tile, params) => t(`floor.${tile}.short`, floorAmounts(params)),

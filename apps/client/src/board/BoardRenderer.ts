@@ -128,6 +128,8 @@ export interface BoardLabels {
   formatCompact: (value: Score) => string;
   /** ノルマを超えた瞬間の帯の文言 */
   getQuotaCrossLabel: () => string;
+  /** ノルマの節目の文言（例: ノルマ ×100！） */
+  getQuotaMilestoneLabel: (times: Score) => string;
   /** 再生の始まりの掛け声（本番: 稼働開始！ / 試運転） */
   getStartCallout: (mode: 'trial' | 'commit') => string;
   /** 床タイルの短い表記（マスの左上・演出。例: ×2・+3） */
@@ -302,6 +304,7 @@ export class BoardRenderer {
         score: options.formatScore,
         compact: options.formatCompact,
         quotaCross: options.getQuotaCrossLabel,
+        quotaMilestone: options.getQuotaMilestoneLabel,
       },
       (x, y) => (this.state ? this.partViews.get(y * this.state.board.width + x) : undefined),
       () => ({ width: this.app.screen.width, height: this.app.screen.height }),
@@ -1132,6 +1135,15 @@ export class BoardRenderer {
         this.options.playSound('quotaCross', 0);
         this.options.playSound('boltCheer', 0);
         this.effects.quotaCross();
+        this.options.onMoment?.('quotaCross');
+        break;
+      case 'quotaMilestone':
+        // 段が上がるほど高い音
+        this.options.playSound(
+          'quotaCross',
+          (cue.level - 1) * EFFECTS_CONFIG.quotaMilestones.semitonesPerLevel,
+        );
+        this.effects.quotaMilestone(cue.level, cue.times);
         this.options.onMoment?.('quotaCross');
         break;
       case 'flash':

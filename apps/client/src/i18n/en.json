@@ -633,6 +633,7 @@
   "capture.peakFirst": "Start just before the peak (for recording)",
   "share.runText": "#ChainFactory Bolt's rocket: {result}\nShipped {score} · Reached shift {shift}",
   "playback.quotaCross": "Quota smashed!",
+  "playback.quotaMilestone": "{times}× quota!",
   "floor.tooltip": "{name}: {desc}{period}",
   "board.reachedHint": "A signal reaches here (place a part to extend the chain)",
   "floor.double.short": "×{double}",
