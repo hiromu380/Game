@@ -2121,6 +2121,23 @@ a.button.button--primary {
   margin: 0;
   font-size: 0.6rem;
 }
+/* 手持ちの種類が多い日（2日目以降の朝は全部戻ってくる）は、札を小さくして下の掲示板まで1画面に収める */
+.app--fit [data-panel] .item-list:has(> :nth-child(9)) {
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 6px;
+}
+.app--fit [data-panel] .item-list:has(> :nth-child(9)) .item-button {
+  min-height: 90px;
+  padding: 22px 4px 6px;
+  gap: 2px;
+}
+.app--fit [data-panel] .item-list:has(> :nth-child(9)) .part-icon {
+  width: 40px;
+  height: 40px;
+}
+.app--fit [data-panel] .item-list:has(> :nth-child(9)) .item-button__name {
+  font-size: 0.78rem;
+}
 /* 値札・個数は右上の札にする */
 .app--fit [data-panel] .item-button__meta {
   position: absolute;
