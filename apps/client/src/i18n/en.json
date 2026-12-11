@@ -52,7 +52,7 @@
   "playback.nextBoss": "Night trouble: {name}",
   "runEnd.clearedTitle": "Launch successful!",
   "runEnd.failedTitle": "Run over",
-  "runEnd.finalScore": "Final score (total shipped)",
+  "runEnd.finalScore": "Total shipped",
   "runEnd.bestChain": "Best chain",
   "runEnd.newRecord": "New personal best!",
   "runEnd.record.shiftScore": "Best single shift",
