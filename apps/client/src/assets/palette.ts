@@ -176,6 +176,8 @@ export const VANISH_COLORS = {
   exhausted: '#ef5350',
   blocked: '#c62828',
   inert: '#9575cd',
+  /** 消えたのではなく、蓄電池に溜まったまま終わった（2本目が来なかった） */
+  charged: '#29b6f6',
 } as const;
 
 /** 連鎖演出の光（ピーク・ノルマ超え・桁上がりだけ。範囲と明るさの上限は docs/art-style.md） */

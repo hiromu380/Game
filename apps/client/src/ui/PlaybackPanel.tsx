@@ -8,11 +8,10 @@ import {
   scoreToString,
   type RunState,
   type SimResult,
-  type VanishReason,
 } from '@chain-factory/sim';
 import { useI18n } from '../i18n';
 import type { Playback } from '../state/gameReducer';
-import { summarizeBreaks } from '../playback/breaks';
+import { summarizeBreaks, type BreakReason } from '../playback/breaks';
 import { getRocketProgress, ROCKET_PARTS } from '../state/rocket';
 import { destinationName } from './RocketProgress';
 import { useEffect } from 'react';
@@ -227,7 +226,7 @@ function PayslipLine({ slip }: { slip: ReturnType<typeof payslip> }) {
 function BreakList({ result, run }: { result: SimResult; run: RunState }) {
   const { t } = useI18n();
   const summary = summarizeBreaks(result.events, run.board);
-  const reasons = Object.keys(summary.counts) as VanishReason[];
+  const reasons = Object.keys(summary.counts) as BreakReason[];
   // 足りないパーツ（スイッチ・出荷口がない）は、信号の消え方より先に伝える（出荷量が 0 になるいちばんの理由）
   const missing = (['switch', 'dock'] as const).filter(
     (id) => !run.board.cells.some((c) => c?.id === id),

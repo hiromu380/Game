@@ -956,6 +956,9 @@ button:disabled {
 .break-chip--inert {
   background: var(--vanish-inert);
 }
+.break-chip--charged {
+  background: var(--vanish-charged);
+}
 /* 足りないパーツ（スイッチ・出荷口がない）は盤面に場所がないので、ノルマ未達と同じ色で目立たせる */
 .break-chip--missing {
   background: var(--missed);

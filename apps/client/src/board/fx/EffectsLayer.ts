@@ -10,7 +10,7 @@
 import type { FloorTileId, PartId, Score } from '@chain-factory/sim';
 import { Container, Graphics, GraphicsContext, Sprite, Text, type Texture } from 'pixi.js';
 import { BOARD_THEME, PART_ASSETS } from '../../assets/manifest';
-import { FX_COLORS, hex } from '../../assets/palette';
+import { FX_COLORS, hex, VANISH_COLORS } from '../../assets/palette';
 import { EFFECTS_CONFIG, type EffectStrength, type PartMotion } from '../../config/effects';
 import { CELL_SIZE, cellCenter } from '../layout';
 
@@ -213,6 +213,11 @@ export class EffectsLayer {
   /** 予算を生んだ（貯金箱） */
   onIncome(x: number, y: number, amount: number, durationMs: number): void {
     this.popText(x, y, this.labels.income(amount), 0, durationMs * 2.5, BOARD_THEME.incomeText);
+  }
+
+  /** 蓄電池が1本目を溜めた（送り出さないので、壊れていないことを文字で見せる） */
+  onCharge(x: number, y: number, text: string, durationMs: number): void {
+    this.popText(x, y - 0.35, text, 0, durationMs * 2.5, hex(VANISH_COLORS.charged));
   }
 
   /** 組み立て中: パーツを外したマスに、小さな土ぼこりを出す */

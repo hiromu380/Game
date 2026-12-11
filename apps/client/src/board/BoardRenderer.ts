@@ -24,7 +24,6 @@ import {
   type Score,
   type SimEvent,
   type SimResult,
-  type VanishReason,
 } from '@chain-factory/sim';
 import {
   Application,
@@ -58,7 +57,7 @@ import {
   cellCenter,
   pixelToCell,
 } from './layout';
-import { summarizeBreaks } from '../playback/breaks';
+import { summarizeBreaks, type BreakReason } from '../playback/breaks';
 import { summarizeTrace } from '../playback/trace';
 import { bestPlacementCells, reachedEmptyCells, type PlacementHints } from './hints';
 import type { SoundKey } from '../audio/manifest';
@@ -119,7 +118,7 @@ export interface BoardLabels {
   /** 収入のポップアップ（例: +1円） */
   formatIncome: (amount: number) => string;
   /** 途切れた理由の短い表示名 */
-  getBreakLabel: (reason: VanishReason) => string;
+  getBreakLabel: (reason: BreakReason) => string;
   /** 連鎖数カウンター（例: 12 連鎖） */
   formatChain: (count: number) => string;
   /** 大出荷カットインの見出し */
@@ -223,6 +222,8 @@ export class BoardRenderer {
   private floorKey = '';
   /** 信号 id → 表示オブジェクト */
   private signalViews = new Map<number, SignalView>();
+  /** 再生中の蓄電池の状態（"x,y" → 溜めているか）。溜めた瞬間に「蓄電中」を出すのに使う */
+  private batteryCharges = new Map<string, boolean>();
   /** 信号の表示の使い回し */
   private readonly signals: SignalViewPool;
   /** 選択枠・ホバー枠（1つの Graphics に描き直す） */
@@ -933,6 +934,7 @@ export class BoardRenderer {
     mode: 'trial' | 'commit' = 'commit',
   ): void {
     this.clearPlayback();
+    this.batteryCharges.clear();
     this.playMode = mode;
     this.status.resetPips();
     this.status.clearBreaks();
@@ -1224,6 +1226,8 @@ export class BoardRenderer {
                 }
               }
               if (event.partId === 'barrel') sound('explode');
+              if (event.partId === 'battery')
+                this.onBatteryActivate(event.x, event.y, instant, fxMs);
             },
           });
           break;
@@ -1279,6 +1283,16 @@ export class BoardRenderer {
           // 打ち切りの表示は再生後の「途切れた理由」でまとめて行う
           break;
       }
+    }
+  }
+
+  /** 蓄電池は溜める・送るを交互にくり返す。溜めたときだけ「蓄電中」を浮かべる */
+  private onBatteryActivate(x: number, y: number, instant: boolean, fxMs: number): void {
+    const key = `${x},${y}`;
+    const charged = !this.batteryCharges.get(key);
+    this.batteryCharges.set(key, charged);
+    if (charged && !instant) {
+      this.effects.onCharge(x, y, this.options.getBreakLabel('charged'), fxMs);
     }
   }
 

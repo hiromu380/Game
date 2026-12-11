@@ -6,15 +6,10 @@
  * 発動回数の上限は sim の computeActivationLimits から受け取り、
  * 再生中は activate / reset イベントに合わせて増減させるだけ（ロジックは再計算しない）。
  */
-import {
-  computeActivationLimits,
-  type Board,
-  type RuleSet,
-  type VanishReason,
-} from '@chain-factory/sim';
+import { computeActivationLimits, type Board, type RuleSet } from '@chain-factory/sim';
 import { Container, Graphics, GraphicsContext, Text } from 'pixi.js';
 import { BOARD_THEME } from '../assets/manifest';
-import type { BreakSummary } from '../playback/breaks';
+import type { BreakReason, BreakSummary } from '../playback/breaks';
 import type { TraceSegment } from '../playback/trace';
 import { EFFECTS_CONFIG } from '../config/effects';
 import { CELL_SIZE, cellCenter } from './layout';
@@ -58,7 +53,7 @@ export class StatusOverlay {
     .circle(0, 0, 3.3)
     .stroke({ width: 1.5, color: BOARD_THEME.pipEmpty });
 
-  constructor(private readonly getBreakLabel: (reason: VanishReason) => string) {}
+  constructor(private readonly getBreakLabel: (reason: BreakReason) => string) {}
 
   /** 盤面が変わったら上限を計算し直してピップを描く。盤面自体が変わったら途切れ表示を消す */
   setBoard(board: Board, rules: RuleSet): void {
@@ -242,12 +237,13 @@ export class StatusOverlay {
 }
 
 /** 途切れた理由ごとのマーカー色 */
-const BREAK_COLORS: Record<VanishReason, number> = {
+const BREAK_COLORS: Record<BreakReason, number> = {
   outOfBoard: hex(VANISH_COLORS.outOfBoard),
   emptyCell: hex(VANISH_COLORS.emptyCell),
   exhausted: hex(VANISH_COLORS.exhausted),
   blocked: hex(VANISH_COLORS.blocked),
   inert: hex(VANISH_COLORS.inert),
+  charged: hex(VANISH_COLORS.charged),
 };
 
 function pipText(text: string): Text {
