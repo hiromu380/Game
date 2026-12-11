@@ -675,6 +675,7 @@
   "inventory.undo": "元に戻す",
   "daily.menuTitle": "デイリーチャレンジ",
   "playback.quotaMultiple": "{times} 倍！",
+  "playback.shortBy": "あと {amount}",
   "playback.newBest": "自己ベスト！",
   "playback.skipHint": "でスキップ",
   "howTo.controls.col.mouse": "マウス",

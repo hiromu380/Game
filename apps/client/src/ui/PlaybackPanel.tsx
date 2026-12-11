@@ -6,6 +6,7 @@ import {
   getDayAndPeriod,
   scoreCompare,
   scoreOf,
+  scoreSub,
   scoreToString,
   type MetaRecords,
   type PartId,
@@ -149,6 +150,14 @@ export function PlaybackPanel({
           {times && (
             <dd className="stats__multiple">
               {t('playback.quotaMultiple', { times: formatScore(times) })}
+            </dd>
+          )}
+          {/* 届かなかったときは、あといくつ足りないか（次の並びの目安） */}
+          {!met && (
+            <dd className="stats__short">
+              {t('playback.shortBy', {
+                amount: formatScore(scoreToString(scoreSub(scoreOf(quota), score))),
+              })}
             </dd>
           )}
         </div>

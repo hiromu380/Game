@@ -675,6 +675,7 @@
   "inventory.undo": "Undo",
   "daily.menuTitle": "Daily Challenge",
   "playback.quotaMultiple": "{times}× over!",
+  "playback.shortBy": "{amount} short",
   "playback.newBest": "New best!",
   "playback.skipHint": "to skip",
   "howTo.controls.col.mouse": "Mouse",
