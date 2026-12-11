@@ -4039,8 +4039,9 @@ a.button.button--primary {
     z-index: 2;
     margin: 0;
     padding: 28px 0 18px;
-    /* 下に留まっている間は、後ろの内容を板の色でぼかして隠す */
-    background: linear-gradient(to bottom, transparent, var(--plate) 45%);
+    /* 下に留まっている間は、後ろの内容を板の色でぼかして隠す。
+       ぼかすのはボタンの上の余白だけにし、ボタンの後ろは板の色で塗りつぶす（後ろの文字が透けないように） */
+    background: linear-gradient(to bottom, transparent, var(--plate) 24px);
   }
 }
 
