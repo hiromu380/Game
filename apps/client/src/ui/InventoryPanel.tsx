@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 import { describePart } from './partText';
 import type { Selection } from '../state/gameReducer';
 import { PartIcon } from './PartIcon';
+import { rarityClass } from './rarity';
 import { KeyCap, KeyCapText, keyCapLabel } from './KeyCap';
 import { useKeyBindings } from '../settings/useKeyBindings';
 import { UiIcon } from './UiIcon';
@@ -89,7 +90,7 @@ export function InventoryPanel({
             <li key={id}>
               <button
                 data-part-tip={id}
-                className={`item-button ${selectedId === id ? 'item-button--selected' : ''} ${guidePartId === id && selectedId !== id ? 'is-guided' : ''}`}
+                className={`item-button ${rarityClass(id)} ${selectedId === id ? 'item-button--selected' : ''} ${guidePartId === id && selectedId !== id ? 'is-guided' : ''}`}
                 disabled={disabled}
                 {...dragBind?.({ kind: 'inventory', partId: id }, !disabled)}
                 onClick={() => onSelect(id)}

@@ -9,6 +9,7 @@ import {
   type RuleSet,
   type ShopOffer,
 } from '@chain-factory/sim';
+import { rarityClass } from './rarity';
 import { useState } from 'react';
 import type { PriceTrend } from '../online/market';
 import { EFFECTS_CONFIG } from '../config/effects';
@@ -90,13 +91,12 @@ export function ShopPanel(props: Props) {
           const affordable = budget >= offer.price;
           // アンコモン・レアは札の色で見分けられるようにする（コモンは印なし）
           const rarity = BALANCE.parts[offer.partId].rarity;
-          const rarityClass =
-            rarity === 'uncommon' || rarity === 'rare' ? `item-button--${rarity}` : '';
+          const rarityName = rarityClass(offer.partId);
           return (
             <li key={index} style={{ '--i': index } as React.CSSProperties}>
               <button
                 data-part-tip={offer.partId}
-                className={`item-button ${rarityClass} ${index === guidedIndex ? 'is-guided' : ''} ${
+                className={`item-button ${rarityName} ${index === guidedIndex ? 'is-guided' : ''} ${
                   !offer.sold && !affordable ? 'is-short' : ''
                 }`}
                 disabled={disabled || offer.sold}
@@ -112,7 +112,7 @@ export function ShopPanel(props: Props) {
                   onBuy(index);
                 }}
               >
-                {rarityClass && (
+                {rarityName && (
                   <span className="item-button__rarity" title={t(`rarity.${rarity!}`)} />
                 )}
                 <PartIcon partId={offer.partId} />
