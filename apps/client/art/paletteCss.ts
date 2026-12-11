@@ -18,6 +18,8 @@ export function paletteCss(): string {
     `  --ink-outline: ${INK.outline};`,
     `  --ship-box: ${FX_COLORS.shipBox};`,
     `  --ship-box-tape: ${FX_COLORS.shipBoxTape};`,
+    `  --coin: ${FX_COLORS.coin};`,
+    `  --coin-edge: ${FX_COLORS.coinEdge};`,
     `  --hazard-yellow: ${BOARD_COLORS.hazardYellow};`,
     ...Object.entries(VANISH_COLORS).map(([k, v]) => `  --vanish-${k}: ${v};`),
     ...Object.entries(FAMILY_COLORS).flatMap(([k, v]) => [

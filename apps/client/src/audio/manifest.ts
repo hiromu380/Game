@@ -75,6 +75,8 @@ export type SoundKey =
   | 'resultIn'
   /** シフトの始まりに予算（報酬・収入）が入った */
   | 'coinUp'
+  /** 給料の硬貨が1枚、予算に着いた（ごく短く。1枚ごとに少しずつ高くする） */
+  | 'coinTick'
   /** ボタンにマウスが乗った（ごく小さく） */
   | 'uiHover'
   /** メニューのボタンを押した（ゲームの操作のボタンは、それぞれの音を鳴らす） */
@@ -244,6 +246,14 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
         { freq: 1568, at: 0, duration: 0.05 },
         { freq: 2093, at: 0.06, duration: 0.12 },
       ],
+    },
+  },
+  coinTick: {
+    kind: 'synth',
+    recipe: {
+      wave: 'square',
+      volume: 0.08,
+      notes: [{ freq: 1760, at: 0, duration: 0.035 }],
     },
   },
   uiHover: {

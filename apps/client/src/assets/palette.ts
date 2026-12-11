@@ -188,6 +188,9 @@ export const FX_COLORS = {
   /** 出荷の箱（出荷口から出荷量へ飛ぶ。段ボールの色とテープの色） */
   shipBox: '#c49a6c',
   shipBoxTape: '#8d6e4a',
+  /** 給料の硬貨（給料明細から予算へ飛ぶ。面の色と縁の色） */
+  coin: '#ffcc3d',
+  coinEdge: '#b07a12',
   /** 再生後に盤面へ残す「信号が通った道すじ」 */
   trace: '#e3f2fd',
 } as const;

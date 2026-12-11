@@ -4431,6 +4431,34 @@ a.button.button--primary {
   }
 }
 
+/* 給料の硬貨（ui/Hud.tsx）: 給料明細の合計から予算へ飛ぶ。暗転（.day-curtain）より手前 */
+.coin-flights {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  overflow: hidden;
+}
+.coin-flight {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--coin-edge);
+  border-radius: 50%;
+  /* 面に「¥」の代わりの刻み線（縁の内側の輪）と、左上の照り */
+  background:
+    radial-gradient(circle at 34% 30%, var(--white) 0 14%, transparent 16%),
+    radial-gradient(circle, transparent 0 52%, var(--coin-edge) 54% 62%, transparent 64%),
+    var(--coin);
+  box-shadow:
+    0 0 0 2px var(--ink-outline),
+    0 0 12px 2px var(--coin);
+  will-change: transform;
+}
+.hud__budget-amount {
+  display: inline-block;
+}
+
 /* ショップの品物が入れ替わるとき、1つずつ並ぶ（--i は並びの番号） */
 .item-list--stock > li {
   animation: stock-in 0.28s ease-out both;

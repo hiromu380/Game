@@ -19,10 +19,11 @@ import { summarizeBreaks, type BreakReason } from '../playback/breaks';
 import { chooseBreakTip } from '../playback/breakTips';
 import { getRocketProgress, ROCKET_PARTS } from '../state/rocket';
 import { destinationName } from './RocketProgress';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { MASCOT_ASSETS } from '../assets/manifest';
 import { audio } from '../audio/AudioEngine';
 import { payslip } from '../state/payslip';
+import { rememberCoinSource } from '../state/payslipCoins';
 import { KeyCap } from './KeyCap';
 import { useInputMode } from '../input/useInputMode';
 import { quotaMultiple } from '../playback/quotaMultiple';
@@ -271,6 +272,14 @@ function NextShiftLine({ next }: { next: RunState }) {
 /** 本番でノルマを達成したとき: 次のシフトの予算の内訳（残り + 報酬 + 収入 + 支給 = 次の予算） */
 function PayslipLine({ slip }: { slip: ReturnType<typeof payslip> }) {
   const { t } = useI18n();
+  const totalRef = useRef<HTMLElement>(null);
+  // 次のシフトに進むと消えるので、消える直前の合計の位置を覚えておく（給料の硬貨はここから予算へ飛ぶ。ui/Hud.tsx）
+  useLayoutEffect(() => {
+    const el = totalRef.current;
+    if (!el) return;
+    rememberCoinSource(el.getBoundingClientRect(), performance.now());
+    return () => rememberCoinSource(el.getBoundingClientRect(), performance.now());
+  }, [slip]);
   if (!slip) return null;
   const terms = (['leftover', 'reward', 'income', 'allowance'] as const).filter(
     (key) => slip[key] > 0,
@@ -286,7 +295,9 @@ function PayslipLine({ slip }: { slip: ReturnType<typeof payslip> }) {
         </span>
       ))}
       <span className="payslip__op">=</span>
-      <strong className="payslip__total">{t('payslip.yen', { amount: slip.total })}</strong>
+      <strong ref={totalRef} className="payslip__total">
+        {t('payslip.yen', { amount: slip.total })}
+      </strong>
     </div>
   );
 }
