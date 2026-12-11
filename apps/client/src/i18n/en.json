@@ -2,6 +2,7 @@
   "app.title": "Chain Factory (WIP)",
   "hud.budget": "Budget",
   "hud.quota": "Quota",
+  "hud.quotaReward": "Clear: +{reward}",
   "hud.score": "Shipped",
   "shop.title": "Shop",
   "shop.sold": "Sold",

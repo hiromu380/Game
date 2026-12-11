@@ -2,6 +2,7 @@
   "app.title": "チェインファクトリー（仮）",
   "hud.budget": "予算",
   "hud.quota": "ノルマ",
+  "hud.quotaReward": "達成で +{reward}",
   "hud.score": "出荷量",
   "shop.title": "ショップ",
   "shop.sold": "売約済み",

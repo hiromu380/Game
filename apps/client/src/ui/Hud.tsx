@@ -22,7 +22,7 @@ export function Hud({ run, budgetAlert = 0 }: Props) {
   const target = useLiveScore();
   // 出荷のたびに、前の値から勢いよく増えてピタッと止まる
   const liveScore = useCountUp(target);
-  const quota = getCurrentShift(run).quota;
+  const { quota, clearReward } = getCurrentShift(run);
   // 出荷量 ÷ ノルマ（表示用の目安なので、大きな数は Number の精度で十分）
   const ratio = liveScore === null ? 0 : Math.min(1, Number(liveScore) / Math.max(1, quota));
   const met = liveScore !== null && ratio >= 1;
@@ -68,12 +68,20 @@ export function Hud({ run, budgetAlert = 0 }: Props) {
       <div className={`hud__item hud__quota ${met ? 'is-met' : ''}`}>
         <span className="hud__label">{t('hud.quota')}</span>
         <span className="hud__quota-value">{formatScore(String(quota))}</span>
-        {/* 場所はいつも空けておく（再生が始まっても右の列の高さが変わらないように） */}
-        <span
-          className={`hud__quota-bar ${liveScore === null ? 'is-idle' : ''}`}
-          aria-hidden="true"
-        >
-          <span style={{ width: `${Math.round(ratio * 100)}%` }} />
+        {/* ノルマの下: 組み立て中は達成の報酬（目標の先にあるご褒美を見せる）、再生中は進み具合のバー。
+            同じ高さの場所を入れ替える（再生が始まっても右の列の高さが変わらないように） */}
+        <span className="hud__quota-foot">
+          {liveScore === null ? (
+            clearReward > 0 && (
+              <span className="hud__quota-reward">
+                {t('hud.quotaReward', { reward: t('shop.price', { price: clearReward }) })}
+              </span>
+            )
+          ) : (
+            <span className="hud__quota-bar" aria-hidden="true">
+              <span style={{ width: `${Math.round(ratio * 100)}%` }} />
+            </span>
+          )}
         </span>
       </div>
       <div className="hud__item">
