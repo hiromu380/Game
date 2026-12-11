@@ -137,8 +137,20 @@ export function App({ start, onTitle }: Props) {
   const [state, dispatch] = useReducer(gameReducer, start, (initialStart) => {
     const initial = createInitialState();
     return initialStart
-      ? createGameState(initialStart.run, initial.meta, initialStart.mode, initial.achievements)
-      : createGameState(initial.run, initial.meta, undefined, initial.achievements);
+      ? createGameState(
+          initialStart.run,
+          initial.meta,
+          initialStart.mode,
+          initial.achievements,
+          initial.newParts,
+        )
+      : createGameState(
+          initial.run,
+          initial.meta,
+          undefined,
+          initial.achievements,
+          initial.newParts,
+        );
   });
   const compact = useMediaQuery(`(max-width: ${LAYOUT.compactMaxWidthPx}px)`);
   const fit = useMediaQuery(LAYOUT.fitQuery);
@@ -226,8 +238,9 @@ export function App({ start, onTitle }: Props) {
       run: persistedRun ?? undefined,
       meta: state.meta,
       achievements: state.achievements,
+      newParts: state.newParts,
     });
-  }, [persistedRun, state.meta, state.achievements]);
+  }, [persistedRun, state.meta, state.achievements, state.newParts]);
 
   // 実績と統計を Steam へ送る（起動時・解除や記録が変わったとき）。
   // 解除済みを毎回まとめて送るのは、オフラインで解除した分を後から送り直すため（Steam 側では二重に解除されない）
@@ -736,6 +749,7 @@ export function App({ start, onTitle }: Props) {
       dragBind={partDrag.bind}
       onReroll={() => dispatch({ type: 'reroll' })}
       stockKey={`${run.seed}:${run.shiftIndex}:${run.rerollCount}`}
+      newParts={state.newParts}
     />
   );
   // 昨日の配置を呼び出せるパーツの数（2日目以降の朝だけ。今日の出来事を選ぶ前は出さない）

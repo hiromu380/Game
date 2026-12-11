@@ -2226,6 +2226,38 @@ a.button.button--primary {
   background: var(--rarity-color);
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45);
 }
+/* 新しく解放したパーツ（まだ一度も買っていない）: 左上に「NEW」の札。札の縁を少し光らせて目を引く */
+.item-button__new {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--hazard-black);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  animation: item-new-bob 1.6s ease-in-out infinite;
+}
+@keyframes item-new-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.item-button.is-new,
+.app--fit [data-panel] .item-button.is-new {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 193, 7, 0.55),
+    0 0 14px rgba(255, 193, 7, 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .item-button__new {
+    animation: none;
+  }
+}
 /* 値札・個数は右上の札にする */
 .app--fit [data-panel] .item-button__meta {
   position: absolute;

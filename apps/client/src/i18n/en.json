@@ -7,6 +7,7 @@
   "shop.title": "Shop",
   "shop.sold": "Sold",
   "shop.price": "${price}",
+  "shop.newPart": "NEW",
   "inventory.title": "Inventory",
   "inventory.empty": "No parts in inventory",
   "inventory.returnAll": "Return all",

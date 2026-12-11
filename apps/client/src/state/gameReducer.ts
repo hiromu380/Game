@@ -105,6 +105,8 @@ export interface GameState {
   newRecords: NewRecord[];
   /** 実績（解除済み・デイリーの参加日数。ランをまたいで残る） */
   achievements: AchievementProgress;
+  /** 解放したが、まだ一度も買っていないパーツ（ショップに「NEW」の印。セーブする） */
+  newParts: PartId[];
   /**
    * 直前の操作の手応え（効果音用）。seq が変わるたびに1回鳴らす。
    * reducer は純粋関数のまま、音を鳴らすのは画面側（App）に任せるための仕組み
@@ -191,6 +193,7 @@ export function createGameState(
   meta: MetaProgress,
   mode: PlayMode = { kind: 'normal' },
   achievements: AchievementProgress = createInitialAchievements(),
+  newParts: PartId[] = [],
 ): GameState {
   return {
     run,
@@ -206,10 +209,19 @@ export function createGameState(
     unlocks: [],
     newRecords: [],
     achievements,
+    newParts,
     feedback: null,
     undo: [],
     redo: [],
   };
+}
+
+/** 新しく解放したパーツを「NEW」の印の一覧に足す */
+function withUnlockedParts(newParts: PartId[], unlocks: Unlock[]): PartId[] {
+  const added = unlocks.flatMap((u) =>
+    u.kind === 'part' && !newParts.includes(u.partId) ? [u.partId] : [],
+  );
+  return added.length > 0 ? [...newParts, ...added] : newParts;
 }
 
 /** 手応えを記録する */
@@ -237,7 +249,14 @@ function applyRunOp(
 ): GameState {
   const result = applyOp(state.run, op);
   const next = applyRunResult(state, result, kind, selection);
-  return result.ok ? { ...next, pendingOps: [...state.pendingOps, op] } : next;
+  if (!result.ok) return next;
+  // 新しいパーツは、一度買ったら「NEW」の印を外す
+  const bought = op.op === 'buy' ? state.run.shop[op.offerIndex]?.partId : undefined;
+  const newParts =
+    bought && state.newParts.includes(bought)
+      ? state.newParts.filter((id) => id !== bought)
+      : state.newParts;
+  return { ...next, newParts, pendingOps: [...state.pendingOps, op] };
 }
 
 /** 本番の結果を再生に渡す（シードは通常・練習なら省略、デイリーはサーバーから） */
@@ -260,6 +279,7 @@ function beginCommit(state: GameState, seed?: number): GameState {
     ...state,
     meta: recorded.meta,
     unlocks: recorded.unlocks,
+    newParts: withUnlockedParts(state.newParts, recorded.unlocks),
     newRecords:
       recorded.meta === state.meta ? [] : findNewRecords(state.meta.records, committed.state),
     achievements,
@@ -394,7 +414,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       return redoLast(state);
 
     case 'loadRun':
-      return createGameState(action.run, state.meta, action.mode, state.achievements);
+      return createGameState(
+        action.run,
+        state.meta,
+        action.mode,
+        state.achievements,
+        state.newParts,
+      );
 
     case 'dailyRanked':
       return {
@@ -406,7 +432,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const next = startOvertime(state.run);
       if (!next) return state;
       return {
-        ...createGameState(next, state.meta, state.mode, state.achievements),
+        ...createGameState(next, state.meta, state.mode, state.achievements, state.newParts),
         lastResult: state.lastResult,
       };
     }
@@ -441,6 +467,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         run: recorded.run,
         meta: recorded.meta,
         unlocks: recorded.unlocks,
+        newParts: withUnlockedParts(state.newParts, recorded.unlocks),
         newRecords: recorded.meta === state.meta ? [] : findNewRecords(state.meta.records, given),
         selection: null,
         error: null,

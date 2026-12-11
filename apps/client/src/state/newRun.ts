@@ -79,11 +79,15 @@ export function createInitialState(): {
   run: RunState;
   meta: MetaProgress;
   achievements: AchievementProgress;
+  newParts: PartId[];
 } {
   const save = loadSave();
+  const newParts = save?.newParts ?? [];
   const meta = save?.meta ?? createInitialMeta();
   const achievements = achievementsOnLoad(save?.achievements ?? createInitialAchievements(), meta);
   const urlSeed = seedFromUrl();
-  if (urlSeed !== null) return { run: startNormalRun(urlSeed, meta), meta, achievements };
-  return { run: loadRun() ?? startNewNormalRun(meta), meta, achievements };
+  if (urlSeed !== null) {
+    return { run: startNormalRun(urlSeed, meta), meta, achievements, newParts };
+  }
+  return { run: loadRun() ?? startNewNormalRun(meta), meta, achievements, newParts };
 }

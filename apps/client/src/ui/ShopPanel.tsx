@@ -44,6 +44,8 @@ interface Props {
   onReroll: () => void;
   /** 品ぞろえの識別（変わったら並び直す。シフトとリロールの回数） */
   stockKey: string;
+  /** 解放したが、まだ一度も買っていないパーツ（「NEW」の印を付ける） */
+  newParts?: readonly PartId[];
 }
 
 export function ShopPanel(props: Props) {
@@ -92,11 +94,12 @@ export function ShopPanel(props: Props) {
           // アンコモン・レアは札の色で見分けられるようにする（コモンは印なし）
           const rarity = BALANCE.parts[offer.partId].rarity;
           const rarityName = rarityClass(offer.partId);
+          const isNew = !offer.sold && (props.newParts?.includes(offer.partId) ?? false);
           return (
             <li key={index} style={{ '--i': index } as React.CSSProperties}>
               <button
                 data-part-tip={offer.partId}
-                className={`item-button ${rarityName} ${index === guidedIndex ? 'is-guided' : ''} ${
+                className={`item-button ${rarityName} ${isNew ? 'is-new' : ''} ${index === guidedIndex ? 'is-guided' : ''} ${
                   !offer.sold && !affordable ? 'is-short' : ''
                 }`}
                 disabled={disabled || offer.sold}
@@ -112,8 +115,12 @@ export function ShopPanel(props: Props) {
                   onBuy(index);
                 }}
               >
-                {rarityName && (
-                  <span className="item-button__rarity" title={t(`rarity.${rarity!}`)} />
+                {isNew ? (
+                  <span className="item-button__new">{t('shop.newPart')}</span>
+                ) : (
+                  rarityName && (
+                    <span className="item-button__rarity" title={t(`rarity.${rarity!}`)} />
+                  )
                 )}
                 <PartIcon partId={offer.partId} />
                 <span className="item-button__text">

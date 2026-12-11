@@ -14,6 +14,7 @@ import {
   convertV1toV2,
   convertV2toV3,
   convertV3toV4,
+  convertV4toV5,
   createSave,
   migrateSave,
   SAVE_VERSION,
@@ -43,10 +44,12 @@ const V1_SAVE: SaveDataV1 = {
 };
 
 describe('セーブデータ', () => {
-  it('最新バージョン（v4）で保存し、JSON を往復しても同じ内容になる', () => {
-    const save = createSave(createRun(42));
+  it('最新バージョン（v5）で保存し、JSON を往復しても同じ内容になる', () => {
+    const save = createSave(createRun(42), createInitialMeta(), createInitialAchievements(), [
+      'merger',
+    ]);
     expect(save.version).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(4);
+    expect(SAVE_VERSION).toBe(5);
     expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
   });
 
@@ -58,9 +61,9 @@ describe('セーブデータ', () => {
 });
 
 describe('v1 → v2 の変換', () => {
-  it('ランの盤面・予算・手持ち・履歴を引き継ぎ、RunConfig とメタ進行を補う（v4 まで続けて変換）', () => {
+  it('ランの盤面・予算・手持ち・履歴を引き継ぎ、RunConfig とメタ進行を補う（最新まで続けて変換）', () => {
     const v2 = migrateSave(JSON.parse(JSON.stringify(V1_SAVE)))!;
-    expect(v2.version).toBe(4);
+    expect(v2.version).toBe(5);
     expect(v2.meta).toEqual(createInitialMeta());
     expect(v2.achievements).toEqual(createInitialAchievements());
 
@@ -119,7 +122,7 @@ describe('v2 → v3（実績の追加）', () => {
     const v2 = { ...JSON.parse(JSON.stringify(v3)), version: 2 };
     delete v2.achievements;
     const migrated = migrateSave(v2)!;
-    expect(migrated.version).toBe(4);
+    expect(migrated.version).toBe(5);
     expect(migrated.run).toEqual(v3.run);
     expect(migrated.meta).toEqual(v3.meta);
     expect(migrated.achievements).toEqual(createInitialAchievements());
@@ -159,7 +162,7 @@ describe('v3 → v4（床タイル）', () => {
 
   it('床のないランとしてそのまま続けられる（床なし・ボーナス床なし・効果量は基準値で補う）', () => {
     const migrated = migrateSave(v3RunSave())!;
-    expect(migrated.version).toBe(4);
+    expect(migrated.version).toBe(5);
     expect(convertV3toV4(v3RunSave() as never).version).toBe(4);
     const run = migrated.run!;
     expect(run.bonusFloor).toBeNull();
@@ -187,5 +190,28 @@ describe('v3 → v4（床タイル）', () => {
     const save = v3RunSave({ ...config, bossPlan });
     const run = migrateSave(save)!.run!;
     expect(getCurrentFloor(run, night)[5]).toEqual({ tile: 'blocked', source: 'boss' });
+  });
+});
+
+describe('v4 → v5（新しく解放したパーツの印）', () => {
+  const v4 = {
+    version: 4,
+    run: createRun(5),
+    meta: createInitialMeta(),
+    achievements: createInitialAchievements(),
+  } as const;
+
+  it('ラン・メタ進行・実績はそのままに、印を空で足す', () => {
+    const converted = convertV4toV5(JSON.parse(JSON.stringify(v4)));
+    expect(converted).toEqual({ ...JSON.parse(JSON.stringify(v4)), version: 5, newParts: [] });
+    expect(migrateSave(JSON.parse(JSON.stringify(v4)))?.newParts).toEqual([]);
+  });
+
+  it('v5 の印は知らない ID・重複・壊れた値を落として読み込む', () => {
+    const raw = JSON.parse(
+      JSON.stringify({ ...v4, version: 5, newParts: ['merger', 'nope', 'merger', 3] }),
+    );
+    expect(migrateSave(raw)?.newParts).toEqual(['merger']);
+    expect(migrateSave({ ...raw, newParts: 'broken' })?.newParts).toEqual([]);
   });
 });

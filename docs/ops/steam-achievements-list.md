@@ -33,7 +33,7 @@
 | ACH_OVERTIME_3 | 残業開始 | 延長戦で3シフト生き残る | Overtime Begins | Survive 3 shifts of overtime |  |  |
 | ACH_OVERTIME_9 | 終わらない残業 | 延長戦で9シフト生き残る | Endless Overtime | Survive 9 shifts of overtime |  |  |
 | ACH_DAILY_FIRST | 今日の工場 | デイリーチャレンジに参加する | Today's Factory | Take part in a Daily Challenge |  |  |
-| ACH_DAILY_CLEAR | 本日の最優秀 | デイリーチャレンジの3シフトをすべてクリアする | Employee of the Day | Clear all 3 shifts of a Daily Challenge |  |  |
+| ACH_DAILY_CLEAR | 本日の功労者 | デイリーチャレンジの3シフトをすべてクリアする | Employee of the Day | Clear all 3 shifts of a Daily Challenge |  |  |
 | ACH_DAILY_TOP10 | 上位 10% | デイリーチャレンジで上位10%に入る | Top 10% | Finish in the top 10% of a Daily Challenge |  |  |
 | ACH_DAILY_7 | 皆勤賞 | デイリーチャレンジに合計7日参加する | Perfect Attendance | Take part in Daily Challenges on 7 days |  | STAT_DAILY_DAYS（0〜7） |
 | ACH_JUNKBOT_JACKPOT | ポンコツの本気 | ポンコツロボが1回の稼働で3回続けて ×3 を出す | Junkbot Jackpot | Have Junkbots roll ×3 three times in a row in one run of the factory | はい |  |

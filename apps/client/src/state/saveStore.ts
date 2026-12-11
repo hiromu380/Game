@@ -8,6 +8,7 @@ import {
   createInitialMeta,
   type AchievementProgress,
   type MetaProgress,
+  type PartId,
   type RunState,
 } from '@chain-factory/sim';
 import { appStorage } from '../storage';
@@ -39,17 +40,25 @@ export function loadSave(storage = defaultStorage()): SaveData | null {
  * （デイリー・練習中は進行中の通常ランを保存し直さず、メタ進行・実績だけを更新するため）
  */
 export function saveGame(
-  update: { run?: RunState | null; meta?: MetaProgress; achievements?: AchievementProgress },
+  update: {
+    run?: RunState | null;
+    meta?: MetaProgress;
+    achievements?: AchievementProgress;
+    newParts?: PartId[];
+  },
   storage = defaultStorage(),
 ): void {
   if (!storage) return;
   try {
     const saved =
-      update.run === undefined || !update.meta || !update.achievements ? loadSave(storage) : null;
+      update.run === undefined || !update.meta || !update.achievements || !update.newParts
+        ? loadSave(storage)
+        : null;
     const data = createSave(
       update.run !== undefined ? update.run : (saved?.run ?? null),
       update.meta ?? saved?.meta ?? createInitialMeta(),
       update.achievements ?? saved?.achievements ?? createInitialAchievements(),
+      update.newParts ?? saved?.newParts ?? [],
     );
     storage.setItem(SAVE_STORAGE_KEY, JSON.stringify(data));
   } catch {

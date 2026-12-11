@@ -385,6 +385,23 @@ describe('昨日の配置を呼び出す', () => {
   });
 });
 
+describe('新しく解放したパーツの印（NEW）', () => {
+  it('ランの記録で解放したパーツに印を付け、一度買ったら外す', () => {
+    const meta = createInitialMeta();
+    const played = { ...meta, records: { ...meta.records, runsPlayed: 1 } };
+    // 何も置かずに本番 → ノルマ未達でランが終わり、2回目のランとして記録される（仕分け機が解放される）
+    let state = apply(createGameState(createRun(1), played), { type: 'startCommit' });
+    expect(state.newParts).toContain('sorter');
+
+    const run = createRun(1);
+    const partId = run.shop[0]!.partId;
+    state = createGameState(run, meta, undefined, undefined, [partId, 'sorter']);
+    state = apply(state, { type: 'buy', offerIndex: 0 });
+    expect(state.error).toBeNull();
+    expect(state.newParts).toEqual(partId === 'sorter' ? [] : ['sorter']);
+  });
+});
+
 describe('諦める', () => {
   it('通常ランは脱落で終わり、確定したシフトの分をメタ進行に記録する', () => {
     let state = apply(createGameState(createRun(1), createInitialMeta()), { type: 'startCommit' });

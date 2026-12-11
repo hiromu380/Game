@@ -7,6 +7,7 @@
   "shop.title": "ショップ",
   "shop.sold": "売約済み",
   "shop.price": "{price} 円",
+  "shop.newPart": "NEW",
   "inventory.title": "手持ち",
   "inventory.empty": "手持ちのパーツはありません",
   "inventory.returnAll": "全部戻す",
