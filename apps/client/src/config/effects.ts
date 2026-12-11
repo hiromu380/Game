@@ -212,6 +212,21 @@ export const EFFECTS_CONFIG = {
     bumpMs: 160,
   },
 
+  /**
+   * ロケットの部品がはまる演出（ui/WorkshopBackdrop.tsx）: シフトの始まりに部品が増えたら、遠景のクレーンが
+   * 部品を下ろし、ロケットがガシャンと沈んで火花が散る。給料の硬貨（payslipCoins）が飛び立ってから少しあと
+   */
+  rocketAttach: {
+    /** 硬貨が飛び立ってから部品がはまるまで（ミリ秒） */
+    afterCoinsMs: 1100,
+    /** 沈んで戻るまでの長さ（ミリ秒） */
+    durationMs: 620,
+    /** 火花の数 */
+    sparks: 8,
+    /** クレーンの綱が下りきるまでの長さ（はまる瞬間に下りきる。styles.css の cable-lower と合わせる。ミリ秒） */
+    cableLowerMs: 500,
+  },
+
   /** ショップの品物が入れ替わるとき、1つずつ並べる間隔（ミリ秒） */
   shopStaggerMs: 45,
 

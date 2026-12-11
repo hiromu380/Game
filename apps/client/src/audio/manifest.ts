@@ -75,6 +75,8 @@ export type SoundKey =
   | 'resultIn'
   /** シフトの始まりに予算（報酬・収入）が入った */
   | 'coinUp'
+  /** ロケットに部品がはまった（ガシャン。遠景のクレーンが部品を下ろしたとき） */
+  | 'rocketClank'
   /** 給料の硬貨が1枚、予算に着いた（ごく短く。1枚ごとに少しずつ高くする） */
   | 'coinTick'
   /** ボタンにマウスが乗った（ごく小さく） */
@@ -245,6 +247,18 @@ export const SOUND_ASSETS: Record<SoundKey, SoundAsset> = {
       notes: [
         { freq: 1568, at: 0, duration: 0.05 },
         { freq: 2093, at: 0.06, duration: 0.12 },
+      ],
+    },
+  },
+  rocketClank: {
+    kind: 'synth',
+    recipe: {
+      wave: 'square',
+      volume: 0.18,
+      notes: [
+        { freq: 196, at: 0, duration: 0.08, slideTo: 92 },
+        { freq: 1480, at: 0.012, duration: 0.05 },
+        { freq: 1175, at: 0.09, duration: 0.1 },
       ],
     },
   },

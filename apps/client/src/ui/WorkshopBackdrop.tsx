@@ -3,8 +3,12 @@
  * ゲーム状態から描く（装飾だけなのでセーブデータは増やさない）。
  */
 import { activeEvent, getDayAndPeriod, type MetaProgress, type RunState } from '@chain-factory/sim';
+import { useEffect, useRef, useState } from 'react';
 import { MASCOT_ASSETS, ROCKET_ASSETS, TITLE_ASSETS } from '../assets/manifest';
+import { audio } from '../audio/AudioEngine';
+import { EFFECTS_CONFIG } from '../config/effects';
 import { useI18n } from '../i18n';
+import { useSettings } from '../settings/SettingsContext';
 import { useBoltMood } from '../state/playbackMoments';
 import { getRocketProgress } from '../state/rocket';
 
@@ -31,8 +35,13 @@ export function WorkshopBackdrop({ run, meta, periodOf, playing, alert, outcome 
           ? (mood ?? 'idle')
           : 'idle';
   const { t } = useI18n();
-  const { period } = getDayAndPeriod(run, periodOf);
+  const { day, period } = getDayAndPeriod(run, periodOf);
   const { parts } = getRocketProgress(run);
+  const { settings } = useSettings();
+  const attach = useRocketAttach(parts, run.seed, {
+    enabled: settings.effects !== 'minimal',
+    dayStart: period === 0 && day > 0,
+  });
   const completed = Math.min(9, run.history.filter((entry) => entry.cleared).length);
   const soot = Math.min(4, run.history.length);
   // ランをまたいで残る壁の記念プレート。最大6枚に抑えて遠景を埋めすぎない。
@@ -55,9 +64,42 @@ export function WorkshopBackdrop({ run, meta, periodOf, playing, alert, outcome 
       </div>
       <div className="workshop__gantry">
         <span className="workshop__gantry-top" />
-        <img className="workshop__rocket" src={ROCKET_ASSETS.stages[parts]} alt="" />
-        <span className="workshop__cable workshop__cable--a" />
-        <span className="workshop__cable workshop__cable--b" />
+        {/* 部品がはまるまでは前の段階の絵のまま。はまる瞬間に絵を替えて沈ませる（key で動きをやり直す） */}
+        <img
+          key={attach.key}
+          className={`workshop__rocket ${attach.state === 'attached' ? 'is-attaching' : ''}`}
+          src={ROCKET_ASSETS.stages[attach.state === 'waiting' ? attach.from : parts]}
+          style={
+            { '--attach-ms': `${EFFECTS_CONFIG.rocketAttach.durationMs}ms` } as React.CSSProperties
+          }
+          alt=""
+        />
+        {attach.state === 'attached' && (
+          <span key={`sparks-${attach.key}`} className="workshop__sparks">
+            {Array.from({ length: EFFECTS_CONFIG.rocketAttach.sparks }, (_, i) => (
+              <span
+                key={i}
+                style={
+                  {
+                    '--a': `${(360 / EFFECTS_CONFIG.rocketAttach.sparks) * i + 12}deg`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </span>
+        )}
+        {/* クレーンの綱: 部品がはまる直前に下り、はまったら巻き上げる */}
+        {(['a', 'b'] as const).map((side) => (
+          <span
+            key={side}
+            className={`workshop__cable workshop__cable--${side} ${cableClass[attach.state]}`}
+            style={
+              attach.state === 'waiting'
+                ? ({ '--lower-delay': `${attach.lowerDelayMs}ms` } as React.CSSProperties)
+                : undefined
+            }
+          />
+        ))}
       </div>
       <div className="workshop__status">
         <span>{t('world.factoryId')}</span>
@@ -93,4 +135,59 @@ export function WorkshopBackdrop({ run, meta, periodOf, playing, alert, outcome 
       />
     </div>
   );
+}
+
+const cableClass = { idle: '', waiting: 'is-lowering', attached: 'is-raising' } as const;
+
+type AttachState =
+  | { state: 'idle'; key: number }
+  /** クレーンが部品を下ろしている（絵は前の段階のまま） */
+  | { state: 'waiting'; key: number; from: number; lowerDelayMs: number }
+  /** はまった（絵を替えて沈ませ、火花を散らす） */
+  | { state: 'attached'; key: number };
+
+/**
+ * ロケットの部品が増えたら、少し待ってから「はまる」演出を出す（同じランの中で増えたときだけ）。
+ * 待つ長さは給料の硬貨（ui/Hud.tsx）に合わせる。演出の強さ「弱」・動きを減らす設定では何もしない
+ */
+function useRocketAttach(
+  parts: number,
+  seed: number,
+  { enabled, dayStart }: { enabled: boolean; dayStart: boolean },
+): AttachState {
+  const previous = useRef({ parts, seed });
+  const [attach, setAttach] = useState<AttachState>({ state: 'idle', key: 0 });
+  useEffect(() => {
+    const from = previous.current;
+    previous.current = { parts, seed };
+    if (from.seed !== seed || parts <= from.parts) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!enabled || reduceMotion) return;
+    const coins = EFFECTS_CONFIG.payslipCoins;
+    const c = EFFECTS_CONFIG.rocketAttach;
+    const start = dayStart
+      ? EFFECTS_CONFIG.dayCurtainMs * coins.dayStartDelayRatio
+      : coins.startDelayMs;
+    const hitAt = start + c.afterCoinsMs;
+    setAttach((a) => ({
+      state: 'waiting',
+      key: a.key + 1,
+      from: from.parts,
+      lowerDelayMs: Math.max(0, hitAt - c.cableLowerMs),
+    }));
+    const hit = window.setTimeout(() => {
+      setAttach((a) => ({ state: 'attached', key: a.key + 1 }));
+      audio.play('rocketClank');
+    }, hitAt);
+    const done = window.setTimeout(
+      () => setAttach((a) => ({ state: 'idle', key: a.key })),
+      hitAt + c.durationMs,
+    );
+    return () => {
+      window.clearTimeout(hit);
+      window.clearTimeout(done);
+      setAttach((a) => ({ state: 'idle', key: a.key }));
+    };
+  }, [parts, seed, enabled, dayStart]);
+  return attach;
 }
