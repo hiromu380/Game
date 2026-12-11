@@ -2205,17 +2205,22 @@ a.button.button--primary {
 }
 /* 少し低い PC の画面（1600×900 など）: 遠景を低くし、夜の予告の小話を省いて、ショップ・手持ちの棚を画面に収める */
 @media (orientation: landscape) and (max-height: 960px) {
-  .app--fit .workshop {
+  /* ラン終了画面も同じ（遠景が高いと、結果の数字が「もう一度」の帯の裏に隠れる） */
+  .app--fit .workshop,
+  .app--result .workshop {
     height: 84px;
   }
-  .app--fit .workshop__gantry {
+  .app--fit .workshop__gantry,
+  .app--result .workshop__gantry {
     transform: scale(0.55);
     transform-origin: bottom;
   }
-  .app--fit .workshop__bolt {
+  .app--fit .workshop__bolt,
+  .app--result .workshop__bolt {
     width: 44px;
   }
   .app--fit .workshop__status,
+  .app--result .workshop__status,
   .app--fit .boss-notice__story {
     display: none;
   }
