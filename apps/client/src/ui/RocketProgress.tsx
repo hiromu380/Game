@@ -60,6 +60,8 @@ export function RocketProgress({ run }: { run: RunState }) {
   const { t } = useI18n();
   const { parts, launched, destinations } = getRocketProgress(run);
   const reached = destinationName(t, destinations);
+  // 延長戦で発射したあと、まだどこにも着いていない間は、向かっている先を出す（「発射済み」だけでは先が見えない）
+  const enRoute = run.overtime && launched && !reached ? destinationName(t, 1) : null;
   return (
     <div className="hud__item hud__rocket" title={t('rocket.goal')}>
       <img src={ROCKET_ASSETS.stages[parts]} alt="" width={28} height={30} />
@@ -68,9 +70,11 @@ export function RocketProgress({ run }: { run: RunState }) {
         <span className="hud__value">
           {reached
             ? t('rocket.reached', { name: reached })
-            : launched
-              ? t('rocket.launched')
-              : t('rocket.parts', { parts, total: ROCKET_PARTS })}
+            : enRoute
+              ? t('rocket.enRoute', { name: enRoute })
+              : launched
+                ? t('rocket.launched')
+                : t('rocket.parts', { parts, total: ROCKET_PARTS })}
         </span>
       </span>
     </div>

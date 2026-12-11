@@ -439,6 +439,7 @@
   "rocket.launchCaption": "ボルトのロケットが宇宙へ飛び立った！",
   "rocket.unfinished": "ロケットは未完成…（部品 {parts} / {total}）",
   "rocket.reached": "{name} に到達",
+  "rocket.enRoute": "{name} へ飛行中",
   "rocket.goalOvertime": "延長戦: 1日（夜シフトまで）クリアするごとに、ロケットはもっと遠くへ。次の行き先は {next}",
   "rocket.arrived": "{name} に到着！",
   "rocket.reachedCaption": "ボルトのロケットは {name} まで到達！",
