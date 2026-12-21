@@ -9,7 +9,9 @@
     "build": "tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "analyze": "tsx src/analyze.ts"
+    "analyze": "tsx src/analyze.ts",
+    "solve:daily": "tsx src/solver/cli.ts",
+    "solve:parts": "tsx src/solver/partValue.ts"
   },
   "dependencies": {
     "@chain-factory/sim": "workspace:*"
