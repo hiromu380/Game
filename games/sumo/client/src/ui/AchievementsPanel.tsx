@@ -24,7 +24,7 @@ export function AchievementsPanel({ game }: { game: GameState }) {
     <section className="panel" aria-labelledby="achv-title">
       <h2 id="achv-title">
         {t('achv.title')}{' '}
-        <span className="muted">
+        <span className="panel__count">
           {t('achv.count', { done: done.size, total: ACHIEVEMENTS.length })}
         </span>
       </h2>
@@ -56,8 +56,16 @@ export function AchievementsPanel({ game }: { game: GameState }) {
         </p>
       )}
       {ACHIEVEMENT_GROUPS.map((g) => (
-        <div key={g}>
-          <h3 className="achv__group">{t(`achv.group.${g}` as MessageKey)}</h3>
+        <details key={g} className="kbook__group">
+          <summary>
+            {t(`achv.group.${g}` as MessageKey)}{' '}
+            <span className="muted">
+              {t('achv.count', {
+                done: ACHIEVEMENTS.filter((a) => a.group === g && done.has(a.id)).length,
+                total: ACHIEVEMENTS.filter((a) => a.group === g).length,
+              })}
+            </span>
+          </summary>
           <ul className="achv__list">
             {ACHIEVEMENTS.filter((a) => a.group === g).map((a) => {
               const ok = done.has(a.id);
@@ -82,7 +90,7 @@ export function AchievementsPanel({ game }: { game: GameState }) {
               );
             })}
           </ul>
-        </div>
+        </details>
       ))}
     </section>
   );

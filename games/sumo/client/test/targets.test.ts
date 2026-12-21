@@ -9,7 +9,7 @@ import {
   type Rank,
 } from '@ichimon/sim';
 import { makeT } from '../src/i18n';
-import { reached, targetOf, targetText, targetWins } from '../src/targets';
+import { outOfReach, reached, targetOf, targetText, targetWins } from '../src/targets';
 import { autoStep, play } from '../../sim/test/play';
 
 const t = makeT('ja');
@@ -116,5 +116,14 @@ describe('弟子の近い目標', () => {
     }
     expect(total).toBeGreaterThan(5);
     expect(hit / total).toBeGreaterThan(0.7);
+  });
+});
+
+describe('届かなくなった目標', () => {
+  it('残りをすべて勝っても足りなければ、届かない', () => {
+    const t = { kind: 'up', to: 'jonidan', wins: 5 } as const;
+    expect(outOfReach(t, 2, 7)).toBe(false);
+    expect(outOfReach(t, 3, 7)).toBe(true);
+    expect(outOfReach({ kind: 'yusho' }, 7, 7)).toBe(false);
   });
 });

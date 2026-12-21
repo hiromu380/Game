@@ -23,7 +23,9 @@ export function TacticDialog({
 }) {
   const { t } = useI18n();
   const [tactic, setTactic] = useState<Record<number, Tactic>>({});
-  const [pointed, setPointed] = useState<{ id: number; c: Choice } | null>(null);
+  const [pointed, setPointed] = useState<{ id: number; c: Choice } | null>(
+    bouts[0] ? { id: bouts[0].id, c: 'normal' } : null,
+  );
   const ranks = useMemo(() => ranksOf(game.banzuke, game.titles), [game.banzuke, game.titles]);
   const byId = new Map(game.rikishi.map((r) => [r.id, r]));
   const choose = (id: number, c: Choice) => {

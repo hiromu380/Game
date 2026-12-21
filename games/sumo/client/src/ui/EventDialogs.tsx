@@ -361,7 +361,6 @@ export function EventDialogs({
           )}
         </h2>
         <p className="note">{full ? t('candidates.full', { cap }) : t('candidates.note')}</p>
-        <Lore id="kensa" />
         <CandidateRow
           rivalName={game.stables.find((s) => s.id === game.rival?.stableId)?.name}
           perHead={headGain(game)}
@@ -370,6 +369,7 @@ export function EventDialogs({
           onAccept={() => setGame(acceptCandidate(game, c.id))}
           onDecline={() => setGame(declineCandidate(game, c.id))}
         />
+        <Lore id="kensa" />
       </>,
       OTHER_PICTURE.candidate,
     );

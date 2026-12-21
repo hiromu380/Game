@@ -156,8 +156,9 @@ export function StaffPanel({
         ))}
       </div>
       <p className="muted">
-        {t(`diet.${game.player.diet}.desc`)}{' '}
-        {t('diet.food', { percent: Math.round(DIETS[game.player.diet].food * 100) })}
+        {t(`diet.${game.player.diet}.desc`)}
+        {DIETS[game.player.diet].food !== 1 &&
+          t('diet.food', { percent: Math.round(DIETS[game.player.diet].food * 100) })}
       </p>
 
       {choosing && (

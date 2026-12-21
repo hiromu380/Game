@@ -98,9 +98,6 @@ body {
   border-bottom: 3px solid var(--ink);
   letter-spacing: 0.08em;
 }
-.goals-card {
-  border-left-width: 3px;
-}
 .talk {
   box-shadow:
     inset 0 0 0 2px var(--card),
@@ -209,7 +206,6 @@ body {
 }
 .callout {
   border-width: 2px;
-  border-left-width: 6px;
   font-weight: 400;
 }
 
@@ -257,8 +253,7 @@ body {
   background: var(--ink);
   color: var(--card);
 }
-.choice__item.is-selected .choice__desc,
-.choice__item.is-selected .choice__number {
+.choice__item.is-selected .choice__desc {
   color: var(--paper-2);
 }
 
@@ -778,11 +773,8 @@ body.has-modal {
   gap: 8px;
   align-items: baseline;
   padding: 4px 8px;
-  border-left: 6px solid var(--good);
+  border-bottom: 1px dotted var(--line);
   background: var(--paper);
-}
-.rewards__line.is-bad {
-  border-left-color: var(--shu);
 }
 .rewards__mark {
   color: var(--good);
@@ -1242,8 +1234,8 @@ body.has-modal {
 }
 @media (max-width: 640px) {
   .event-box__pic {
-    max-height: 160px;
-    object-fit: cover;
+    max-height: 150px;
+    object-fit: contain;
   }
 }
 
@@ -1341,9 +1333,10 @@ body.has-modal {
 /* しきたりの1行 */
 .lore {
   margin: 6px 0;
-  padding: 4px 8px;
-  border-left: 4px solid var(--gold);
-  font-size: 0.9em;
+  padding: 6px 2px 0;
+  border-top: 2px dotted var(--line);
+  font-size: 0.875rem;
+  text-align: left;
 }
 .lore__tag {
   margin: 0 6px 0 0;
@@ -1661,7 +1654,7 @@ body.has-modal {
   max-width: 100%;
 }
 .callout--warn {
-  border-left-color: var(--shu);
+  border-color: var(--shu);
 }
 .achv__tier {
   margin: 0 0 6px;
@@ -2318,4 +2311,160 @@ body.has-modal {
   width: 56px;
   height: 72px;
   margin-bottom: 12px;
+}
+
+/* 題字の帯の件数（紺の地に出すので、地の文の灰色は使わない） */
+.panel__count {
+  margin-left: 8px;
+  font-size: 0.85em;
+  color: var(--paper-2);
+}
+/* 効果の札（出来事の選択肢） */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.chips__item {
+  padding: 0 6px;
+  border: 2px solid currentColor;
+  background: var(--card);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.chips__item.is-good {
+  color: var(--good);
+}
+.chips__item.is-bad {
+  color: var(--shu);
+}
+.chips__item.is-maybe {
+  border-style: dashed;
+}
+/* 選択肢: 名前 → 一言 → 札。どれも同じ見た目で縦に並べる */
+.pledge__opt {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 8px 12px;
+  white-space: normal;
+}
+.pledge__opt small {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+/* 段落として置く薄い字は、見出しの頭にそろえる（.muted の字下げは、行の中の添え書きのためのもの） */
+p.muted,
+.row__main > .muted {
+  margin-left: 0;
+}
+/* 星取表: 幕下以下の7番は1段に、関取の15番は5番ずつ3段に */
+.hoshitori__bouts {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 48px));
+  gap: 3px;
+}
+.hoshitori__bouts.is-sekitori {
+  grid-template-columns: repeat(5, minmax(0, 48px));
+}
+.hoshitori__bouts .star {
+  min-width: 0;
+}
+.hoshitori__bouts > .tag {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (min-width: 720px) {
+  .hoshitori__bouts.is-sekitori {
+    grid-template-columns: repeat(15, minmax(0, 44px));
+  }
+}
+.tile__of {
+  margin-left: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+/* 弟子のカードの窓は1人ぶん（2列の片側だけに寄らない） */
+.deshi__sheet .rikishi-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* 広い画面の弟子の一覧: 地位と目標が途中で折れない幅にする */
+@media (min-width: 641px) {
+  .deshi__row {
+    grid-template-columns: 12em minmax(0, 1fr) 11em;
+  }
+  .deshi__rank,
+  .deshi__goal {
+    white-space: nowrap;
+  }
+}
+/* 押せないボタンは、色つきのまま薄くしない（字が読めなくなる） */
+.button:disabled,
+.button--primary:disabled {
+  opacity: 1;
+  background: var(--paper-2);
+  color: var(--muted);
+  border-color: var(--muted);
+  box-shadow: none;
+}
+/* 下の帯の中身は、本文の幅にそろえる */
+@media (min-width: 1100px) {
+  .actionbar {
+    padding-inline: max(16px, calc((100vw - 980px) / 2));
+  }
+}
+/* 星取りの下のボタンは、弟子が多くても見える所に置く */
+.ticker .modal__actions {
+  position: sticky;
+  bottom: -24px;
+  margin: 0 -24px -24px;
+  padding: 10px 24px;
+  background: var(--card);
+  border-top: 2px solid var(--line);
+}
+@media (max-width: 640px) {
+  .ticker .modal__actions {
+    bottom: -18px;
+    margin: 0 -18px -18px;
+    padding-inline: 18px;
+  }
+}
+/* 挿絵の下の題字の帯は、絵に重ねない */
+.event-box__pic {
+  margin-bottom: 0;
+}
+.event-box__pic + h2,
+.event-box__pic + .panel > h2 {
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  /* 星取表の1行目に、勝ち越しの札まで入れる */
+  .hoshitori__head {
+    gap: 4px 6px;
+  }
+  .hoshitori__head .tag {
+    margin-left: 0;
+  }
+}
+/* 畳んである分類: 開けることがわかる印 */
+.kbook__group summary::before,
+.glossary__group summary::before {
+  content: '▶';
+  margin-right: 6px;
+  font-size: 0.75rem;
+  color: var(--shu);
+}
+.kbook__group[open] summary::before,
+.glossary__group[open] summary::before {
+  content: '▼';
+}
+.row__actions .button {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .row__actions .button {
+    padding-inline: 10px;
+  }
 }

@@ -13,7 +13,7 @@ export function KimaritePanel({ game }: { game: GameState }) {
     <section className="panel" aria-labelledby="kimarite-book-title">
       <h2 id="kimarite-book-title">
         {t('kimariteBook.title')}{' '}
-        <span className="muted">{t('achv.count', { done: got, total })}</span>
+        <span className="panel__count">{t('achv.count', { done: got, total })}</span>
       </h2>
       {GROUPS.map((g) => {
         const rows = book.filter((e) => e.group === g);

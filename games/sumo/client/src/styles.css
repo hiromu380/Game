@@ -221,7 +221,7 @@ h3 {
 .choice__item {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1.8em 3em 1fr;
+  grid-template-columns: auto 3em 1fr;
   gap: 8px;
   align-items: center;
   min-height: 60px;
@@ -234,16 +234,10 @@ h3 {
 .choice__item.is-selected {
   border-color: var(--shu);
   background: var(--shu-light);
-  box-shadow: inset 3px 0 var(--shu);
 }
 .choice__item input {
   accent-color: var(--shu);
   margin: 0;
-}
-.choice__number {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
 }
 .choice__name {
   font-family: var(--font-head);
@@ -432,7 +426,6 @@ h3 {
 }
 .callout {
   border: 2px solid var(--ink);
-  border-left: 8px solid var(--shu);
   border-radius: var(--radius);
   padding: 8px 12px;
   background: var(--shu-light);
@@ -772,7 +765,6 @@ h3 {
   font-size: 1.1rem;
   text-align: left;
   background: var(--gold-bg);
-  border-left: 6px solid var(--shu);
   border-radius: var(--radius);
 }
 
@@ -1594,7 +1586,7 @@ h3 {
     font-size: 0.85rem;
   }
   .choice__item {
-    grid-template-columns: auto 1.5em 2.5em 1fr;
+    grid-template-columns: auto 2.5em 1fr;
     padding-inline: 10px;
   }
   .choice__desc {
@@ -1716,18 +1708,9 @@ h3 {
   display: block;
 }
 
-/* 英語の型名も説明と重ならない二段組みにする。 */
+/* 英語の型名は長いので、名前の列を広くする */
 html:lang(en) .choice__item {
-  grid-template-columns: auto 1.8em 1fr;
-  gap: 0 8px;
-}
-html:lang(en) .choice__item input,
-html:lang(en) .choice__number {
-  grid-row: 1 / 3;
-}
-html:lang(en) .choice__name,
-html:lang(en) .choice__desc {
-  grid-column: 3;
+  grid-template-columns: auto 5.5em 1fr;
 }
 
 /* 個性の札 */
@@ -1738,9 +1721,6 @@ html:lang(en) .choice__desc {
 }
 
 /* ライバルの部屋 */
-.rival {
-  border-left: 6px solid var(--shu);
-}
 .rival__head {
   display: flex;
   align-items: center;
@@ -1755,7 +1735,7 @@ html:lang(en) .choice__desc {
   font-size: 1.2rem;
 }
 .callout--rival {
-  border-left-color: var(--ai);
+  background: var(--ai-light);
 }
 
 /* 理事会 */
@@ -2243,7 +2223,6 @@ html:lang(en) .choice__desc {
   gap: 4px;
   padding: 10px 14px;
   border: 2px solid var(--ink);
-  border-left: 8px solid var(--ai);
   border-radius: var(--radius);
   background: var(--card);
 }

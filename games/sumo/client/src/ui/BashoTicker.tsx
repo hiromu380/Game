@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isSekitori, type BoutResult, type Rank } from '@ichimon/sim';
+import { BOUTS, isSekitori, type BoutResult, type Rank } from '@ichimon/sim';
 import { useI18n, type MessageKey } from '../i18n';
 import { dayLabel, rankLabel } from '../format';
 import { useSettings } from '../settings';
@@ -17,7 +17,7 @@ import { PixelPortrait } from '../art/PixelPortrait';
 import { withMood } from '../art/look';
 import { KIMARITE_DESC } from '../kimariteBook';
 import type { Look } from '../art/look';
-import { reached, reachedText, targetText, targetWins, type Target } from '../targets';
+import { outOfReach, reached, reachedText, targetText, targetWins, type Target } from '../targets';
 
 /** 1日を見せる間隔（ミリ秒） */
 const DAY_MS = 520;
@@ -255,7 +255,13 @@ export function BashoTicker({
                             <span className="tag tag--gold">{reachedText(t, r.target)}</span>
                           )
                         : targetWins(r.target) !== null &&
-                          // 勝ち越しが決まった後も、上の段の目標は残す
+                          // 勝ち越しが決まった後も、上の段の目標は残す。もう届かない目標は消す
+                          !outOfReach(
+                            r.target,
+                            tally.losses,
+                            sek(r) ? BOUTS.sekitori : BOUTS.lower,
+                          ) &&
+                          !(r.absentFrom !== undefined && day >= r.absentFrom) &&
                           !(decided && r.target.kind === 'kachikoshi') && (
                             <span className="ticker__goal">{targetText(t, r.target)}</span>
                           ))}

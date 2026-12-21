@@ -28,7 +28,7 @@ export function HallOfFame({ game }: { game: GameState }) {
       <h2>{t('fame.title', { count: list.length })}</h2>
       <p className="note">{t('fame.note')}</p>
       {list.length === 0 ? (
-        <p className="note">{t('fame.empty')}</p>
+        <p className="muted">{t('fame.empty')}</p>
       ) : (
         <ul className="fame">
           {list.map((a) => {

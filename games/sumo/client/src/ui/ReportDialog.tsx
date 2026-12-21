@@ -8,6 +8,7 @@ import { sprite } from '../art/sprites';
 import { JUNGYO_BASE, JUNGYO_STAGE, jungyoLayout } from '../art/sprites/keikoba';
 import { woundName } from '../injury';
 import {
+  isSekitori,
   RESCUE,
   sumMoney,
   type BashoReport,
@@ -152,9 +153,12 @@ export function ReportDialog({
             <dd className={net < 0 ? 'is-minus' : ''}>{money(t, netShown, lang)}</dd>
           </div>
           <div className="tile">
-            <dt>{t('report.tile.standing', { total: standing.total })}</dt>
+            <dt>{t('report.tile.standing')}</dt>
             <dd>
               {t('report.tile.place', { place: standing.place })}
+              <small className="tile__of">
+                {t('report.tile.standingOf', { total: standing.total })}
+              </small>
               {placeBefore !== null && placeBefore !== standing.place && (
                 <span
                   className={`rewards__chip is-${placeBefore > standing.place ? 'good' : 'bad'}`}
@@ -195,7 +199,9 @@ export function ReportDialog({
                       </span>
                       {m.record.yusho && <span className="tag tag--gold">{t('report.yusho')}</span>}
                     </div>
-                    <div className="hoshitori__bouts">
+                    <div
+                      className={`hoshitori__bouts ${isSekitori(m.record.rank) ? 'is-sekitori' : ''}`}
+                    >
                       {m.bouts.map((b) => {
                         const won = b.winnerId === m.id;
                         const opp = b.eastId === m.id ? b.westId : b.eastId;

@@ -17,7 +17,9 @@ function Delta({
   const { t } = useI18n();
   if (before === null) return <span className="muted">—</span>;
   const d = now - before;
-  if (Math.abs(d) < 1e-9) return <span className="muted">{t('mgmt.same')}</span>;
+  // 表示の桁で変わらなければ「±0」（▼0 と出さない）
+  if (fmt(now) === fmt(before) || fmt(Math.abs(d)) === fmt(0))
+    return <span className="muted">{t('mgmt.same')}</span>;
   const good = d > 0 === goodUp;
   return (
     <span className={`rewards__chip is-${good ? 'good' : 'bad'}`}>

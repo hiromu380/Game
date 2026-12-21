@@ -161,6 +161,12 @@ export function reached(t: Target, wins: number): boolean {
   return need !== null && wins >= need;
 }
 
+/** もう届かないか（残りの番をすべて勝っても足りない。bouts は割り当ての番数） */
+export function outOfReach(t: Target, losses: number, bouts: number): boolean {
+  const need = targetWins(t);
+  return need !== null && losses > bouts - need;
+}
+
 type T = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
 /** 目標の行き先の名前 */

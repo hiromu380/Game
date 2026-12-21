@@ -52,18 +52,14 @@ export function NewGame({
       </figure>
       <div className="newgame__setup">
         <div className="newgame__intro">
-          <h2>{t('newGame.promise')}</h2>
           <p className="newgame__lead">{t('newGame.lead')}</p>
         </div>
         <fieldset className="choice">
           <legend>{t('newGame.styleQuestion')}</legend>
           <p className="choice__help">{t('newGame.styleHelp')}</p>
-          {STYLES.map((s, i) => (
+          {STYLES.map((s) => (
             <label key={s} className={`choice__item ${style === s ? 'is-selected' : ''}`}>
               <input type="radio" name="style" checked={style === s} onChange={() => setStyle(s)} />
-              <span className="choice__number" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
               <span className="choice__name">{t(`style.${s}`)}</span>
               <span className="choice__desc">{t(`newGame.style.${s}`)}</span>
             </label>
@@ -71,7 +67,6 @@ export function NewGame({
         </fieldset>
         <button ref={startRef} className="button button--primary button--large" onClick={start}>
           {t('newGame.start')}
-          <span aria-hidden="true">↗</span>
         </button>
       </div>
       <p className="note">{t('newGame.note')}</p>

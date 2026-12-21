@@ -84,7 +84,7 @@ export function LineageTab({ game }: { game: GameState }) {
       <section className="panel">
         <h2>{t('lineage.kakun')}</h2>
         {game.player.kakun.length === 0 ? (
-          <p className="note">{t('lineage.kakunEmpty')}</p>
+          <p className="muted">{t('lineage.kakunEmpty')}</p>
         ) : (
           <ul className="plain-list">
             {game.player.kakun.map((k) => (
