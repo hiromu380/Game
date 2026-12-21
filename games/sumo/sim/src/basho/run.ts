@@ -6,6 +6,7 @@
  * - 同じ部屋どうしは当たらない。同じ相手とは1場所に1度だけ
  * - けがをしている力士は全休。場所中にけがをしたら、その日から休場
  * - 人数が奇数の段は、余った力士が下の段の上位と取る（下の段がその日に取らないときは、その日は取組なし）
+ * - 幕下以下で、奇数のために1日休んだ力士は、14日目・千秋楽に残りの番を取る（makeUp）
  */
 import { BOUTS, DIVISIONS } from '../balance/banzuke';
 import { BOUT } from '../balance/bout';
@@ -61,6 +62,8 @@ export interface BashoOptions {
 
 /** 場所中のけがの確率（1番あたり） */
 const BOUT_INJURY = 0.004;
+/** 幕下以下がふだん取る最後の日（この後は、番の足りない力士だけが取る） */
+const LOWER_LAST_DAY = 13;
 
 export function runBasho(
   seed: number,
@@ -236,6 +239,36 @@ export function runBasho(
     });
   };
 
+  /**
+   * 幕下以下で番の足りない力士どうしを組む。奇数なら、もう勝ち越し・負け越しの決まった力士
+   * （いなければ番付の上の者）を1人外す。途中から出た力士の休んだ番は埋めない
+   */
+  const makeUp = (day: number) => {
+    const today = new Set(bouts.filter((b) => b.day === day).flatMap((b) => [b.eastId, b.westId]));
+    const pool = groups
+      .slice(2)
+      .flat()
+      .filter((id) => canPlay(id) && !reentered.has(id) && !today.has(id));
+    if (pool.length % 2 === 1) {
+      const decided = pool.findIndex((id) => {
+        const r = records.get(id)!;
+        return Math.max(r.wins, r.losses) * 2 > boutsOf(id);
+      });
+      pool.splice(Math.max(0, decided), 1);
+    }
+    while (pool.length >= 2) {
+      // 残りの多い部屋から先に組む（最後に同じ部屋どうしが余らないように）
+      const inStable = (id: number) =>
+        pool.filter((x) => byId.get(x)!.stableId === byId.get(id)!.stableId).length;
+      const a = pool.reduce((best, id) => (inStable(id) > inStable(best) ? id : best));
+      pool.splice(pool.indexOf(a), 1);
+      const other = (b: number) => byId.get(b)!.stableId !== byId.get(a)!.stableId;
+      const fresh = pool.findIndex((b) => other(b) && !hasMet(a, b));
+      const i = fresh >= 0 ? fresh : pool.findIndex(other);
+      if (i >= 0) playBout(a, pool.splice(i, 1)[0]!, day);
+    }
+  };
+
   const lastDay = Math.min(BOUTS.sekitori, options.stopAfterDay ?? BOUTS.sekitori);
   for (let day = 1; day <= lastDay; day++) {
     // 中日の後: 休場している力士を出す（前半の取組と乱数の使い方は変わらない）
@@ -256,7 +289,7 @@ export function runBasho(
     groups.forEach((group, gi) => {
       const sekitori = gi <= 1;
       // 幕下以下は 15日のうち 7日だけ取る（1,3,5,7,9,11,13 日目）
-      if (!sekitori && (day % 2 === 0 || day > 13)) {
+      if (!sekitori && (day % 2 === 0 || day > LOWER_LAST_DAY)) {
         // 十両で余った力士は、幕下の上位（まだ7番取っていない者）と取る
         if (carry !== null && gi === 2) {
           const c = carry;
@@ -275,11 +308,16 @@ export function runBasho(
       let pool = group.filter(canPlay);
       if (carry !== null) pool = [carry, ...pool];
       carry = null;
-      // 一番下の段で奇数なら、取った番数のいちばん多い者がその日は休み（番数が偏らないように）
+      // 一番下の段で奇数なら、取った番数のいちばん多い者がその日は休み（番数が偏らないように）。
+      // 同じ部屋ばかり休むと、後で残りの番を組めない（同じ部屋どうしは当たらない）ので、部屋も散らす
       if (gi === groups.length - 1 && pool.length % 2 === 1) {
-        const rest = [...pool].sort(
-          (a, b) => played(b) - played(a) || order.get(b)! - order.get(a)!,
-        )[0]!;
+        const stableOf = (id: number) => byId.get(id)!.stableId;
+        const most = Math.max(...pool.map(played));
+        const restedIn = (id: number) =>
+          pool.filter((x) => played(x) < most && stableOf(x) === stableOf(id)).length;
+        const rest = pool
+          .filter((id) => played(id) === most)
+          .sort((x, y) => restedIn(x) - restedIn(y) || order.get(y)! - order.get(x)!)[0]!;
         pool = pool.filter((id) => id !== rest);
       }
       if (swiss) {
@@ -344,6 +382,7 @@ export function runBasho(
       if (leftover.length === 1 && gi < groups.length - 1) carry = leftover[0]!;
       for (const [x, y] of pairs) playBout(x, y, day);
     });
+    if (day > LOWER_LAST_DAY) makeUp(day);
   }
 
   // けがで出なかった番は休場（全休・途中休場・途中出場）。組む相手がいなかっただけの番は数えない
