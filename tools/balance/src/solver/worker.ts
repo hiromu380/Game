@@ -8,13 +8,13 @@ const job = workerData as {
   restarts: number;
   iterations: number;
   deep: boolean;
-  dropRules: BossModifierId[];
+  rules?: BossModifierId[];
 };
 for (const id of job.ids) {
-  let result = solveDaily(id, job.restarts, job.iterations, job.dropRules);
+  let result = solveDaily(id, job.restarts, job.iterations, job.rules);
   // 解なしと出た日のうち、買い方を全通り試せる日は、そこまで試してから判定する
   if (job.deep && result.cleared < result.quotas.length && result.rule === 'partShortage') {
-    const deep = solveByAllPurchases(id, job.restarts, job.iterations, job.dropRules);
+    const deep = solveByAllPurchases(id, job.restarts, job.iterations, job.rules);
     result = {
       ...result,
       exhaustive: true,

@@ -32,10 +32,10 @@ export interface DailyResult {
   exhaustive?: boolean;
 }
 
-/** デイリーを始める。dropRules は「今日の特殊ルール」の候補から外すルール（調整案を試すとき。本番の設定は変えない） */
-function startDaily(dailyId: string, dropRules: readonly BossModifierId[]): RunState {
+/** デイリーを始める。rules は「今日の特殊ルール」の候補（調整案を試すとき。省略時はゲームの設定のまま） */
+function startDaily(dailyId: string, rules?: readonly BossModifierId[]): RunState {
   const { daily } = BALANCE;
-  const specialRules = daily.specialRules.filter((r) => !dropRules.includes(r));
+  const specialRules = rules ? [...rules] : daily.specialRules;
   const balance = { ...BALANCE, daily: { ...daily, specialRules } };
   return createDailyRun(dailyId, {
     config: buildDailyConfig({ dailyId, practice: true, balance }),
@@ -58,9 +58,9 @@ export function solveDaily(
   dailyId: string,
   restarts: number,
   iterations: number,
-  dropRules: readonly BossModifierId[] = [],
+  rules?: readonly BossModifierId[],
 ): DailyResult {
-  let state = startDaily(dailyId, dropRules);
+  let state = startDaily(dailyId, rules);
   const out: DailyResult = {
     dailyId,
     rule: state.config.globalModifier?.id ?? '-',
@@ -96,7 +96,7 @@ export function solveByAllPurchases(
   dailyId: string,
   restarts: number,
   iterations: number,
-  dropRules: readonly BossModifierId[] = [],
+  rules?: readonly BossModifierId[],
 ): { solved: boolean; best: string[] } {
   const best: bigint[] = [];
   /**
@@ -154,6 +154,6 @@ export function solveByAllPurchases(
     failed.add(key);
     return false;
   };
-  const solved = visit(startDaily(dailyId, dropRules));
+  const solved = visit(startDaily(dailyId, rules));
   return { solved, best: best.map(String) };
 }

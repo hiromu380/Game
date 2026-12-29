@@ -37,5 +37,7 @@ export const DAILY: Balance['daily'] = {
     { quota: 20, budget: 10, clearReward: 5, kind: 'normal' },
     { quota: 60, budget: 10, clearReward: 0, kind: 'boss' },
   ],
-  specialRules: ['lowOil', 'repairWork', 'strictInspection', 'shortShift', 'partShortage'],
+  // 「部品不足」は入れない: 3シフトとも品数が減ってリロールもできず、誰も全クリアできない日ができるため
+  // （docs/balance-log.md 2026-12-29。夜のボスとしては出る）
+  specialRules: ['lowOil', 'repairWork', 'strictInspection', 'shortShift'],
 };

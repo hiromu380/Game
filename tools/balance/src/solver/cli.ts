@@ -5,7 +5,7 @@
  *   --restarts 6       ノルマに届かないとき、乱数を変えてやり直す回数
  *   --iterations 12000 1回の探索で試す組み立ての数
  *   --deep on          解なしの「部品不足」の日は、買い方を全通り試す（1日あたり数十秒かかる）
- *   --drop-rules x,y   「今日の特殊ルール」の候補から外して試す（調整案の計測用。ゲームの設定は変えない）
+ *   --rules x,y        「今日の特殊ルール」の候補を指定して試す（調整案の計測用。省略時はゲームの設定のまま）
  *   --ids a,b          日付を直接指定する
  */
 import { cpus } from 'node:os';
@@ -22,7 +22,8 @@ const days = Number(arg('days', '60'));
 const restarts = Number(arg('restarts', '6'));
 const iterations = Number(arg('iterations', '12000'));
 const deep = arg('deep', 'off') === 'on';
-const dropRules = arg('drop-rules', '').split(',').filter(Boolean);
+const ruleList = arg('rules', '').split(',').filter(Boolean);
+const rules = ruleList.length > 0 ? ruleList : undefined;
 const start = Date.parse(`${from}T00:00:00Z`);
 const listed = arg('ids', '');
 const ids = listed
@@ -49,7 +50,7 @@ await Promise.all(
               restarts,
               iterations,
               deep,
-              dropRules,
+              rules,
             },
           },
         );

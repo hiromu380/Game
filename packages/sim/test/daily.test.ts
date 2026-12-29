@@ -50,6 +50,19 @@ describe('デイリーの RunConfig', () => {
     expect(seen.size).toBeGreaterThan(1);
   });
 
+  it('「部品不足」は今日の特殊ルールには出ない（夜のボスとしては、通常ランにもデイリーにも出る）', () => {
+    const start = Date.UTC(2026, 11, 29);
+    const nights = new Set<string>();
+    for (let d = 0; d < 365; d++) {
+      const dailyId = new Date(start + d * 86_400_000).toISOString().slice(0, 10);
+      const config = buildDailyConfig({ dailyId });
+      expect(config.globalModifier?.id).not.toBe('partShortage');
+      for (const boss of config.bossPlan) if (boss) nights.add(boss.id);
+    }
+    expect(nights).toContain('partShortage');
+    expect(BALANCE.boss.candidates).toContain('partShortage');
+  });
+
   it('相場価格を差し込める', () => {
     const config = buildDailyConfig({ dailyId: '2026-09-28', prices: { gear: 9 } });
     expect(config.economy.prices.gear).toBe(9);
@@ -91,7 +104,8 @@ describe('操作ログの再生', () => {
 
   it('正しい操作ログを再生すると、同じ操作を直接行ったのと同じ状態になる', () => {
     const ops: RunOp[] = [
-      { op: 'place', partId: 'switch', x: 0, y: 3, dir: 1 },
+      // この日は特殊ルール「床の補修工事」で (0,3) が使えないので、スイッチは1つ上の行に置く
+      { op: 'place', partId: 'switch', x: 0, y: 2, dir: 1 },
       { op: 'place', partId: 'dock', x: 2, y: 3, dir: 1 },
       { op: 'rotate', x: 2, y: 3 },
       { op: 'return', x: 2, y: 3 },

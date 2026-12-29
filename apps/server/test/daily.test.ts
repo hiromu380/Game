@@ -405,11 +405,16 @@ describe('ゴールデンデータ（秘密値・本番シード・出荷量の�
     const { token } = await api.register();
     await api.call('POST', `/daily/${DAY}/start`, {}, token);
     const config = today.json.config as RunConfig;
-    const blocked = new Set(config.globalModifier?.blockedCells ?? []);
-    const y = [3, 2, 4, 1, 5].find(
-      (row) => !blocked.has(row * 7 + 1) && !blocked.has(row * 7 + 2),
+    const floor = getCurrentFloor(createRunWithConfig(dailyRunSeed(DAY), config));
+    const y = [3, 2, 4, 1, 5].find((row) =>
+      [1, 2, 3].every((x) => !isBlockedCell(floor, row * 7 + x)),
     )!;
-    const ops: RunOp[] = SIMPLE_OPS.map((op) => ({ ...op, y }) as RunOp);
+    // この日は特殊ルール「出荷検査強化」（出荷量が半分・切り捨て）。0 にならないようにギアを挟む
+    const ops: RunOp[] = [
+      { op: 'place', partId: 'switch', x: 1, y, dir: 1 },
+      { op: 'place', partId: 'gear', x: 2, y, dir: 1 },
+      { op: 'place', partId: 'dock', x: 3, y, dir: 0 },
+    ];
     const res = await api.commit(token, 0, ops);
 
     // 値が変わったら「導出方法を変えた」ということ。意図した変更なら SIM_VERSION を上げてから更新する
